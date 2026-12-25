@@ -12,7 +12,7 @@ const FLAVOR_LABELS = {
   indulgent: "🍔 快乐放纵餐"
 };
 
-const AVATARS = ["🐻", "🐰", "🐱", "🦊", "🐶", "🐼", "🍓", "🌙"];
+const AVATARS = ["🐻", "🐰", "🐱", "🦊", "🌸", "🎀", "🍓", "🌙", "✨", "🧁", "☕️", "🍒"];
 
 function loadJSON(key, fallback) {
   try {
@@ -49,15 +49,20 @@ const appState = {
   mode: "all",
   flavor: "all",
   eggFilter: "ALL",
-  soundOn: true,
+  musicMode: "sfx", // "bgm" | "sfx" | "mute"
   isAnimating: false,
   playerA: localStorage.getItem("bb_name_a") || "我",
   playerB: localStorage.getItem("bb_name_b") || "对象",
   avatarA: localStorage.getItem("bb_avatar_a") || "🐻",
   avatarB: localStorage.getItem("bb_avatar_b") || "🐰",
+  avatarImgA: localStorage.getItem("bb_avatar_img_a") || "",
+  avatarImgB: localStorage.getItem("bb_avatar_img_b") || "",
   customDishes: loadJSON("bb_custom_dishes", []),
   customEggs: loadJSON("bb_custom_eggs", []),
   diary: loadJSON("bb_diary", []),
+  menuFilter: "all",
+  menuSearch: "",
+  pendingDiaryPhoto: "",
   vetoLeft: loadDailyVeto(),
   rejectedDishes: [],
   seenDishIds: new Set(),
@@ -69,14 +74,91 @@ const appState = {
 function allDishes() { return [...appState.customDishes, ...DISHES]; }
 function allEggs() { return [...appState.customEggs, ...EGGS]; }
 
-// Web Audio API 轻量合成音效
+// Web Audio API 轻量合成音效 + 樱花八音盒轻音乐
 let audioCtx = null;
+let bgmTimer = null;
+let bgmStep = 0;
+const BGM_NOTES = [523.25, 659.25, 783.99, 987.77, 880.0, 659.25, 587.33, 698.46, 523.25, 587.33, 659.25, 783.99];
+
+function ensureAudioCtx() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function startBgm() {
+  stopBgm();
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  bgmTimer = setInterval(() => {
+    if (appState.musicMode !== "bgm") return;
+    try {
+      const now = ctx.currentTime;
+      const freq = BGM_NOTES[bgmStep % BGM_NOTES.length];
+      bgmStep += 1;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.032, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.72);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.75);
+    } catch (_) {}
+  }, 560);
+}
+
+function stopBgm() {
+  if (bgmTimer) {
+    clearInterval(bgmTimer);
+    bgmTimer = null;
+  }
+}
+
+function renderMusicButtons() {
+  const fab = document.getElementById("musicToggleBtn");
+  const sb = document.getElementById("sidebarMusicBtn");
+  if (appState.musicMode === "bgm") {
+    fab.textContent = "🎵";
+    fab.classList.add("playing");
+    sb.textContent = "🎵 轻音乐+音效：开启";
+  } else if (appState.musicMode === "sfx") {
+    fab.textContent = "🔊";
+    fab.classList.remove("playing");
+    sb.textContent = "🔊 仅音效（点开轻音乐）";
+  } else {
+    fab.textContent = "🔇";
+    fab.classList.remove("playing");
+    sb.textContent = "🔇 已静音（点此开启）";
+  }
+}
+
+function cycleMusicMode() {
+  if (appState.musicMode === "sfx") {
+    appState.musicMode = "bgm";
+    startBgm();
+    showToast("🎵 已开启樱花八音盒轻音乐 + 音效");
+  } else if (appState.musicMode === "bgm") {
+    appState.musicMode = "mute";
+    stopBgm();
+    showToast("🔇 已静音");
+  } else {
+    appState.musicMode = "sfx";
+    stopBgm();
+    showToast("🔊 已开启拆盒音效");
+  }
+  renderMusicButtons();
+}
+
 function playTone(type) {
-  if (!appState.soundOn) return;
+  if (appState.musicMode === "mute") return;
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx) audioCtx = new AudioCtx();
-    const now = audioCtx.currentTime;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
     if (type === "rattle") {
       [0, 0.12, 0.24, 0.36, 0.48].forEach((offset, i) => {
         const osc = audioCtx.createOscillator();
@@ -180,10 +262,16 @@ function setStep(stepName) {
   if (stepName === "result") renderResultView();
 }
 
+function avatarHTML(who) {
+  const img = who === "A" ? appState.avatarImgA : appState.avatarImgB;
+  const emoji = who === "A" ? appState.avatarA : appState.avatarB;
+  return img ? `<img src="${img}" class="inline-avatar-img" alt="" />` : emoji;
+}
+
 function renderCoverMeta() {
-  const pairText = `${appState.avatarA} ${appState.playerA} ♥ ${appState.avatarB} ${appState.playerB}`;
-  document.getElementById("coverCoupleBadge").textContent = pairText;
-  document.getElementById("sidebarCoupleCard").textContent = pairText;
+  const pairHTML = `${avatarHTML("A")} ${appState.playerA} ♥ ${avatarHTML("B")} ${appState.playerB}`;
+  document.getElementById("coverCoupleBadge").innerHTML = pairHTML;
+  document.getElementById("sidebarCoupleCard").innerHTML = pairHTML;
   document.getElementById("coverDishCount").textContent = `${allDishes().length} 道必吃`;
   document.getElementById("coverEggCount").textContent = `${allEggs().length} 条彩蛋`;
 }
@@ -276,8 +364,8 @@ function drawBlindBox() {
 }
 
 function renderVetoCards() {
-  document.getElementById("vetoNameA").textContent = `${appState.avatarA} ${appState.playerA} 的反悔卡`;
-  document.getElementById("vetoNameB").textContent = `${appState.avatarB} ${appState.playerB} 的反悔卡`;
+  document.getElementById("vetoNameA").innerHTML = `${avatarHTML("A")} ${appState.playerA} 的反悔卡`;
+  document.getElementById("vetoNameB").innerHTML = `${avatarHTML("B")} ${appState.playerB} 的反悔卡`;
 
   ["A", "B"].forEach((key) => {
     const left = appState.vetoLeft[key];
@@ -295,6 +383,8 @@ function renderVetoCards() {
     }
   });
 
+  const anyUsed = appState.vetoLeft.A === 0 || appState.vetoLeft.B === 0;
+  document.getElementById("inlineResetVetoBtn").classList.toggle("hidden", !anyUsed);
   document.getElementById("vetoHistoryText").textContent = appState.rejectedDishes.length
     ? `已达咩 ${appState.rejectedDishes.length} 道`
     : "一次锁定";
@@ -364,7 +454,11 @@ function renderEggsTab() {
 function renderDiaryTab() {
   const el = document.getElementById("diaryListContainer");
   if (!appState.diary.length) {
-    el.innerHTML = `<div class="diary-empty">🍓 还没有干饭记录，快去「拆盒」开今晚第一盒吧！</div>`;
+    el.innerHTML = `
+      <div class="diary-empty">
+        <div>🍓 还没有干饭记录，快去「拆盒」或点右上角「＋ 记一顿」打卡吧！</div>
+        <button class="add-pill-btn" onclick="openAddDiaryModal()">＋ 手动记一顿干饭</button>
+      </div>`;
     return;
   }
   el.innerHTML = appState.diary.map((item, idx) => `
@@ -374,36 +468,116 @@ function renderDiaryTab() {
         <span>${item.egg.badge}</span>
       </div>
       <div class="diary-dish">${item.dish.emoji} ${item.dish.name}</div>
-      <div class="diary-egg">彩蛋：${item.egg.text}</div>
-      <button class="cta-secondary" style="width:100%;padding:8px;font-size:12px;" onclick="generateShareCardFromDiary(${idx})">
+      <div class="diary-egg">${item.egg.text}</div>
+      ${item.photo ? `<img src="${item.photo}" class="diary-card-photo" alt="干饭照片" />` : ""}
+      <button class="cta-secondary" style="width:100%;padding:8px;font-size:12px;margin-top:8px;" onclick="generateShareCardFromDiary(${idx})">
         📸 重出 3:4 晒图卡
       </button>
     </div>
   `).join("");
 }
 
+function renderMenuModal() {
+  const dishes = allDishes();
+  document.getElementById("menuTotalCount").textContent = dishes.length;
+  const q = appState.menuSearch.trim().toLowerCase();
+  const f = appState.menuFilter;
+  const filtered = dishes.filter((d) => {
+    const filterOk = f === "all" || d.mode === f || d.flavor === f;
+    const searchOk = !q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || (d.tag || "").toLowerCase().includes(q);
+    return filterOk && searchOk;
+  });
+  document.getElementById("menuListContainer").innerHTML = filtered.length
+    ? filtered.map((d) => `
+      <div class="menu-item">
+        <div class="menu-item-emoji">${d.emoji}</div>
+        <div class="menu-item-info">
+          <div class="menu-item-name">${d.name}</div>
+          <div class="menu-item-desc">${d.desc}</div>
+        </div>
+        <button class="menu-pick-btn" onclick="pickSpecificDish(${d.id})">就吃它</button>
+      </div>
+    `).join("")
+    : `<div class="diary-empty">没有找到匹配的菜，试试别的关键词~</div>`;
+}
+
+function pickSpecificDish(dishId) {
+  const dish = allDishes().find((d) => d.id === dishId);
+  if (!dish) return;
+  appState.currentDish = dish;
+  appState.currentEgg = pickRandomEgg();
+  saveDiaryEntry(appState.currentDish, appState.currentEgg);
+  document.getElementById("menuModal").classList.add("hidden");
+  playTone("pop");
+  fireConfetti();
+  setStep("result");
+}
+
+function openAddDiaryModal() {
+  appState.pendingDiaryPhoto = "";
+  document.getElementById("diaryDishInput").value = "";
+  document.getElementById("diaryNoteInput").value = "";
+  document.getElementById("diaryPhotoPreview").classList.add("hidden");
+  document.getElementById("addDiaryModal").classList.remove("hidden");
+}
+
+function compressImageFile(file, maxSize, squareCrop, callback) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      let sx = 0, sy = 0, sw = img.width, sh = img.height, dw = maxSize, dh = maxSize;
+      if (squareCrop) {
+        const side = Math.min(img.width, img.height);
+        sx = (img.width - side) / 2;
+        sy = (img.height - side) / 2;
+        sw = side; sh = side;
+      } else {
+        const ratio = Math.min(1, maxSize / Math.max(img.width, img.height));
+        dw = Math.round(img.width * ratio);
+        dh = Math.round(img.height * ratio);
+      }
+      canvas.width = dw;
+      canvas.height = dh;
+      canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+      callback(canvas.toDataURL("image/jpeg", 0.8));
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 function renderProfileTab() {
   document.getElementById("inputNameA").value = appState.playerA;
   document.getElementById("inputNameB").value = appState.playerB;
+  document.getElementById("avatarPreviewA").innerHTML = appState.avatarImgA
+    ? `<img src="${appState.avatarImgA}" alt="" />` : appState.avatarA;
+  document.getElementById("avatarPreviewB").innerHTML = appState.avatarImgB
+    ? `<img src="${appState.avatarImgB}" alt="" />` : appState.avatarB;
   document.getElementById("avatarRowA").innerHTML = AVATARS.map((av) =>
-    `<button class="avatar-btn ${appState.avatarA === av ? "active" : ""}" onclick="pickAvatar('A','${av}')">${av}</button>`
+    `<button class="avatar-btn ${!appState.avatarImgA && appState.avatarA === av ? "active" : ""}" onclick="pickAvatar('A','${av}')">${av}</button>`
   ).join("");
   document.getElementById("avatarRowB").innerHTML = AVATARS.map((av) =>
-    `<button class="avatar-btn ${appState.avatarB === av ? "active" : ""}" onclick="pickAvatar('B','${av}')">${av}</button>`
+    `<button class="avatar-btn ${!appState.avatarImgB && appState.avatarB === av ? "active" : ""}" onclick="pickAvatar('B','${av}')">${av}</button>`
   ).join("");
-  document.getElementById("soundToggleBtn").textContent = appState.soundOn ? "🔊 音效：已开启" : "🔇 音效：已静音";
 }
 
 function pickAvatar(who, av) {
   if (who === "A") {
     appState.avatarA = av;
+    appState.avatarImgA = "";
     localStorage.setItem("bb_avatar_a", av);
+    localStorage.removeItem("bb_avatar_img_a");
   } else {
     appState.avatarB = av;
+    appState.avatarImgB = "";
     localStorage.setItem("bb_avatar_b", av);
+    localStorage.removeItem("bb_avatar_img_b");
   }
   renderProfileTab();
   renderCoverMeta();
+  renderVetoCards();
 }
 
 // ==========================================
@@ -757,13 +931,102 @@ document.getElementById("addCustomDishBtn").addEventListener("click", () => {
   showToast(`🍲 「${name}」已加入盲盒池！`);
 });
 
-document.getElementById("soundToggleBtn").addEventListener("click", () => {
-  appState.soundOn = !appState.soundOn;
-  renderProfileTab();
-  showToast(appState.soundOn ? "🔊 音效已开启" : "🔇 已静音");
+document.getElementById("musicToggleBtn").addEventListener("click", cycleMusicMode);
+document.getElementById("sidebarMusicBtn").addEventListener("click", cycleMusicMode);
+
+document.getElementById("openMenuBtn").addEventListener("click", () => {
+  renderMenuModal();
+  document.getElementById("menuModal").classList.remove("hidden");
+});
+document.getElementById("closeMenuBtn").addEventListener("click", () => {
+  document.getElementById("menuModal").classList.add("hidden");
+});
+document.getElementById("menuSearchInput").addEventListener("input", (ev) => {
+  appState.menuSearch = ev.target.value;
+  renderMenuModal();
+});
+document.getElementById("menuFilterRow").addEventListener("click", (ev) => {
+  const btn = ev.target.closest(".chip");
+  if (!btn) return;
+  document.querySelectorAll("#menuFilterRow .chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  appState.menuFilter = btn.dataset.filter;
+  renderMenuModal();
 });
 
-document.getElementById("resetMealBtn").addEventListener("click", resetDailyVeto);
+document.getElementById("openEggsFromCoverBtn").addEventListener("click", () => switchTab("eggs"));
+document.getElementById("vetoRuleInfoBtn").addEventListener("click", () => {
+  showToast("🙅 抽到不喜欢的菜，每人每天有 1 次达咩反悔换菜机会！");
+});
+
+document.getElementById("inlineResetVetoBtn").addEventListener("click", resetDailyVeto);
+document.getElementById("roastResetVetoBtn").addEventListener("click", () => {
+  document.getElementById("roastModal").classList.add("hidden");
+  resetDailyVeto();
+});
+
+document.getElementById("openAddDiaryBtn").addEventListener("click", openAddDiaryModal);
+document.getElementById("closeAddDiaryBtn").addEventListener("click", () => {
+  document.getElementById("addDiaryModal").classList.add("hidden");
+});
+document.getElementById("diaryPhotoInput").addEventListener("change", (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  compressImageFile(file, 480, false, (dataUrl) => {
+    appState.pendingDiaryPhoto = dataUrl;
+    const prev = document.getElementById("diaryPhotoPreview");
+    prev.src = dataUrl;
+    prev.classList.remove("hidden");
+  });
+});
+document.getElementById("saveDiaryEntryBtn").addEventListener("click", () => {
+  const dishName = document.getElementById("diaryDishInput").value.trim();
+  if (!dishName) {
+    showToast("先写一下今天吃了啥呀~");
+    return;
+  }
+  const note = document.getElementById("diaryNoteInput").value.trim() || "一起干饭最开心 💗";
+  const now = new Date();
+  const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  appState.diary.unshift({
+    id: Date.now(),
+    dateStr,
+    dish: { id: Date.now(), name: dishName, desc: note, mode: "dineout", flavor: "all", emoji: "🍽️", tag: "干饭打卡" },
+    egg: { id: 0, text: note, rarity: "SSR", badge: "📖 手动打卡" },
+    photo: appState.pendingDiaryPhoto,
+    vetoes: []
+  });
+  appState.diary = appState.diary.slice(0, 30);
+  localStorage.setItem("bb_diary", JSON.stringify(appState.diary));
+  document.getElementById("addDiaryModal").classList.add("hidden");
+  renderDiaryTab();
+  showToast("📖 已记录进干饭日记！");
+});
+
+document.getElementById("uploadAvatarA").addEventListener("change", (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  compressImageFile(file, 140, true, (dataUrl) => {
+    appState.avatarImgA = dataUrl;
+    localStorage.setItem("bb_avatar_img_a", dataUrl);
+    renderProfileTab();
+    renderCoverMeta();
+    renderVetoCards();
+    showToast("📷 已换上玩家 A 的专属头像！");
+  });
+});
+document.getElementById("uploadAvatarB").addEventListener("change", (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  compressImageFile(file, 140, true, (dataUrl) => {
+    appState.avatarImgB = dataUrl;
+    localStorage.setItem("bb_avatar_img_b", dataUrl);
+    renderProfileTab();
+    renderCoverMeta();
+    renderVetoCards();
+    showToast("📷 已换上玩家 B 的专属头像！");
+  });
+});
 
 // 手机摇一摇触发拆盲盒
 let lastShakeTime = 0;
@@ -790,6 +1053,7 @@ document.getElementById("clockText").textContent =
 renderCoverMeta();
 rotateCoverTeasers();
 renderVetoCards();
+renderMusicButtons();
 
 document.getElementById("coverCoupleBadge").addEventListener("click", () => switchTab("profile"));
 document.getElementById("coverHeroBox").addEventListener("click", () => {

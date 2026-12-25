@@ -37,6 +37,7 @@
 
       <div class="sb-footer">
         <div class="sb-veto-pill" id="sidebarVetoPill">今日反悔：1 / 1</div>
+        <button class="sb-music-btn" id="sidebarMusicBtn">🔊 仅音效（点开轻音乐）</button>
       </div>
     </aside>
 
@@ -61,8 +62,8 @@
 
           <div class="anime-cover-content">
             <div class="poster-top-bar">
-              <span class="poster-tag glass-badge">TONIGHT'S SWEET BOX</span>
               <button class="couple-pill" id="coverCoupleBadge" title="点击去修改昵称">🐻 我 ♥ 🐰 对象</button>
+              <button class="music-fab" id="musicToggleBtn" title="轻音乐与音效开关">🔊</button>
             </div>
 
             <div class="anime-teaser-layer">
@@ -79,21 +80,21 @@
               </div>
 
               <div class="cover-charms">
-                <div class="charm-card">
+                <button class="charm-card charm-btn" id="openMenuBtn">
                   <span class="charm-icon">🍲</span>
                   <span class="charm-val" id="coverDishCount">72 道必吃</span>
-                  <span class="charm-desc">具体到流口水</span>
-                </div>
-                <div class="charm-card">
+                  <span class="charm-desc">点我看全部菜单 ›</span>
+                </button>
+                <button class="charm-card charm-btn" id="openEggsFromCoverBtn">
                   <span class="charm-icon">🎟️</span>
                   <span class="charm-val" id="coverEggCount">32 条彩蛋</span>
-                  <span class="charm-desc">买单又整活</span>
-                </div>
-                <div class="charm-card">
+                  <span class="charm-desc">点我看买单规则 ›</span>
+                </button>
+                <button class="charm-card charm-btn" id="vetoRuleInfoBtn">
                   <span class="charm-icon">🙅</span>
                   <span class="charm-val">每天 1 次反悔</span>
                   <span class="charm-desc">再挑喝西北风</span>
-                </div>
+                </button>
               </div>
 
               <div class="cover-actions">
@@ -247,7 +248,10 @@
               <section class="veto-section">
                 <div class="veto-header">
                   <span>🙅 达咩反悔权（每人每天限 1 次）</span>
-                  <span class="veto-history" id="vetoHistoryText">一次锁定</span>
+                  <div class="veto-header-right">
+                    <span class="veto-history" id="vetoHistoryText">一次锁定</span>
+                    <button class="mini-reset-link hidden" id="inlineResetVetoBtn">↺ 重置</button>
+                  </div>
                 </div>
                 <div class="veto-grid">
                   <button class="veto-card" id="vetoBtnA">
@@ -305,32 +309,49 @@
         <div class="egg-list" id="eggListContainer"></div>
       </section>
 
-      <!-- ================= TAB 3: 日记（干饭回忆录 + 重出晒图卡） ================= -->
+      <!-- ================= TAB 3: 日记（干饭回忆录 + 手动记一顿 + 重出晒图卡） ================= -->
       <section class="tab-view hidden" id="tabDiary">
-        <div class="page-head">
-          <h2>📖 我们的干饭日记</h2>
-          <p>记录每次拆盒的心动与笑点，随时重出 3:4 晒图卡</p>
+        <div class="page-head page-head-row">
+          <div>
+            <h2>📖 我们的干饭日记</h2>
+            <p>记录每次拆盒与打卡的心动，随时重出 3:4 晒图卡</p>
+          </div>
+          <button class="add-pill-btn" id="openAddDiaryBtn">＋ 记一顿</button>
         </div>
         <div class="diary-list" id="diaryListContainer"></div>
       </section>
 
-      <!-- ================= TAB 4: 我们（情侣昵称头像 + 私房菜 + 音效重置） ================= -->
+      <!-- ================= TAB 4: 我们（情侣昵称与真人头像 + 加菜） ================= -->
       <section class="tab-view hidden" id="tabProfile">
         <div class="page-head">
           <h2>💗 情侣空间设置</h2>
-          <p>改完昵称和头像，会直接印在反悔卡与 3:4 戳章上</p>
+          <p>支持上传真人头像，会直接印在封面与 3:4 戳章上</p>
         </div>
 
         <div class="card">
           <div class="card-title">👩‍❤️‍👨 情侣昵称与头像</div>
           <div class="input-group">
-            <label>玩家 A 昵称</label>
-            <input type="text" id="inputNameA" maxlength="10" placeholder="例如：我 / 宝宝" />
+            <label>玩家 A 昵称与头像</label>
+            <div class="profile-edit-row">
+              <div class="avatar-preview" id="avatarPreviewA">🐻</div>
+              <input type="text" id="inputNameA" maxlength="10" placeholder="例如：我 / 宝宝" style="flex:1;" />
+              <label class="upload-avatar-btn">
+                📷 传头像
+                <input type="file" id="uploadAvatarA" accept="image/*" style="display:none" />
+              </label>
+            </div>
             <div class="avatar-row" id="avatarRowA"></div>
           </div>
           <div class="input-group">
-            <label>玩家 B 昵称</label>
-            <input type="text" id="inputNameB" maxlength="10" placeholder="例如：对象 / 猪猪" />
+            <label>玩家 B 昵称与头像</label>
+            <div class="profile-edit-row">
+              <div class="avatar-preview" id="avatarPreviewB">🐰</div>
+              <input type="text" id="inputNameB" maxlength="10" placeholder="例如：对象 / 猪猪" style="flex:1;" />
+              <label class="upload-avatar-btn">
+                📷 传头像
+                <input type="file" id="uploadAvatarB" accept="image/*" style="display:none" />
+              </label>
+            </div>
             <div class="avatar-row" id="avatarRowB"></div>
           </div>
           <button class="cta-primary" id="saveProfileBtn">保存情侣名片</button>
@@ -354,11 +375,6 @@
             </select>
           </div>
           <button class="cta-secondary" id="addCustomDishBtn" style="width:100%;margin-top:8px;">加入盲盒池</button>
-        </div>
-
-        <div class="card settings-row-card">
-          <button class="cta-secondary" id="soundToggleBtn" style="flex:1;">🔊 音效：已开启</button>
-          <button class="cta-secondary" id="resetMealBtn" style="flex:1;">🔄 重置今日反悔卡</button>
         </div>
       </section>
     </div>
@@ -392,6 +408,55 @@
       <h3 class="roast-title">反悔权已用完！</h3>
       <p class="roast-text" id="roastText">再挑今晚就喝西北风！</p>
       <button class="cta-primary" id="closeRoastBtn">好吧我乖乖吃 😭</button>
+      <button class="link-btn" id="roastResetVetoBtn" style="margin-top:8px;">🥺 撒娇求对象再给 1 次（重置今日反悔卡）</button>
+    </div>
+  </div>
+
+  <!-- 72 道必吃全部菜单弹窗 -->
+  <div class="modal-backdrop hidden" id="menuModal">
+    <div class="modal-card menu-modal-card">
+      <div class="share-modal-head">
+        <h3>🍲 全部必吃菜单（<span id="menuTotalCount">72</span> 道）</h3>
+        <button class="close-x-btn" id="closeMenuBtn">✕</button>
+      </div>
+      <input type="text" id="menuSearchInput" class="menu-search" placeholder="🔍 搜菜名或口味，如：火锅、芝士、小龙虾..." />
+      <div class="filter-pills" id="menuFilterRow" style="margin-bottom:10px;">
+        <button class="chip active" data-filter="all">全部</button>
+        <button class="chip" data-filter="delivery">🛵 外卖</button>
+        <button class="chip" data-filter="dineout">🥢 出去吃</button>
+        <button class="chip" data-filter="cook">🍳 自己做</button>
+        <button class="chip" data-filter="spicy">🌶️ 辣</button>
+        <button class="chip" data-filter="light">🥬 清淡</button>
+        <button class="chip" data-filter="indulgent">🍔 放纵</button>
+      </div>
+      <div class="menu-list" id="menuListContainer"></div>
+    </div>
+  </div>
+
+  <!-- 手动记一顿干饭弹窗 -->
+  <div class="modal-backdrop hidden" id="addDiaryModal">
+    <div class="modal-card">
+      <div class="share-modal-head" style="margin-bottom:10px;">
+        <h3>📖 记一顿我们的干饭日记</h3>
+        <button class="close-x-btn" id="closeAddDiaryBtn">✕</button>
+      </div>
+      <div class="input-group">
+        <label>今天吃了什么？</label>
+        <input type="text" id="diaryDishInput" maxlength="28" placeholder="例如：楼下牛油火锅 + 冰粉" />
+      </div>
+      <div class="input-group">
+        <label>一句打卡记录 / 谁买的单</label>
+        <input type="text" id="diaryNoteInput" maxlength="48" placeholder="例如：对象买单，超级满足的一天！" />
+      </div>
+      <div class="input-group">
+        <label>上传美食/合照照片（可选）</label>
+        <label class="upload-diary-photo-btn">
+          📷 选择照片
+          <input type="file" id="diaryPhotoInput" accept="image/*" style="display:none" />
+        </label>
+        <img id="diaryPhotoPreview" class="diary-photo-preview hidden" alt="预览" />
+      </div>
+      <button class="cta-primary" id="saveDiaryEntryBtn">保存进干饭日记</button>
     </div>
   </div>
 
