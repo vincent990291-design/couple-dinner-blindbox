@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="今晚吃啥" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23FF85AB'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%F0%9F%8D%93%3C/text%3E%3C/svg%3E" />
   <title>今晚吃啥呀 🍓 少女心情侣盲盒</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
@@ -26,7 +27,7 @@
         </div>
       </div>
 
-      <div class="sb-couple-card" id="sidebarCoupleCard">🐻 我 ♥ 🐰 对象</div>
+      <button class="sb-couple-card" id="sidebarCoupleCard" title="点击修改昵称和头像">🐻 我 ♥ 🐰 对象</button>
 
       <nav class="sb-nav" id="desktopNav">
         <button class="sidebar-tab active" data-tab="draw"><span>🎀</span><span>拆盲盒</span></button>
@@ -63,7 +64,7 @@
           <div class="anime-cover-content">
             <div class="poster-top-bar">
               <button class="couple-pill" id="coverCoupleBadge" title="点击去修改昵称">🐻 我 ♥ 🐰 对象</button>
-              <button class="music-fab" id="musicToggleBtn" title="轻音乐与音效开关">🔊</button>
+              <button class="music-fab" id="musicToggleBtn" title="轻音乐与音效开关" aria-label="轻音乐与音效开关"><span class="music-fab-icon" id="musicFabIcon">🔊</span></button>
             </div>
 
             <div class="anime-teaser-layer">
@@ -294,7 +295,7 @@
         <div class="card">
           <div class="card-title">➕ 添加你们的专属彩蛋</div>
           <div class="inline-form">
-            <input type="text" id="customEggInput" maxlength="48" placeholder="例如：输的人给对方捏肩 10 分钟" />
+            <input type="text" id="customEggInput" maxlength="48" placeholder="例如：输的人给对方捏肩 10 分钟" aria-label="添加专属彩蛋" />
             <button class="mini-primary-btn" id="addCustomEggBtn">添加</button>
           </div>
         </div>
@@ -331,7 +332,7 @@
         <div class="card">
           <div class="card-title">👩‍❤️‍👨 情侣昵称与头像</div>
           <div class="input-group">
-            <label>玩家 A 昵称与头像</label>
+            <label for="inputNameA">玩家 A 昵称与头像</label>
             <div class="profile-edit-row">
               <div class="avatar-preview" id="avatarPreviewA">🐻</div>
               <input type="text" id="inputNameA" maxlength="10" placeholder="例如：我 / 宝宝" style="flex:1;" />
@@ -343,7 +344,7 @@
             <div class="avatar-row" id="avatarRowA"></div>
           </div>
           <div class="input-group">
-            <label>玩家 B 昵称与头像</label>
+            <label for="inputNameB">玩家 B 昵称与头像</label>
             <div class="profile-edit-row">
               <div class="avatar-preview" id="avatarPreviewB">🐰</div>
               <input type="text" id="inputNameB" maxlength="10" placeholder="例如：对象 / 猪猪" style="flex:1;" />
@@ -360,15 +361,15 @@
         <div class="card">
           <div class="card-title">🍲 往盲盒里加菜</div>
           <div class="input-group">
-            <input type="text" id="customDishName" maxlength="24" placeholder="想吃的菜或店名，如：楼下脆皮烤鸭" />
+            <input type="text" id="customDishName" maxlength="24" placeholder="想吃的菜或店名，如：楼下脆皮烤鸭" aria-label="自定义菜名" />
           </div>
           <div class="row-2">
-            <select id="customDishMode">
+            <select id="customDishMode" aria-label="用餐方式">
               <option value="delivery">🛵 外卖</option>
               <option value="dineout">🥢 出去吃</option>
               <option value="cook">🍳 自己做</option>
             </select>
-            <select id="customDishFlavor">
+            <select id="customDishFlavor" aria-label="菜品口味">
               <option value="spicy">🌶️ 想吃辣</option>
               <option value="light">🥬 清淡</option>
               <option value="indulgent">🍔 放纵餐</option>
@@ -419,7 +420,7 @@
         <h3>🍲 全部必吃菜单（<span id="menuTotalCount">72</span> 道）</h3>
         <button class="close-x-btn" id="closeMenuBtn">✕</button>
       </div>
-      <input type="text" id="menuSearchInput" class="menu-search" placeholder="🔍 搜菜名或口味，如：火锅、芝士、小龙虾..." />
+      <input type="text" id="menuSearchInput" class="menu-search" placeholder="🔍 搜菜名或口味，如：火锅、芝士、小龙虾..." aria-label="搜索必吃菜单" />
       <div class="filter-pills" id="menuFilterRow" style="margin-bottom:10px;">
         <button class="chip active" data-filter="all">全部</button>
         <button class="chip" data-filter="delivery">🛵 外卖</button>
@@ -441,15 +442,15 @@
         <button class="close-x-btn" id="closeAddDiaryBtn">✕</button>
       </div>
       <div class="input-group">
-        <label>今天吃了什么？</label>
+        <label for="diaryDishInput">今天吃了什么？</label>
         <input type="text" id="diaryDishInput" maxlength="28" placeholder="例如：楼下牛油火锅 + 冰粉" />
       </div>
       <div class="input-group">
-        <label>一句打卡记录 / 谁买的单</label>
+        <label for="diaryNoteInput">一句打卡记录 / 谁买的单</label>
         <input type="text" id="diaryNoteInput" maxlength="48" placeholder="例如：对象买单，超级满足的一天！" />
       </div>
       <div class="input-group">
-        <label>上传美食/合照照片（可选）</label>
+        <div class="input-label">上传美食/合照照片（可选）</div>
         <label class="upload-diary-photo-btn">
           📷 选择照片
           <input type="file" id="diaryPhotoInput" accept="image/*" style="display:none" />

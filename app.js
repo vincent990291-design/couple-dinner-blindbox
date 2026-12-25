@@ -68,7 +68,9 @@ const appState = {
   seenDishIds: new Set(),
   currentDish: null,
   currentEgg: null,
-  lastCardDataUrl: ""
+  lastCardDataUrl: "",
+  lastShareDish: null,
+  lastShareEgg: null
 };
 
 function allDishes() { return [...appState.customDishes, ...DISHES]; }
@@ -120,17 +122,18 @@ function stopBgm() {
 
 function renderMusicButtons() {
   const fab = document.getElementById("musicToggleBtn");
+  const fabIcon = document.getElementById("musicFabIcon");
   const sb = document.getElementById("sidebarMusicBtn");
   if (appState.musicMode === "bgm") {
-    fab.textContent = "🎵";
+    fabIcon.textContent = "🎵";
     fab.classList.add("playing");
     sb.textContent = "🎵 轻音乐+音效：开启";
   } else if (appState.musicMode === "sfx") {
-    fab.textContent = "🔊";
+    fabIcon.textContent = "🔊";
     fab.classList.remove("playing");
     sb.textContent = "🔊 仅音效（点开轻音乐）";
   } else {
-    fab.textContent = "🔇";
+    fabIcon.textContent = "🔇";
     fab.classList.remove("playing");
     sb.textContent = "🔇 已静音（点此开启）";
   }
@@ -246,6 +249,7 @@ function switchTab(tabName) {
   document.querySelectorAll(".bottom-tab, .sidebar-tab").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
   });
+  if (tabName === "draw" && appState.step === "cover") renderCoverMeta();
   if (tabName === "eggs") renderEggsTab();
   if (tabName === "diary") renderDiaryTab();
   if (tabName === "profile") renderProfileTab();
@@ -548,9 +552,7 @@ function compressImageFile(file, maxSize, squareCrop, callback) {
   reader.readAsDataURL(file);
 }
 
-function renderProfileTab() {
-  document.getElementById("inputNameA").value = appState.playerA;
-  document.getElementById("inputNameB").value = appState.playerB;
+function renderProfileAvatars() {
   document.getElementById("avatarPreviewA").innerHTML = appState.avatarImgA
     ? `<img src="${appState.avatarImgA}" alt="" />` : appState.avatarA;
   document.getElementById("avatarPreviewB").innerHTML = appState.avatarImgB
@@ -561,6 +563,12 @@ function renderProfileTab() {
   document.getElementById("avatarRowB").innerHTML = AVATARS.map((av) =>
     `<button class="avatar-btn ${!appState.avatarImgB && appState.avatarB === av ? "active" : ""}" onclick="pickAvatar('B','${av}')">${av}</button>`
   ).join("");
+}
+
+function renderProfileTab() {
+  document.getElementById("inputNameA").value = appState.playerA;
+  document.getElementById("inputNameB").value = appState.playerB;
+  renderProfileAvatars();
 }
 
 function pickAvatar(who, av) {
@@ -575,7 +583,7 @@ function pickAvatar(who, av) {
     localStorage.setItem("bb_avatar_b", av);
     localStorage.removeItem("bb_avatar_img_b");
   }
-  renderProfileTab();
+  renderProfileAvatars();
   renderCoverMeta();
   renderVetoCards();
 }
@@ -772,6 +780,8 @@ function generateShareCard(dishOverride = null, eggOverride = null, vetoesOverri
   ctx.font = "700 25px -apple-system, 'PingFang SC', sans-serif";
   ctx.fillText("今晚谁买单？截图发小红书 / 评论区交作业 🎲", W / 2, 1316);
 
+  appState.lastShareDish = d;
+  appState.lastShareEgg = e;
   appState.lastCardDataUrl = canvas.toDataURL("image/png");
   document.getElementById("sharePreviewImg").src = appState.lastCardDataUrl;
   document.getElementById("shareModal").classList.remove("hidden");
@@ -852,14 +862,15 @@ document.getElementById("downloadCardBtn").addEventListener("click", () => {
   if (!appState.lastCardDataUrl) return;
   const a = document.createElement("a");
   a.href = appState.lastCardDataUrl;
-  a.download = `今晚吃啥盲盒-${appState.currentDish?.name || "结果卡"}.png`;
+  a.download = `今晚吃啥盲盒-${(appState.lastShareDish || appState.currentDish)?.name || "结果卡"}.png`;
   a.click();
   showToast("📸 高清 3:4 晒图卡已下载！");
 });
 
 document.getElementById("copyCaptionBtn").addEventListener("click", async () => {
-  const d = appState.currentDish;
-  const e = appState.currentEgg;
+  const d = appState.lastShareDish || appState.currentDish;
+  const e = appState.lastShareEgg || appState.currentEgg;
+  if (!d || !e) return;
   const text = `今晚盲盒开出：【${d.name}】${d.emoji}\n彩蛋规则：${e.text}\n你们今晚抽到吃啥？把结果丢评论区比比谁更惨哈哈哈 #情侣日常 #今晚吃什么 #情侣盲盒`;
   try {
     await navigator.clipboard.writeText(text);
@@ -885,6 +896,7 @@ document.getElementById("addCustomEggBtn").addEventListener("click", () => {
   localStorage.setItem("bb_custom_eggs", JSON.stringify(appState.customEggs));
   input.value = "";
   renderEggsTab();
+  renderCoverMeta();
   showToast("💗 已加入你们的专属彩蛋池！");
 });
 
@@ -907,7 +919,7 @@ document.getElementById("saveProfileBtn").addEventListener("click", () => {
   localStorage.setItem("bb_name_b", b);
   renderCoverMeta();
   renderVetoCards();
-  showToast(`💗 已更新：${appState.avatarA} ${a} ♥ ${appState.avatarB} ${b}`);
+  showToast(`💗 已更新情侣名片：${a} ♥ ${b}`);
 });
 
 document.getElementById("addCustomDishBtn").addEventListener("click", () => {
@@ -1009,7 +1021,7 @@ document.getElementById("uploadAvatarA").addEventListener("change", (ev) => {
   compressImageFile(file, 140, true, (dataUrl) => {
     appState.avatarImgA = dataUrl;
     localStorage.setItem("bb_avatar_img_a", dataUrl);
-    renderProfileTab();
+    renderProfileAvatars();
     renderCoverMeta();
     renderVetoCards();
     showToast("📷 已换上玩家 A 的专属头像！");
@@ -1021,7 +1033,7 @@ document.getElementById("uploadAvatarB").addEventListener("change", (ev) => {
   compressImageFile(file, 140, true, (dataUrl) => {
     appState.avatarImgB = dataUrl;
     localStorage.setItem("bb_avatar_img_b", dataUrl);
-    renderProfileTab();
+    renderProfileAvatars();
     renderCoverMeta();
     renderVetoCards();
     showToast("📷 已换上玩家 B 的专属头像！");
@@ -1056,6 +1068,7 @@ renderVetoCards();
 renderMusicButtons();
 
 document.getElementById("coverCoupleBadge").addEventListener("click", () => switchTab("profile"));
+document.getElementById("sidebarCoupleCard").addEventListener("click", () => switchTab("profile"));
 document.getElementById("coverHeroBox").addEventListener("click", () => {
   const hero = document.getElementById("coverHeroBox");
   hero.classList.remove("wiggle");
