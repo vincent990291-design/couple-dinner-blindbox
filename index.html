@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#FFF3F6" />
-  <title>今晚吃啥盲盒 🎲 情侣干饭拆盒</title>
+  <meta name="theme-color" content="#FFF5F8" />
+  <title>今晚吃啥呀 🍓 少女心情侣盲盒</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -12,119 +12,319 @@
   <canvas id="confettiCanvas"></canvas>
 
   <main class="phone-shell" id="phoneShell">
-    <!-- 顶部栏 -->
-    <header class="top-bar">
-      <div class="brand">
-        <span class="brand-badge">🎲 今晚吃啥盲盒</span>
-        <span class="pool-pill" id="poolCount">盲盒池 72 道菜</span>
-      </div>
-      <div class="top-actions">
-        <button class="icon-btn" id="soundToggleBtn" title="开关音效">🔊</button>
-        <button class="icon-btn" id="editNamesBtn" title="修改情侣昵称">✏️</button>
-        <button class="icon-btn" id="resetMealBtn" title="开启新一餐（重置反悔卡）">🔄</button>
-      </div>
-    </header>
+    <!-- iOS 状态栏 -->
+    <div class="ios-status">
+      <span id="clockText">22:02</span>
+      <div class="dynamic-island"></div>
+      <span>5G 💗</span>
+    </div>
 
-    <!-- 模块1：首屏 3 秒轻选条件 -->
-    <section class="filters-panel">
-      <div class="filter-row" id="modeFilterRow">
-        <span class="filter-label">方式</span>
-        <button class="chip active" data-mode="all">全部</button>
-        <button class="chip" data-mode="delivery">🛵 外卖</button>
-        <button class="chip" data-mode="dineout">🥢 出去吃</button>
-        <button class="chip" data-mode="cook">🍳 自己做</button>
-      </div>
-      <div class="filter-row" id="flavorFilterRow">
-        <span class="filter-label">口味</span>
-        <button class="chip active" data-flavor="all">随便</button>
-        <button class="chip" data-flavor="spicy">🌶️ 想吃辣</button>
-        <button class="chip" data-flavor="light">🥬 清淡</button>
-        <button class="chip" data-flavor="indulgent">🍔 放纵餐</button>
-      </div>
-    </section>
-
-    <!-- 中心舞台：盲盒 / 双料结果切换 -->
-    <section class="stage-area">
-      <!-- 状态 A：超大动态盲盒 -->
-      <div class="box-stage" id="boxStage">
-        <div class="box-aura"></div>
-        <div class="blind-box" id="blindBox" role="button" tabindex="0" aria-label="摇一摇拆盲盒">
-          <div class="box-sparkles">✨ 🍓 ✨</div>
-          <div class="box-lid" id="boxLid">
-            <svg class="ribbon-bow-svg" viewBox="0 0 120 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="bowGrad" x1="0" y1="0" x2="120" y2="64" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FFE0A3"/>
-                  <stop offset="100%" stop-color="#D8A86C"/>
-                </linearGradient>
-              </defs>
-              <path d="M56 38 C30 10, 8 18, 16 40 C22 54, 44 48, 56 40 Z" fill="url(#bowGrad)"/>
-              <path d="M64 38 C90 10, 112 18, 104 40 C98 54, 76 48, 64 40 Z" fill="url(#bowGrad)"/>
-              <circle cx="60" cy="39" r="10" fill="#F2C88B"/>
+    <!-- 主内容滚动区 -->
+    <div class="app-viewport">
+      <!-- ================= TAB 1: 拆盒（封面 -> 第1题 -> 第2题 -> 摇盒 -> 结果） ================= -->
+      <section class="tab-view" id="tabDraw">
+        <!-- Step 0: 少女心封面 -->
+        <div class="step-pane" id="stepCover">
+          <div class="cover-art">
+            <div class="cover-glow"></div>
+            <svg class="cover-petals" viewBox="0 0 260 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="44" cy="34" r="7" fill="#FFB3CC" opacity="0.7"/>
+              <circle cx="220" cy="44" r="5" fill="#FF85AB" opacity="0.6"/>
+              <circle cx="206" cy="126" r="8" fill="#FFD1E1" opacity="0.8"/>
+              <path d="M34 114 C28 104, 42 98, 46 108 C50 98, 64 104, 58 114 C53 122, 46 127, 46 127 C46 127, 39 122, 34 114 Z" fill="#FF85AB" opacity="0.55"/>
+              <path d="M210 22 C206 16, 215 12, 218 18 C221 12, 230 16, 226 22 C223 27, 218 30, 218 30 C218 30, 213 27, 210 22 Z" fill="#F06292" opacity="0.55"/>
             </svg>
-          </div>
-          <div class="box-body">
-            <div class="ribbon-v"></div>
-            <div class="box-front-label">
-              <div class="q-mark">?</div>
-              <div class="box-sub">MYSTERY DINNER</div>
+            <div class="mini-box-preview">
+              <div class="mini-lid"><span class="mini-bow">🎀</span></div>
+              <div class="mini-body"><span class="mini-heart">🍓</span></div>
             </div>
           </div>
+
+          <div class="cover-text">
+            <div class="couple-pill" id="coverCoupleBadge">🐻 我 ♥ 🐰 对象</div>
+            <h1 class="cover-title">今晚吃啥呀 🍓</h1>
+            <p class="cover-sub">把选择困难交给盲盒，把心动留给你</p>
+            <div class="cover-stats" id="coverStats">72 道神仙菜 · 32 条买单彩蛋签</div>
+          </div>
+
+          <div class="cover-actions">
+            <button class="cta-primary" id="startQuizBtn">✨ 开始今日拆盒</button>
+            <button class="link-btn" id="quickSkipBtn">跳过问答，直接盲抽 →</button>
+          </div>
         </div>
-        <p class="hint-text" id="boxHint">选好条件，点一下直接开盒（支持摇一摇手机）</p>
-        <button class="cta-primary" id="drawBtn">🎲 摇一摇拆盲盒</button>
-      </div>
 
-      <!-- 状态 B：双料结果 + 达咩反悔卡 + 晒图 -->
-      <div class="result-stage hidden" id="resultStage">
-        <article class="ticket-card" id="ticketCard">
-          <div class="ticket-top-tag">
-            <span id="resModeTag">🛵 外卖</span>
-            <span id="resFlavorTag">🌶️ 想吃辣</span>
-            <span id="resDishTag" class="dish-badge">川渝硬菜</span>
+        <!-- Step 1: 第 1 题（方式） -->
+        <div class="step-pane hidden" id="stepQ1">
+          <div class="step-nav">
+            <button class="back-pill" id="backToCoverBtn">← 返回</button>
+            <span class="progress-pill">第 1 / 3 步</span>
           </div>
-
-          <div class="dish-hero">
-            <div class="dish-emoji" id="resEmoji">🌶️</div>
-            <h2 class="dish-name" id="resName">毛血旺 + 红糖冰粉</h2>
-            <p class="dish-desc" id="resDesc">鸭血毛肚配红油花椒，再嗦一口冰粉解辣绝了</p>
+          <div class="question-head">
+            <div class="q-eyebrow">STEP 01 · 干饭方式</div>
+            <h2 class="q-title">今晚想怎么吃这顿饭呀？</h2>
+            <p class="q-sub">选一个最舒服的方式，点卡片就进入下一题~</p>
           </div>
-
-          <div class="ticket-divider"><span>· 趣味彩蛋签 ·</span></div>
-
-          <div class="egg-box" id="eggBox">
-            <div class="egg-rarity" id="resEggBadge">✨ SSR 霸总签</div>
-            <p class="egg-text" id="resEggText">对象买单，你负责全程狂夸三分钟（词穷重来）</p>
-          </div>
-        </article>
-
-        <!-- 模块3：每人限 1 次达咩反悔卡 -->
-        <section class="veto-section">
-          <div class="veto-header">
-            <span>🙅 达咩反悔权（每人限 1 次）</span>
-            <span class="veto-history" id="vetoHistoryText"></span>
-          </div>
-          <div class="veto-grid">
-            <button class="veto-card" id="vetoBtnA">
-              <div class="veto-name" id="vetoNameA">我 的反悔卡</div>
-              <div class="veto-status" id="vetoStatusA">剩余 1 次 · 点我换菜</div>
-              <div class="veto-stamp hidden" id="vetoStampA">已作废</div>
+          <div class="choice-grid" id="q1Grid">
+            <button class="choice-card" data-mode="delivery">
+              <span class="choice-emoji">🛵</span>
+              <span class="choice-name">窝家点外卖</span>
+              <span class="choice-hint">躺着追剧拆美食</span>
             </button>
-            <button class="veto-card" id="vetoBtnB">
-              <div class="veto-name" id="vetoNameB">对象 的反悔卡</div>
-              <div class="veto-status" id="vetoStatusB">剩余 1 次 · 点我换菜</div>
-              <div class="veto-stamp hidden" id="vetoStampB">已作废</div>
+            <button class="choice-card" data-mode="dineout">
+              <span class="choice-emoji">🥢</span>
+              <span class="choice-name">牵手出去吃</span>
+              <span class="choice-hint">出门约会逛吃逛吃</span>
+            </button>
+            <button class="choice-card" data-mode="cook">
+              <span class="choice-emoji">🍳</span>
+              <span class="choice-name">一起自己做</span>
+              <span class="choice-hint">厨房烟火气最甜</span>
+            </button>
+            <button class="choice-card" data-mode="all">
+              <span class="choice-emoji">✨</span>
+              <span class="choice-name">都可以听你的</span>
+              <span class="choice-hint">全池子随机惊喜</span>
             </button>
           </div>
-        </section>
-
-        <!-- 模块4：一键生成 3:4 晒图结果卡 -->
-        <div class="result-actions">
-          <button class="cta-primary" id="shareCardBtn">📸 生成 3:4 晒图结果卡</button>
-          <button class="cta-secondary" id="redrawQuietBtn">🔄 换一餐</button>
         </div>
-      </div>
-    </section>
+
+        <!-- Step 2: 第 2 题（口味） -->
+        <div class="step-pane hidden" id="stepQ2">
+          <div class="step-nav">
+            <button class="back-pill" id="backToQ1Btn">← 上一题</button>
+            <span class="progress-pill">第 2 / 3 步</span>
+          </div>
+          <div class="question-head">
+            <div class="q-eyebrow">STEP 02 · 今日嘴馋</div>
+            <h2 class="q-title">今天嘴巴最馋哪一口？</h2>
+            <p class="q-sub">选完立刻锁定你的专属盲盒池 🎀</p>
+          </div>
+          <div class="choice-grid" id="q2Grid">
+            <button class="choice-card" data-flavor="spicy">
+              <span class="choice-emoji">🌶️</span>
+              <span class="choice-name">过瘾香辣</span>
+              <span class="choice-hint">红油火锅重口暴击</span>
+            </button>
+            <button class="choice-card" data-flavor="light">
+              <span class="choice-emoji">🥬</span>
+              <span class="choice-name">温柔清淡</span>
+              <span class="choice-hint">暖胃鲜甜零负担</span>
+            </button>
+            <button class="choice-card" data-flavor="indulgent">
+              <span class="choice-emoji">🍔</span>
+              <span class="choice-name">快乐放纵餐</span>
+              <span class="choice-hint">芝士烤肉碳水狂欢</span>
+            </button>
+            <button class="choice-card" data-flavor="all">
+              <span class="choice-emoji">🎲</span>
+              <span class="choice-name">随便交给命运</span>
+              <span class="choice-hint">拆到啥就吃啥</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: 超大动态盲盒 -->
+        <div class="step-pane hidden" id="stepBox">
+          <div class="step-nav">
+            <button class="back-pill" id="backToQ2Btn">← 改条件</button>
+            <span class="progress-pill">第 3 / 3 步</span>
+          </div>
+          <div class="selected-summary" id="selectedSummary">🛵 外卖 · 🌶️ 过瘾香辣 · 8 道候选</div>
+
+          <div class="box-stage">
+            <div class="box-aura"></div>
+            <div class="blind-box" id="blindBox" role="button" tabindex="0" aria-label="摇一摇拆盲盒">
+              <div class="box-sparkles">✨ 🍓 ✨</div>
+              <div class="box-lid" id="boxLid">
+                <svg class="ribbon-bow-svg" viewBox="0 0 120 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="bowGrad" x1="0" y1="0" x2="120" y2="64" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FFE3B3"/>
+                      <stop offset="100%" stop-color="#E5B576"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M56 38 C30 10, 8 18, 16 40 C22 54, 44 48, 56 40 Z" fill="url(#bowGrad)"/>
+                  <path d="M64 38 C90 10, 112 18, 104 40 C98 54, 76 48, 64 40 Z" fill="url(#bowGrad)"/>
+                  <circle cx="60" cy="39" r="10" fill="#F4CE93"/>
+                </svg>
+              </div>
+              <div class="box-body">
+                <div class="ribbon-v"></div>
+                <div class="box-front-label">
+                  <div class="q-mark">?</div>
+                  <div class="box-sub">MYSTERY DINNER</div>
+                </div>
+              </div>
+            </div>
+            <p class="hint-text">点一下盒子或按钮开盒（手机支持摇一摇）</p>
+            <button class="cta-primary" id="drawBtn">🎀 摇一摇拆盲盒</button>
+          </div>
+        </div>
+
+        <!-- Step 4: 双料结果 + 达咩反悔卡 + 3:4 晒图 -->
+        <div class="step-pane hidden" id="stepResult">
+          <div class="step-nav">
+            <button class="back-pill" id="backToCoverFromResBtn">🏠 回封面</button>
+            <span class="progress-pill">✨ 今日盲盒已开启</span>
+          </div>
+
+          <article class="ticket-card">
+            <div class="ticket-top-tag">
+              <span id="resModeTag">🛵 外卖</span>
+              <span id="resFlavorTag">🌶️ 想吃辣</span>
+              <span id="resDishTag" class="dish-badge">川渝硬菜</span>
+            </div>
+
+            <div class="dish-hero">
+              <div class="dish-emoji" id="resEmoji">🌶️</div>
+              <h2 class="dish-name" id="resName">毛血旺 + 红糖冰粉</h2>
+              <p class="dish-desc" id="resDesc">鸭血毛肚配红油花椒，再嗦一口冰粉解辣绝了</p>
+            </div>
+
+            <div class="ticket-divider"><span>· 趣味彩蛋签 ·</span></div>
+
+            <div class="egg-box">
+              <div class="egg-rarity" id="resEggBadge">✨ SSR 霸总签</div>
+              <p class="egg-text" id="resEggText">对象买单，你负责全程狂夸三分钟（词穷重来）</p>
+            </div>
+          </article>
+
+          <section class="veto-section">
+            <div class="veto-header">
+              <span>🙅 达咩反悔权（每人限 1 次）</span>
+              <span class="veto-history" id="vetoHistoryText">一次锁定</span>
+            </div>
+            <div class="veto-grid">
+              <button class="veto-card" id="vetoBtnA">
+                <div class="veto-name" id="vetoNameA">🐻 我 的反悔卡</div>
+                <div class="veto-status" id="vetoStatusA">剩余 1 次 · 点我换菜</div>
+                <div class="veto-stamp hidden" id="vetoStampA">已作废</div>
+              </button>
+              <button class="veto-card" id="vetoBtnB">
+                <div class="veto-name" id="vetoNameB">🐰 对象 的反悔卡</div>
+                <div class="veto-status" id="vetoStatusB">剩余 1 次 · 点我换菜</div>
+                <div class="veto-stamp hidden" id="vetoStampB">已作废</div>
+              </button>
+            </div>
+          </section>
+
+          <div class="result-actions">
+            <button class="cta-primary" id="shareCardBtn">📸 生成 3:4 晒图卡</button>
+            <button class="cta-secondary" id="redrawQuietBtn">🔄 再来一局</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: 彩蛋（单抽买单签 + 自定义规则 + 彩蛋库） ================= -->
+      <section class="tab-view hidden" id="tabEggs">
+        <div class="page-head">
+          <h2>🎟️ 买单 & 整活彩蛋签</h2>
+          <p>不知道谁洗碗、谁下楼拿外卖？直接抽一张！</p>
+        </div>
+
+        <div class="card mini-egg-drawer">
+          <div class="egg-box" id="quickEggBox">
+            <div class="egg-rarity" id="quickEggBadge">✨ SSR 霸总签</div>
+            <p class="egg-text" id="quickEggText">点下面按钮，单抽一条今晚的情侣彩蛋规则~</p>
+          </div>
+          <button class="cta-primary" id="drawSingleEggBtn" style="margin-top:10px;">🎲 单抽一条彩蛋签</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">➕ 添加你们的专属彩蛋</div>
+          <div class="inline-form">
+            <input type="text" id="customEggInput" maxlength="48" placeholder="例如：输的人给对方捏肩 10 分钟" />
+            <button class="mini-primary-btn" id="addCustomEggBtn">添加</button>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="eggFilterRow">
+          <button class="chip active" data-rarity="ALL">全部</button>
+          <button class="chip" data-rarity="SSR">✨ SSR 霸总</button>
+          <button class="chip" data-rarity="CHAOS">😈 整活</button>
+          <button class="chip" data-rarity="NORMAL">🎟️ 互动</button>
+        </div>
+
+        <div class="egg-list" id="eggListContainer"></div>
+      </section>
+
+      <!-- ================= TAB 3: 日记（干饭回忆录 + 重出晒图卡） ================= -->
+      <section class="tab-view hidden" id="tabDiary">
+        <div class="page-head">
+          <h2>📖 我们的干饭日记</h2>
+          <p>记录每次拆盒的心动与笑点，随时重出 3:4 晒图卡</p>
+        </div>
+        <div class="diary-list" id="diaryListContainer"></div>
+      </section>
+
+      <!-- ================= TAB 4: 我们（情侣昵称头像 + 私房菜 + 音效重置） ================= -->
+      <section class="tab-view hidden" id="tabProfile">
+        <div class="page-head">
+          <h2>💗 情侣空间设置</h2>
+          <p>改完昵称和头像，会直接印在反悔卡与 3:4 戳章上</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">👩‍❤️‍👨 情侣昵称与头像</div>
+          <div class="input-group">
+            <label>玩家 A 昵称</label>
+            <input type="text" id="inputNameA" maxlength="10" placeholder="例如：我 / 宝宝" />
+            <div class="avatar-row" id="avatarRowA"></div>
+          </div>
+          <div class="input-group">
+            <label>玩家 B 昵称</label>
+            <input type="text" id="inputNameB" maxlength="10" placeholder="例如：对象 / 猪猪" />
+            <div class="avatar-row" id="avatarRowB"></div>
+          </div>
+          <button class="cta-primary" id="saveProfileBtn">保存情侣名片</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🍲 添加你们的私房爱吃菜</div>
+          <div class="input-group">
+            <input type="text" id="customDishName" maxlength="24" placeholder="菜名，如：楼下那家脆皮烤鸭" />
+          </div>
+          <div class="row-2">
+            <select id="customDishMode">
+              <option value="delivery">🛵 外卖</option>
+              <option value="dineout">🥢 出去吃</option>
+              <option value="cook">🍳 自己做</option>
+            </select>
+            <select id="customDishFlavor">
+              <option value="spicy">🌶️ 想吃辣</option>
+              <option value="light">🥬 清淡</option>
+              <option value="indulgent">🍔 放纵餐</option>
+            </select>
+          </div>
+          <button class="cta-secondary" id="addCustomDishBtn" style="width:100%;margin-top:8px;">加入盲盒池</button>
+        </div>
+
+        <div class="card settings-row-card">
+          <button class="cta-secondary" id="soundToggleBtn" style="flex:1;">🔊 音效：已开启</button>
+          <button class="cta-secondary" id="resetMealBtn" style="flex:1;">🔄 重置本餐反悔卡</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 底部 4 分支导航栏（跟贴贴心一致） -->
+    <nav class="bottom-tabs" id="bottomTabs">
+      <button class="bottom-tab active" data-tab="draw">
+        <span class="bt-icon">🎀</span>
+        <span class="bt-label">拆盒</span>
+      </button>
+      <button class="bottom-tab" data-tab="eggs">
+        <span class="bt-icon">🎟️</span>
+        <span class="bt-label">彩蛋</span>
+      </button>
+      <button class="bottom-tab" data-tab="diary">
+        <span class="bt-icon">📖</span>
+        <span class="bt-label">日记</span>
+      </button>
+      <button class="bottom-tab" data-tab="profile">
+        <span class="bt-icon">💗</span>
+        <span class="bt-label">我们</span>
+      </button>
+    </nav>
   </main>
 
   <!-- 搞笑吐槽弹窗（二次反悔触发） -->
@@ -142,34 +342,15 @@
     <div class="modal-card share-modal-card">
       <div class="share-modal-head">
         <h3>✨ 3:4 晒图结果卡已生成</h3>
-        <button class="icon-btn" id="closeShareBtn">✕</button>
+        <button class="close-x-btn" id="closeShareBtn">✕</button>
       </div>
-      <p class="share-tip">iPhone 可直接长按图片保存到相册，或点下方按钮下载/复制配文发小红书~</p>
+      <p class="share-tip">iPhone 可长按图片存相册，或点下方按钮下载/复制配文发小红书~</p>
       <div class="share-preview-wrap">
         <img id="sharePreviewImg" alt="今晚吃啥盲盒 3:4 晒图结果卡" />
       </div>
       <div class="share-modal-actions">
         <button class="cta-primary" id="downloadCardBtn">⬇️ 下载高清 3:4 卡片</button>
-        <button class="cta-secondary" id="copyCaptionBtn">📋 复制小红书配文</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 修改情侣昵称弹窗 -->
-  <div class="modal-backdrop hidden" id="namesModal">
-    <div class="modal-card">
-      <h3>✏️ 修改情侣昵称（印在反悔卡与戳章上）</h3>
-      <div class="input-group">
-        <label>玩家 A 昵称</label>
-        <input type="text" id="inputNameA" maxlength="10" placeholder="例如：我 / 宝宝" />
-      </div>
-      <div class="input-group">
-        <label>玩家 B 昵称</label>
-        <input type="text" id="inputNameB" maxlength="10" placeholder="例如：对象 / 猪猪" />
-      </div>
-      <div class="share-modal-actions">
-        <button class="cta-primary" id="saveNamesBtn">保存昵称</button>
-        <button class="cta-secondary" id="cancelNamesBtn">取消</button>
+        <button class="cta-secondary" id="copyCaptionBtn" style="width:100%;">📋 复制小红书配文</button>
       </div>
     </div>
   </div>
