@@ -23,6 +23,26 @@ function loadJSON(key, fallback) {
   }
 }
 
+function todayDateKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function loadDailyVeto() {
+  const key = todayDateKey();
+  const saved = loadJSON("bb_veto_daily", null);
+  if (saved && saved.date === key && saved.left) {
+    return saved.left;
+  }
+  const fresh = { A: 1, B: 1 };
+  localStorage.setItem("bb_veto_daily", JSON.stringify({ date: key, left: fresh }));
+  return fresh;
+}
+
+function saveDailyVeto(left) {
+  localStorage.setItem("bb_veto_daily", JSON.stringify({ date: todayDateKey(), left }));
+}
+
 const appState = {
   activeTab: "draw",
   step: "cover", // cover | q1 | q2 | box | result
@@ -38,7 +58,7 @@ const appState = {
   customDishes: loadJSON("bb_custom_dishes", []),
   customEggs: loadJSON("bb_custom_eggs", []),
   diary: loadJSON("bb_diary", []),
-  vetoLeft: { A: 1, B: 1 },
+  vetoLeft: loadDailyVeto(),
   rejectedDishes: [],
   seenDishIds: new Set(),
   currentDish: null,
@@ -265,11 +285,11 @@ function renderVetoCards() {
     const stamp = document.getElementById(`vetoStamp${key}`);
     if (left > 0) {
       btn.classList.remove("used");
-      status.textContent = "剩余 1 次 · 点我换菜";
+      status.textContent = "今日剩 1 次 · 点我换菜";
       stamp.classList.add("hidden");
     } else {
       btn.classList.add("used");
-      status.textContent = "反悔额度已用完";
+      status.textContent = "今日额度已用完（明早恢复）";
       stamp.classList.remove("hidden");
     }
   });
@@ -286,7 +306,7 @@ function renderResultView() {
 
   document.getElementById("resModeTag").textContent = MODE_LABELS[d.mode];
   document.getElementById("resFlavorTag").textContent = FLAVOR_LABELS[d.flavor];
-  document.getElementById("resDishTag").textContent = d.tag || "私房菜";
+  document.getElementById("resDishTag").textContent = d.tag || "自定义菜品";
   document.getElementById("resEmoji").textContent = d.emoji;
   document.getElementById("resName").textContent = d.name;
   document.getElementById("resDesc").textContent = d.desc;
@@ -297,11 +317,13 @@ function renderResultView() {
 
 function handleVeto(playerKey) {
   if (appState.isAnimating || !appState.currentDish) return;
+  appState.vetoLeft = loadDailyVeto();
   if (appState.vetoLeft[playerKey] > 0) {
     appState.vetoLeft[playerKey] = 0;
+    saveDailyVeto(appState.vetoLeft);
     const who = playerKey === "A" ? appState.playerA : appState.playerB;
     appState.rejectedDishes.push({ who, dish: appState.currentDish.name });
-    showToast(`🙅 ${who} 使用了达咩反悔卡！正在重抽...`);
+    showToast(`🙅 ${who} 用掉了今天的达咩反悔卡！正在重抽...`);
     drawBlindBox();
   } else {
     playTone("roast");
@@ -315,14 +337,12 @@ function handleVeto(playerKey) {
   }
 }
 
-function resetMeal(goCover = false) {
+function resetDailyVeto() {
   appState.vetoLeft = { A: 1, B: 1 };
+  saveDailyVeto(appState.vetoLeft);
   appState.rejectedDishes = [];
-  appState.currentDish = null;
-  appState.currentEgg = null;
   renderVetoCards();
-  if (goCover) setStep("q1");
-  showToast("🔄 已重置本餐反悔卡！");
+  showToast("🔄 已手动重置今日两人的反悔卡！");
 }
 
 // ==========================================
@@ -630,7 +650,10 @@ document.getElementById("q2Grid").addEventListener("click", (ev) => {
 
 document.getElementById("blindBox").addEventListener("click", drawBlindBox);
 document.getElementById("drawBtn").addEventListener("click", drawBlindBox);
-document.getElementById("redrawQuietBtn").addEventListener("click", () => resetMeal(true));
+document.getElementById("redrawQuietBtn").addEventListener("click", () => {
+  appState.rejectedDishes = [];
+  setStep("q1");
+});
 
 document.getElementById("vetoBtnA").addEventListener("click", () => handleVeto("A"));
 document.getElementById("vetoBtnB").addEventListener("click", () => handleVeto("B"));
@@ -714,11 +737,11 @@ document.getElementById("addCustomDishBtn").addEventListener("click", () => {
   appState.customDishes.unshift({
     id: Date.now(),
     name,
-    desc: `${appState.playerA} & ${appState.playerB} 的私房爱吃菜 💗`,
+    desc: `${appState.playerA} & ${appState.playerB} 一起加进盲盒的心头好 💗`,
     mode,
     flavor,
     emoji: "🍲",
-    tag: "私房菜单"
+    tag: "自定义菜品"
   });
   localStorage.setItem("bb_custom_dishes", JSON.stringify(appState.customDishes));
   nameInput.value = "";
@@ -732,7 +755,7 @@ document.getElementById("soundToggleBtn").addEventListener("click", () => {
   showToast(appState.soundOn ? "🔊 音效已开启" : "🔇 已静音");
 });
 
-document.getElementById("resetMealBtn").addEventListener("click", () => resetMeal(false));
+document.getElementById("resetMealBtn").addEventListener("click", resetDailyVeto);
 
 // 手机摇一摇触发拆盲盒
 let lastShakeTime = 0;
