@@ -117,24 +117,82 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-.cover-poster {
+.anime-cover-pane {
   position: relative;
-  border-radius: 28px;
-  padding: 13px 14px 10px;
-  background: linear-gradient(155deg, #FFE2EE 0%, #FFF5F8 50%, #FFE8DF 100%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    inset 0 2px 10px rgba(255, 255, 255, 0.75),
-    0 14px 32px rgba(232, 93, 136, 0.14);
+  margin: -8px -18px -18px;
+  min-height: 100%;
   overflow: hidden;
+  border-radius: 26px 26px 0 0;
 }
 
-.poster-inner-lace {
+.anime-cover-bg-wrap {
   position: absolute;
-  inset: 7px;
-  border-radius: 22px;
-  border: 1px dashed rgba(232, 93, 136, 0.24);
+  inset: 0;
+  cursor: pointer;
+}
+
+.anime-cover-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.anime-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 245, 248, 0.10) 0%,
+    rgba(255, 245, 248, 0.02) 38%,
+    rgba(255, 241, 246, 0.82) 64%,
+    rgba(255, 244, 247, 0.98) 84%
+  );
   pointer-events: none;
+}
+
+.anime-cover-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 18px 16px;
+  pointer-events: none;
+}
+
+.anime-cover-content button {
+  pointer-events: auto;
+}
+
+.glass-badge {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(232, 93, 136, 0.18);
+}
+
+.anime-teaser-layer {
+  position: relative;
+  flex: 1;
+  min-height: 150px;
+}
+
+.anime-bottom-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.teaser-float.t1 { top: 28px; left: -2px; animation: teaserBob 3.6s ease-in-out infinite; }
+.teaser-float.t2 { top: 104px; right: -2px; color: var(--pink-dark); background: rgba(255, 247, 232, 0.94); border-color: rgba(229, 181, 118, 0.55); animation: teaserBob 4.1s ease-in-out infinite 0.5s; }
+.teaser-float.t3 { bottom: 6px; left: 4px; }
+
+.anime-cover-bg-wrap.wiggle {
+  animation: boxRattle 0.45s ease;
 }
 
 .poster-top-bar {
@@ -151,64 +209,25 @@ body {
   font-weight: 800;
   letter-spacing: 1.2px;
   color: var(--pink-dark);
-  opacity: 0.85;
 }
 
 .couple-pill {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   color: var(--pink-dark);
   padding: 4px 11px;
   border-radius: 99px;
   font-size: 11.5px;
   font-weight: 700;
-  box-shadow: 0 3px 10px rgba(232, 93, 136, 0.10);
+  box-shadow: 0 3px 10px rgba(232, 93, 136, 0.12);
   cursor: pointer;
-}
-
-.poster-stage {
-  position: relative;
-  height: 204px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 2px;
-}
-
-.cover-glow {
-  position: absolute;
-  width: 210px;
-  height: 210px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 133, 171, 0.36) 0%, rgba(255, 227, 238, 0) 70%);
-  animation: auraPulse 3s ease-in-out infinite;
-}
-
-.cover-hero-box {
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  position: relative;
-  z-index: 2;
-  animation: boxFloat 3.2s ease-in-out infinite;
-}
-
-.cover-hero-box.wiggle {
-  animation: boxRattle 0.55s ease;
-}
-
-.hero-illustration-svg {
-  width: 224px;
-  height: 170px;
-  display: block;
-  filter: drop-shadow(0 12px 22px rgba(232, 93, 136, 0.22));
 }
 
 .teaser-float {
   position: absolute;
   z-index: 3;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.90);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(232, 93, 136, 0.22);
   border-radius: 99px;
@@ -221,10 +240,6 @@ body {
   pointer-events: none;
   transition: opacity 0.25s ease;
 }
-
-.teaser-float.t1 { top: 10px; left: 0; animation: teaserBob 3.6s ease-in-out infinite; }
-.teaser-float.t2 { top: 26px; right: 0; color: var(--pink-dark); background: #FFF7E8; border-color: rgba(229, 181, 118, 0.55); animation: teaserBob 4.1s ease-in-out infinite 0.5s; }
-.teaser-float.t3 { bottom: 12px; left: 4px; animation: teaserBob 3.8s ease-in-out infinite 1s; }
 
 @keyframes teaserBob {
   0%, 100% { transform: translateY(0); }

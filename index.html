@@ -23,116 +23,55 @@
     <div class="app-viewport">
       <!-- ================= TAB 1: 拆盒（封面 -> 第1题 -> 第2题 -> 摇盒 -> 结果） ================= -->
       <section class="tab-view" id="tabDraw">
-        <!-- Step 0: 少女心精品海报封面 -->
-        <div class="step-pane" id="stepCover">
-          <div class="cover-poster">
-            <div class="poster-inner-lace"></div>
+        <!-- Step 0: 全屏粉色少女动漫封面 -->
+        <div class="step-pane anime-cover-pane" id="stepCover">
+          <div class="anime-cover-bg-wrap" id="coverHeroBox" title="点一下换一组悬念">
+            <img src="assets/cover-anime.png" class="anime-cover-bg" alt="今晚吃啥呀少女漫封面" />
+            <div class="anime-cover-scrim"></div>
+          </div>
+
+          <div class="anime-cover-content">
             <div class="poster-top-bar">
-              <span class="poster-tag">TONIGHT'S SWEET BOX</span>
+              <span class="poster-tag glass-badge">TONIGHT'S SWEET BOX</span>
               <button class="couple-pill" id="coverCoupleBadge" title="点击去修改昵称">🐻 我 ♥ 🐰 对象</button>
             </div>
 
-            <div class="poster-stage">
-              <div class="cover-glow"></div>
-
-              <!-- 3 个实时轮播好奇心气泡 -->
+            <div class="anime-teaser-layer">
               <div class="teaser-float t1" id="teaser1">🍲 毛血旺+冰粉？</div>
               <div class="teaser-float t2" id="teaser2">💸 对象买单！</div>
-              <div class="teaser-float t3" id="teaser3">🥩 和牛寿喜锅？</div>
-
-              <!-- 定制手绘感 3D 草莓礼盒 SVG -->
-              <button class="cover-hero-box" id="coverHeroBox" aria-label="点一下摇晃预览盲盒">
-                <svg class="hero-illustration-svg" viewBox="0 0 280 210" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="boxBodyG" x1="62" y1="78" x2="218" y2="188" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#FFF7FA"/>
-                      <stop offset="52%" stop-color="#FFDCE8"/>
-                      <stop offset="100%" stop-color="#FFC2D7"/>
-                    </linearGradient>
-                    <linearGradient id="boxLidG" x1="52" y1="54" x2="228" y2="92" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#FFA6C4"/>
-                      <stop offset="100%" stop-color="#E85D88"/>
-                    </linearGradient>
-                    <linearGradient id="ribbonG" x1="126" y1="54" x2="154" y2="188" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#FFE6BA"/>
-                      <stop offset="100%" stop-color="#E5B576"/>
-                    </linearGradient>
-                    <linearGradient id="bowLoopG" x1="90" y1="16" x2="190" y2="68" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#FFF0D1"/>
-                      <stop offset="100%" stop-color="#E3AC68"/>
-                    </linearGradient>
-                  </defs>
-
-                  <!-- 柔和投影底座 -->
-                  <ellipse cx="140" cy="188" rx="76" ry="12" fill="#E85D88" opacity="0.16"/>
-
-                  <!-- 礼盒主体 -->
-                  <rect x="66" y="82" width="148" height="102" rx="24" fill="url(#boxBodyG)" stroke="#FFFFFF" stroke-width="2.5"/>
-                  <!-- 竖向香槟金丝带 -->
-                  <rect x="126" y="82" width="28" height="102" fill="url(#ribbonG)" opacity="0.92"/>
-
-                  <!-- 礼盒玻璃高光与小波点 -->
-                  <circle cx="88" cy="108" r="4" fill="#FFFFFF" opacity="0.7"/>
-                  <circle cx="192" cy="112" r="3.5" fill="#FFFFFF" opacity="0.65"/>
-                  <circle cx="96" cy="162" r="3" fill="#FF85AB" opacity="0.35"/>
-                  <circle cx="184" cy="158" r="4" fill="#FF85AB" opacity="0.35"/>
-
-                  <!-- 盒身中间白色小徽章 + 可爱表情 -->
-                  <rect x="104" y="108" width="72" height="54" rx="18" fill="#FFFFFF" fill-opacity="0.95" stroke="#F6C8D8" stroke-width="1.5"/>
-                  <circle cx="122" cy="138" r="4.5" fill="#FFB3C9" opacity="0.75"/>
-                  <circle cx="158" cy="138" r="4.5" fill="#FFB3C9" opacity="0.75"/>
-                  <path d="M124 129 Q128 124 132 129" stroke="#42212E" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-                  <path d="M148 129 Q152 124 156 129" stroke="#42212E" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-                  <path d="M135 137 Q138 142 140 137 Q142 142 145 137" stroke="#E85D88" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-                  <text x="140" y="154" text-anchor="middle" font-size="8.5" font-weight="800" fill="#B67B8E" letter-spacing="0.8">OPEN ME</text>
-
-                  <!-- 立体盒盖 -->
-                  <rect x="56" y="58" width="168" height="32" rx="15" fill="url(#boxLidG)" stroke="#FFFFFF" stroke-width="2"/>
-                  <rect x="70" y="62" width="110" height="5" rx="2.5" fill="#FFFFFF" opacity="0.45"/>
-
-                  <!-- 丝带蝴蝶结 -->
-                  <path d="M136 58 C102 22, 74 36, 86 56 C94 69, 122 64, 136 58 Z" fill="url(#bowLoopG)" stroke="#FFFFFF" stroke-width="1.5"/>
-                  <path d="M144 58 C178 22, 206 36, 194 56 C186 69, 158 64, 144 58 Z" fill="url(#bowLoopG)" stroke="#FFFFFF" stroke-width="1.5"/>
-                  <path d="M133 60 C122 76, 114 86, 108 92" stroke="#E5B576" stroke-width="6" stroke-linecap="round"/>
-                  <path d="M147 60 C158 76, 166 86, 172 92" stroke="#E5B576" stroke-width="6" stroke-linecap="round"/>
-                  <circle cx="140" cy="57" r="9.5" fill="#F8D89E" stroke="#FFFFFF" stroke-width="1.5"/>
-
-                  <!-- 四角闪亮星芒 -->
-                  <path d="M44 46 L47 54 L55 57 L47 60 L44 68 L41 60 L33 57 L41 54 Z" fill="#F0B86E" opacity="0.9"/>
-                  <path d="M236 42 L238 48 L244 50 L238 52 L236 58 L234 52 L228 50 L234 48 Z" fill="#FF85AB" opacity="0.85"/>
-                  <path d="M230 144 L232 150 L238 152 L232 154 L230 160 L228 154 L222 152 L228 150 Z" fill="#F0B86E" opacity="0.8"/>
-                </svg>
-              </button>
+              <div class="teaser-float t3 hidden" id="teaser3">🥩 和牛寿喜锅？</div>
             </div>
-          </div>
 
-          <div class="cover-text">
-            <div class="cover-eyebrow">TONIGHT'S COUPLE MYSTERY</div>
-            <h1 class="cover-title">今晚吃什么<span class="title-mark">盲盒</span></h1>
-            <p class="cover-sub">别再问“随便”了 · 3 秒开盒顺便定谁买单</p>
-          </div>
+            <div class="anime-bottom-dock">
+              <div class="cover-text">
+                <div class="cover-eyebrow">Tonight's Couple Mystery</div>
+                <h1 class="cover-title">今晚吃什么<span class="title-mark">盲盒</span></h1>
+                <p class="cover-sub">别再问“随便”了 · 3 秒开盒顺便定谁买单</p>
+              </div>
 
-          <div class="cover-charms">
-            <div class="charm-card">
-              <span class="charm-icon">🍲</span>
-              <span class="charm-val" id="coverDishCount">72 道必吃</span>
-              <span class="charm-desc">具体到流口水</span>
-            </div>
-            <div class="charm-card">
-              <span class="charm-icon">🎟️</span>
-              <span class="charm-val" id="coverEggCount">32 条彩蛋</span>
-              <span class="charm-desc">买单又整活</span>
-            </div>
-            <div class="charm-card">
-              <span class="charm-icon">🙅</span>
-              <span class="charm-val">1 次反悔</span>
-              <span class="charm-desc">再挑喝西北风</span>
-            </div>
-          </div>
+              <div class="cover-charms">
+                <div class="charm-card">
+                  <span class="charm-icon">🍲</span>
+                  <span class="charm-val" id="coverDishCount">72 道必吃</span>
+                  <span class="charm-desc">具体到流口水</span>
+                </div>
+                <div class="charm-card">
+                  <span class="charm-icon">🎟️</span>
+                  <span class="charm-val" id="coverEggCount">32 条彩蛋</span>
+                  <span class="charm-desc">买单又整活</span>
+                </div>
+                <div class="charm-card">
+                  <span class="charm-icon">🙅</span>
+                  <span class="charm-val">1 次反悔</span>
+                  <span class="charm-desc">再挑喝西北风</span>
+                </div>
+              </div>
 
-          <div class="cover-actions">
-            <button class="cta-primary cta-shimmer" id="startQuizBtn">🎀 开启今晚盲盒 →</button>
-            <button class="link-btn" id="quickSkipBtn">不想做选择？直接手气盲抽 →</button>
+              <div class="cover-actions">
+                <button class="cta-primary cta-shimmer" id="startQuizBtn">🎀 开启今晚盲盒 →</button>
+                <button class="link-btn" id="quickSkipBtn">不想做选择？直接手气盲抽 →</button>
+              </div>
+            </div>
           </div>
         </div>
 
