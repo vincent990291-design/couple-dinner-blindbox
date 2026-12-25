@@ -1,0 +1,9 @@
+{
+  "name": "今晚吃啥盲盒 · 情侣干饭拆盒",
+  "short_name": "干饭盲盒",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF3F6",
+  "theme_color": "#FFF3F6",
+  "description": "情侣拆盲盒 + 达咩反悔权 + 买单彩蛋 + 3:4晒图卡"
+}
