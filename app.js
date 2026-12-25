@@ -300,137 +300,182 @@ function generateShareCard() {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
 
-  // 背景渐变
+  // 樱花粉杂志背景渐变
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, "#FFE0EA");
-  grad.addColorStop(0.55, "#FFF3F6");
-  grad.addColorStop(1, "#FFD6E5");
+  grad.addColorStop(0, "#FFDCE9");
+  grad.addColorStop(0.5, "#FFF4F7");
+  grad.addColorStop(1, "#FFD9E7");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // 主卡片
+  // 柔焦装饰光斑
+  [
+    { x: 180, y: 220, r: 190, c: "rgba(255, 140, 179, 0.22)" },
+    { x: 920, y: 1220, r: 220, c: "rgba(255, 170, 200, 0.24)" }
+  ].forEach((b) => {
+    const rg = ctx.createRadialGradient(b.x, b.y, 10, b.x, b.y, b.r);
+    rg.addColorStop(0, b.c);
+    rg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 珍珠白主卡片（无生硬黑框）
   ctx.save();
-  ctx.shadowColor = "rgba(217, 61, 107, 0.16)";
-  ctx.shadowBlur = 40;
-  ctx.shadowOffsetY = 16;
-  roundRect(ctx, 64, 84, W - 128, H - 168, 44);
-  ctx.fillStyle = "#FFFDF7";
+  ctx.shadowColor = "rgba(232, 93, 136, 0.18)";
+  ctx.shadowBlur = 46;
+  ctx.shadowOffsetY = 18;
+  roundRect(ctx, 64, 84, W - 128, H - 168, 48);
+  ctx.fillStyle = "#FFFDFE";
   ctx.fill();
   ctx.restore();
 
-  roundRect(ctx, 64, 84, W - 128, H - 168, 44);
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = "#2E1A22";
+  roundRect(ctx, 64, 84, W - 128, H - 168, 48);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#F5C9D8";
   ctx.stroke();
 
-  // 顶部胶带装饰
+  // 内层细线花边
+  roundRect(ctx, 84, 104, W - 168, H - 208, 36);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "rgba(232, 93, 136, 0.16)";
+  ctx.stroke();
+
+  // 顶部香槟粉胶带
   ctx.save();
   ctx.translate(W / 2, 84);
-  ctx.rotate(-0.03);
-  roundRect(ctx, -140, -24, 280, 48, 10);
-  ctx.fillStyle = "rgba(255, 184, 48, 0.72)";
+  ctx.rotate(-0.025);
+  roundRect(ctx, -150, -24, 300, 48, 12);
+  ctx.fillStyle = "rgba(246, 200, 218, 0.78)";
   ctx.fill();
   ctx.restore();
 
   // 日期与标题
   const now = new Date();
   const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
-  ctx.fillStyle = "#7F636E";
-  ctx.font = "700 28px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillStyle = "#8C6875";
+  ctx.font = "700 26px -apple-system, 'PingFang SC', sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(`🎲 今晚吃啥盲盒 · ${dateStr}`, W / 2, 174);
 
-  ctx.fillStyle = "#FF5C8A";
-  ctx.font = "900 44px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("今晚就吃这个！", W / 2, 240);
+  ctx.fillStyle = "#E85D88";
+  ctx.font = "800 44px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("今晚就吃这个！", W / 2, 238);
 
-  // 大 Emoji
-  ctx.font = "128px sans-serif";
-  ctx.fillText(d.emoji, W / 2, 396);
+  // Emoji 粉色光晕圆底
+  const halo = ctx.createRadialGradient(W / 2, 354, 12, W / 2, 354, 98);
+  halo.addColorStop(0, "#FFE0EC");
+  halo.addColorStop(1, "#FFFDFE");
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(W / 2, 354, 98, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.font = "116px sans-serif";
+  ctx.fillText(d.emoji, W / 2, 392);
 
   // 菜名
-  ctx.fillStyle = "#2E1A22";
-  ctx.font = "900 58px -apple-system, 'PingFang SC', sans-serif";
-  let nextY = wrapText(ctx, d.name, W / 2, 488, W - 220, 74);
+  ctx.fillStyle = "#3D222D";
+  ctx.font = "800 56px -apple-system, 'PingFang SC', sans-serif";
+  let nextY = wrapText(ctx, d.name, W / 2, 502, W - 220, 72);
 
   // 描述
-  ctx.fillStyle = "#7F636E";
-  ctx.font = "600 30px -apple-system, 'PingFang SC', sans-serif";
-  nextY = wrapText(ctx, d.desc, W / 2, nextY + 14, W - 240, 44);
+  ctx.fillStyle = "#8C6875";
+  ctx.font = "600 29px -apple-system, 'PingFang SC', sans-serif";
+  nextY = wrapText(ctx, d.desc, W / 2, nextY + 12, W - 240, 42);
 
-  // 标签胶囊
-  ctx.fillStyle = "#FFE4EC";
-  roundRect(ctx, W / 2 - 220, nextY + 10, 440, 54, 27);
+  // 柔和标签胶囊
+  ctx.fillStyle = "#FFE6EE";
+  roundRect(ctx, W / 2 - 220, nextY + 12, 440, 52, 26);
   ctx.fill();
-  ctx.fillStyle = "#D93D6B";
-  ctx.font = "800 26px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillStyle = "#C9426E";
+  ctx.font = "700 25px -apple-system, 'PingFang SC', sans-serif";
   ctx.fillText(`${MODE_LABELS[d.mode]}  ·  ${FLAVOR_LABELS[d.flavor]}`, W / 2, nextY + 46);
 
-  // 虚线分割
-  const divY = 760;
+  // 虚线分割 + 左右票券半圆缺口
+  const divY = 768;
   ctx.setLineDash([12, 10]);
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "#F4CED9";
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#F5C9D8";
   ctx.beginPath();
-  ctx.moveTo(110, divY);
-  ctx.lineTo(W - 110, divY);
+  ctx.moveTo(100, divY);
+  ctx.lineTo(W - 100, divY);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // 金色彩蛋签盒
-  roundRect(ctx, 112, 800, W - 224, 270, 28);
-  ctx.fillStyle = "#FFF5D6";
+  [64, W - 64].forEach((cx) => {
+    ctx.fillStyle = "#FFE2EC";
+    ctx.beginPath();
+    ctx.arc(cx, divY, 22, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 香槟粉金彩蛋签盒
+  const eggGrad = ctx.createLinearGradient(112, 804, W - 112, 1068);
+  eggGrad.addColorStop(0, "#FFF7E8");
+  eggGrad.addColorStop(0.55, "#FFEAF2");
+  eggGrad.addColorStop(1, "#FFF2DC");
+  roundRect(ctx, 112, 804, W - 224, 264, 30);
+  ctx.fillStyle = eggGrad;
   ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "#E5A93B";
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "rgba(216, 168, 108, 0.55)";
   ctx.stroke();
 
-  roundRect(ctx, 146, 826, 250, 46, 14);
-  ctx.fillStyle = "#2E1A22";
+  roundRect(ctx, 146, 830, 250, 46, 23);
+  ctx.fillStyle = "#E85D88";
   ctx.fill();
-  ctx.fillStyle = "#FFB830";
-  ctx.font = "900 24px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "800 23px -apple-system, 'PingFang SC', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(e.badge, 271, 858);
+  ctx.fillText(e.badge, 271, 861);
 
-  ctx.fillStyle = "#2E1A22";
-  ctx.font = "800 36px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillStyle = "#3D222D";
+  ctx.font = "700 35px -apple-system, 'PingFang SC', sans-serif";
   ctx.textAlign = "left";
   wrapText(ctx, e.text, 146, 932, W - 296, 52);
 
   // 反悔战绩
   ctx.textAlign = "left";
-  ctx.fillStyle = "#7F636E";
-  ctx.font = "700 26px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillStyle = "#8C6875";
+  ctx.font = "600 25px -apple-system, 'PingFang SC', sans-serif";
   const vetoMsg = appState.rejectedDishes.length
     ? "达咩战绩：" + appState.rejectedDishes.map(r => `${r.who}嫌弃了「${r.dish}」`).join(" / ")
-    : "一次开盒就心动 · 天作之合不反悔！";
-  wrapText(ctx, vetoMsg, 116, 1134, W - 440, 38);
+    : "一次开盒就心动 · 天作之合不反悔 ✨";
+  wrapText(ctx, vetoMsg, 116, 1134, W - 450, 38);
 
-  // 倾斜红色情侣戳章
+  // 圆形双圈红印情侣戳章
   ctx.save();
-  ctx.translate(820, 1140);
+  ctx.translate(826, 1152);
   ctx.rotate(-0.18);
-  roundRect(ctx, -140, -64, 280, 128, 22);
-  ctx.fillStyle = "rgba(255, 253, 247, 0.92)";
+  ctx.fillStyle = "rgba(255, 245, 247, 0.9)";
+  ctx.beginPath();
+  ctx.arc(0, 0, 96, 0, Math.PI * 2);
   ctx.fill();
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = "#D93848";
+  ctx.lineWidth = 4.5;
+  ctx.strokeStyle = "#E04462";
   ctx.stroke();
 
-  ctx.fillStyle = "#D93848";
+  ctx.beginPath();
+  ctx.arc(0, 0, 82, 0, Math.PI * 2);
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  ctx.fillStyle = "#E04462";
   ctx.textAlign = "center";
-  ctx.font = "900 28px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText(`${appState.playerA} ♥ ${appState.playerB}`, 0, -10);
   ctx.font = "800 24px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("盖章锁死 · 不准赖账", 0, 34);
+  ctx.fillText(`${appState.playerA} ♥ ${appState.playerB}`, 0, -6);
+  ctx.font = "700 20px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("盖章锁死", 0, 30);
   ctx.restore();
 
   // 底部裂变引导
   ctx.textAlign = "center";
-  ctx.fillStyle = "#D93D6B";
-  ctx.font = "800 26px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("今晚谁买单？截图发小红书 / 评论区交作业 🎲", W / 2, 1314);
+  ctx.fillStyle = "#C9426E";
+  ctx.font = "700 25px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("今晚谁买单？截图发小红书 / 评论区交作业 🎲", W / 2, 1316);
 
   appState.lastCardDataUrl = canvas.toDataURL("image/png");
   document.getElementById("sharePreviewImg").src = appState.lastCardDataUrl;

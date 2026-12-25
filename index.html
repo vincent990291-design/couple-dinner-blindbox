@@ -47,16 +47,27 @@
     <section class="stage-area">
       <!-- 状态 A：超大动态盲盒 -->
       <div class="box-stage" id="boxStage">
+        <div class="box-aura"></div>
         <div class="blind-box" id="blindBox" role="button" tabindex="0" aria-label="摇一摇拆盲盒">
           <div class="box-sparkles">✨ 🍓 ✨</div>
           <div class="box-lid" id="boxLid">
-            <div class="ribbon-bow">🎀</div>
+            <svg class="ribbon-bow-svg" viewBox="0 0 120 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="bowGrad" x1="0" y1="0" x2="120" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFE0A3"/>
+                  <stop offset="100%" stop-color="#D8A86C"/>
+                </linearGradient>
+              </defs>
+              <path d="M56 38 C30 10, 8 18, 16 40 C22 54, 44 48, 56 40 Z" fill="url(#bowGrad)"/>
+              <path d="M64 38 C90 10, 112 18, 104 40 C98 54, 76 48, 64 40 Z" fill="url(#bowGrad)"/>
+              <circle cx="60" cy="39" r="10" fill="#F2C88B"/>
+            </svg>
           </div>
           <div class="box-body">
             <div class="ribbon-v"></div>
             <div class="box-front-label">
               <div class="q-mark">?</div>
-              <div class="box-sub">COUPLE DINNER BOX</div>
+              <div class="box-sub">MYSTERY DINNER</div>
             </div>
           </div>
         </div>
