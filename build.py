@@ -10,7 +10,6 @@ data_js = (root / "data.js").read_text(encoding="utf-8")
 app_js = (root / "app.js").read_text(encoding="utf-8")
 img_b64 = base64.b64encode((root / "assets" / "cover-anime.jpg").read_bytes()).decode("ascii")
 
-html = html.replace('  <link rel="manifest" href="manifest.json" />\n', "")
 html = html.replace(
     '  <link rel="stylesheet" href="styles.css" />',
     f"  <style>\n{css}\n  </style>",

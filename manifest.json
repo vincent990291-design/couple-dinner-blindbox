@@ -1,9 +1,23 @@
 {
   "name": "今晚吃啥盲盒 · 情侣干饭拆盒",
-  "short_name": "干饭盲盒",
+  "short_name": "今晚吃啥",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#FFF3F6",
-  "theme_color": "#FFF3F6",
-  "description": "情侣拆盲盒 + 达咩反悔权 + 买单彩蛋 + 3:4晒图卡"
+  "background_color": "#FFF5F8",
+  "theme_color": "#FFF5F8",
+  "description": "情侣拆盲盒 + 每日1次达咩反悔权 + 买单彩蛋 + 3:4晒图卡",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

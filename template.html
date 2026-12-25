@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#FFF5F8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="今晚吃啥" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <title>今晚吃啥呀 🍓 少女心情侣盲盒</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
@@ -12,6 +16,31 @@
   <canvas id="confettiCanvas"></canvas>
 
   <main class="phone-shell" id="phoneShell">
+    <!-- 电脑/iPad 横屏左侧边栏（手机端隐藏） -->
+    <aside class="desktop-sidebar" id="desktopSidebar">
+      <div class="sb-brand">
+        <div class="sb-logo">🍓</div>
+        <div>
+          <div class="sb-title">今晚吃啥盲盒</div>
+          <div class="sb-sub">Couple Dinner PWA</div>
+        </div>
+      </div>
+
+      <div class="sb-couple-card" id="sidebarCoupleCard">🐻 我 ♥ 🐰 对象</div>
+
+      <nav class="sb-nav" id="desktopNav">
+        <button class="sidebar-tab active" data-tab="draw"><span>🎀</span><span>拆盲盒</span></button>
+        <button class="sidebar-tab" data-tab="eggs"><span>🎟️</span><span>买单彩蛋</span></button>
+        <button class="sidebar-tab" data-tab="diary"><span>📖</span><span>干饭日记</span></button>
+        <button class="sidebar-tab" data-tab="profile"><span>💗</span><span>情侣设置</span></button>
+      </nav>
+
+      <div class="sb-footer">
+        <div class="sb-veto-pill" id="sidebarVetoPill">今日反悔：1 / 1</div>
+      </div>
+    </aside>
+
+    <div class="main-column">
     <!-- iOS 状态栏 -->
     <div class="ios-status">
       <span id="clockText">22:02</span>
@@ -190,49 +219,55 @@
             <span class="progress-pill">✨ 今日盲盒已开启</span>
           </div>
 
-          <article class="ticket-card">
-            <div class="ticket-top-tag">
-              <span id="resModeTag">🛵 外卖</span>
-              <span id="resFlavorTag">🌶️ 想吃辣</span>
-              <span id="resDishTag" class="dish-badge">川渝硬菜</span>
+          <div class="result-layout">
+            <div class="result-col-left">
+              <article class="ticket-card">
+                <div class="ticket-top-tag">
+                  <span id="resModeTag">🛵 外卖</span>
+                  <span id="resFlavorTag">🌶️ 想吃辣</span>
+                  <span id="resDishTag" class="dish-badge">川渝硬菜</span>
+                </div>
+
+                <div class="dish-hero">
+                  <div class="dish-emoji" id="resEmoji">🌶️</div>
+                  <h2 class="dish-name" id="resName">毛血旺 + 红糖冰粉</h2>
+                  <p class="dish-desc" id="resDesc">鸭血毛肚配红油花椒，再嗦一口冰粉解辣绝了</p>
+                </div>
+
+                <div class="ticket-divider"><span>· 趣味彩蛋签 ·</span></div>
+
+                <div class="egg-box">
+                  <div class="egg-rarity" id="resEggBadge">✨ SSR 霸总签</div>
+                  <p class="egg-text" id="resEggText">对象买单，你负责全程狂夸三分钟（词穷重来）</p>
+                </div>
+              </article>
             </div>
 
-            <div class="dish-hero">
-              <div class="dish-emoji" id="resEmoji">🌶️</div>
-              <h2 class="dish-name" id="resName">毛血旺 + 红糖冰粉</h2>
-              <p class="dish-desc" id="resDesc">鸭血毛肚配红油花椒，再嗦一口冰粉解辣绝了</p>
-            </div>
+            <div class="result-col-right">
+              <section class="veto-section">
+                <div class="veto-header">
+                  <span>🙅 达咩反悔权（每人每天限 1 次）</span>
+                  <span class="veto-history" id="vetoHistoryText">一次锁定</span>
+                </div>
+                <div class="veto-grid">
+                  <button class="veto-card" id="vetoBtnA">
+                    <div class="veto-name" id="vetoNameA">🐻 我 的反悔卡</div>
+                    <div class="veto-status" id="vetoStatusA">今日剩 1 次 · 点我换菜</div>
+                    <div class="veto-stamp hidden" id="vetoStampA">已作废</div>
+                  </button>
+                  <button class="veto-card" id="vetoBtnB">
+                    <div class="veto-name" id="vetoNameB">🐰 对象 的反悔卡</div>
+                    <div class="veto-status" id="vetoStatusB">今日剩 1 次 · 点我换菜</div>
+                    <div class="veto-stamp hidden" id="vetoStampB">已作废</div>
+                  </button>
+                </div>
+              </section>
 
-            <div class="ticket-divider"><span>· 趣味彩蛋签 ·</span></div>
-
-            <div class="egg-box">
-              <div class="egg-rarity" id="resEggBadge">✨ SSR 霸总签</div>
-              <p class="egg-text" id="resEggText">对象买单，你负责全程狂夸三分钟（词穷重来）</p>
+              <div class="result-actions">
+                <button class="cta-primary" id="shareCardBtn">📸 生成 3:4 晒图卡</button>
+                <button class="cta-secondary" id="redrawQuietBtn">🔄 再来一局</button>
+              </div>
             </div>
-          </article>
-
-          <section class="veto-section">
-            <div class="veto-header">
-              <span>🙅 达咩反悔权（每人每天限 1 次）</span>
-              <span class="veto-history" id="vetoHistoryText">一次锁定</span>
-            </div>
-            <div class="veto-grid">
-              <button class="veto-card" id="vetoBtnA">
-                <div class="veto-name" id="vetoNameA">🐻 我 的反悔卡</div>
-                <div class="veto-status" id="vetoStatusA">今日剩 1 次 · 点我换菜</div>
-                <div class="veto-stamp hidden" id="vetoStampA">已作废</div>
-              </button>
-              <button class="veto-card" id="vetoBtnB">
-                <div class="veto-name" id="vetoNameB">🐰 对象 的反悔卡</div>
-                <div class="veto-status" id="vetoStatusB">今日剩 1 次 · 点我换菜</div>
-                <div class="veto-stamp hidden" id="vetoStampB">已作废</div>
-              </button>
-            </div>
-          </section>
-
-          <div class="result-actions">
-            <button class="cta-primary" id="shareCardBtn">📸 生成 3:4 晒图卡</button>
-            <button class="cta-secondary" id="redrawQuietBtn">🔄 再来一局</button>
           </div>
         </div>
       </section>
@@ -347,6 +382,7 @@
         <span class="bt-label">我们</span>
       </button>
     </nav>
+    </div>
   </main>
 
   <!-- 搞笑吐槽弹窗（二次反悔触发） -->

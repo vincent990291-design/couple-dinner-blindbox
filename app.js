@@ -161,7 +161,7 @@ function switchTab(tabName) {
   Object.entries(map).forEach(([key, id]) => {
     document.getElementById(id).classList.toggle("hidden", key !== tabName);
   });
-  document.querySelectorAll(".bottom-tab").forEach((btn) => {
+  document.querySelectorAll(".bottom-tab, .sidebar-tab").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
   });
   if (tabName === "eggs") renderEggsTab();
@@ -181,8 +181,9 @@ function setStep(stepName) {
 }
 
 function renderCoverMeta() {
-  document.getElementById("coverCoupleBadge").textContent =
-    `${appState.avatarA} ${appState.playerA} ♥ ${appState.avatarB} ${appState.playerB}`;
+  const pairText = `${appState.avatarA} ${appState.playerA} ♥ ${appState.avatarB} ${appState.playerB}`;
+  document.getElementById("coverCoupleBadge").textContent = pairText;
+  document.getElementById("sidebarCoupleCard").textContent = pairText;
   document.getElementById("coverDishCount").textContent = `${allDishes().length} 道必吃`;
   document.getElementById("coverEggCount").textContent = `${allEggs().length} 条彩蛋`;
 }
@@ -297,6 +298,8 @@ function renderVetoCards() {
   document.getElementById("vetoHistoryText").textContent = appState.rejectedDishes.length
     ? `已达咩 ${appState.rejectedDishes.length} 道`
     : "一次锁定";
+  document.getElementById("sidebarVetoPill").textContent =
+    `今日反悔：${appState.playerA} ${appState.vetoLeft.A} / ${appState.playerB} ${appState.vetoLeft.B}`;
 }
 
 function renderResultView() {
@@ -622,6 +625,11 @@ document.getElementById("bottomTabs").addEventListener("click", (ev) => {
   if (btn) switchTab(btn.dataset.tab);
 });
 
+document.getElementById("desktopNav").addEventListener("click", (ev) => {
+  const btn = ev.target.closest(".sidebar-tab");
+  if (btn) switchTab(btn.dataset.tab);
+});
+
 document.getElementById("startQuizBtn").addEventListener("click", () => setStep("q1"));
 document.getElementById("quickSkipBtn").addEventListener("click", () => {
   appState.mode = "all";
@@ -769,6 +777,11 @@ window.addEventListener("devicemotion", (event) => {
     drawBlindBox();
   }
 });
+
+// 注册离线 PWA Service Worker（仅 HTTPS/HTTP 下启用，不影响本地文件直接打开）
+if (typeof location !== "undefined" && location.protocol.startsWith("http") && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
 
 // 初始化时钟与封面
 const nowInit = new Date();
