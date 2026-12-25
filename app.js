@@ -163,8 +163,22 @@ function setStep(stepName) {
 function renderCoverMeta() {
   document.getElementById("coverCoupleBadge").textContent =
     `${appState.avatarA} ${appState.playerA} ♥ ${appState.avatarB} ${appState.playerB}`;
-  document.getElementById("coverStats").textContent =
-    `${allDishes().length} 道神仙菜 · ${allEggs().length} 条买单彩蛋签`;
+  document.getElementById("coverDishCount").textContent = `${allDishes().length} 道必吃`;
+  document.getElementById("coverEggCount").textContent = `${allEggs().length} 条彩蛋`;
+}
+
+function rotateCoverTeasers() {
+  const dishes = allDishes();
+  const d1 = dishes[Math.floor(Math.random() * dishes.length)];
+  let d2 = dishes[Math.floor(Math.random() * dishes.length)];
+  if (d2.id === d1.id) d2 = dishes[(dishes.indexOf(d1) + 1) % dishes.length];
+  const eggSnippets = ["💸 对象买单！", "😈 先看手机洗碗", "🫶 喂对方第一口", "🥤 饮料加料归TA", "🪨 剪刀石头布拿外卖"];
+  const ePick = eggSnippets[Math.floor(Math.random() * eggSnippets.length)];
+
+  const shortName = (d) => `${d.emoji} ${d.name.split(/[+（配]/)[0].trim().slice(0, 8)}？`;
+  document.getElementById("teaser1").textContent = shortName(d1);
+  document.getElementById("teaser2").textContent = ePick;
+  document.getElementById("teaser3").textContent = shortName(d2);
 }
 
 function getFilteredPool() {
@@ -738,4 +752,20 @@ const nowInit = new Date();
 document.getElementById("clockText").textContent =
   `${String(nowInit.getHours()).padStart(2, "0")}:${String(nowInit.getMinutes()).padStart(2, "0")}`;
 renderCoverMeta();
+rotateCoverTeasers();
 renderVetoCards();
+
+document.getElementById("coverCoupleBadge").addEventListener("click", () => switchTab("profile"));
+document.getElementById("coverHeroBox").addEventListener("click", () => {
+  const hero = document.getElementById("coverHeroBox");
+  hero.classList.remove("wiggle");
+  void hero.offsetWidth;
+  hero.classList.add("wiggle");
+  playTone("rattle");
+  rotateCoverTeasers();
+});
+setInterval(() => {
+  if (appState.activeTab === "draw" && appState.step === "cover") {
+    rotateCoverTeasers();
+  }
+}, 3500);
