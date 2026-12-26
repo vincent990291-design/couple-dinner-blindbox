@@ -1,11 +1,13 @@
 // Overseas Bilingual (EN / 中文) + Monetization Theme Packs + Custom Gift Mode
 // Configure your real Lemon Squeezy / Gumroad / Creem / Xiaohongshu checkout URLs below:
 const MONETIZE_CONFIG = {
-  checkoutUrlPackEn: "", // e.g. "https://yourstore.lemonsqueezy.com/buy/..."
-  checkoutUrlVipEn: "",  // e.g. "https://yourstore.lemonsqueezy.com/buy/..."
-  checkoutUrlPackZh: "",
-  checkoutUrlVipZh: "",
-  licenseVerifyEndpoint: "" // Optional: Supabase Edge Function URL for 1-time license redemption
+  checkoutUrlPackEn: "https://vincenttw.gumroad.com/l/cxmues",
+  checkoutUrlVipEn: "https://vincenttw.gumroad.com/l/omffr",
+  checkoutUrlPackZh: "https://vincenttw.gumroad.com/l/cxmues",
+  checkoutUrlVipZh: "https://vincenttw.gumroad.com/l/omffr",
+  gumroadPackProductId: "olRFXAEV1LcALE6qIql4BQ==",
+  gumroadVipProductId: "VN_KmKpwpUpEo36XoUFQ8g==",
+  maxLicenseActivations: 5
 };
 
 function fnv1a32(str) {
@@ -20,20 +22,60 @@ function fnv1a32(str) {
 function verifyLicenseCode(rawCode, targetPack = "tipsy") {
   const code = String(rawCode || "").trim().toUpperCase();
   if (!code) return null;
-  // Built-in creator/demo keys for recording TikTok & Xiaohongshu videos
-  if (code === "VIP-2027-LOVE") {
-    return ["tipsy", "makeup", "anniv", "gift"];
-  }
-  if (code === "PACK-2027-DATE") {
-    return [targetPack === "gift" ? "tipsy" : (targetPack || "tipsy")];
-  }
-  // Checksum-validated offline keys: BBVIP-XXXX-XXXX or BBPK-XXXX-XXXX
+  // Checksum-validated promo keys: BBVIP-XXXX-XXXX or BBPK-XXXX-XXXX
   const m = code.match(/^(BBVIP|BBPK)-([A-Z0-9]{4})-([A-F0-9]{4})$/);
   if (!m) return null;
   const expected = (fnv1a32(`${m[1]}-${m[2]}:BB2027`) & 0xffff).toString(16).toUpperCase().padStart(4, "0");
   if (m[3] !== expected) return null;
   if (m[1] === "BBVIP") return ["tipsy", "makeup", "anniv", "gift"];
   return [targetPack === "gift" ? "tipsy" : (targetPack || "tipsy")];
+}
+
+async function queryGumroadLicense(productId, licenseKey) {
+  const body = new URLSearchParams({
+    product_id: productId,
+    license_key: licenseKey,
+    increment_uses_count: "true"
+  });
+  const res = await fetch("https://api.gumroad.com/v2/licenses/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString()
+  });
+  const data = await res.json().catch(() => null);
+  return { okHttp: res.ok, data };
+}
+
+async function verifyGumroadLicense(rawCode, targetPack = "tipsy") {
+  const code = String(rawCode || "").trim();
+  if (!code || code === "__license_key__") return { ok: false, reason: "invalid" };
+
+  const offlinePacks = verifyLicenseCode(code, targetPack);
+  if (offlinePacks) return { ok: true, packs: offlinePacks };
+
+  const checks = [
+    { id: MONETIZE_CONFIG.gumroadVipProductId, packs: ["tipsy", "makeup", "anniv", "gift"] },
+    { id: MONETIZE_CONFIG.gumroadPackProductId, packs: [targetPack === "gift" ? "tipsy" : (targetPack || "tipsy")] }
+  ];
+
+  for (const item of checks) {
+    if (!item.id) continue;
+    try {
+      const { okHttp, data } = await queryGumroadLicense(item.id, code);
+      if (okHttp && data && data.success) {
+        if (data.purchase && (data.purchase.refunded || data.purchase.chargebacked)) {
+          return { ok: false, reason: "refunded" };
+        }
+        if ((data.uses || 1) > MONETIZE_CONFIG.maxLicenseActivations) {
+          return { ok: false, reason: "limit" };
+        }
+        return { ok: true, packs: item.packs };
+      }
+    } catch (_) {
+      return { ok: false, reason: "network" };
+    }
+  }
+  return { ok: false, reason: "invalid" };
 }
 
 // 54 Concrete Global / Western Couple Dishes (6 per each of 9 mode × flavor buckets)
@@ -466,6 +508,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     MONETIZE_CONFIG,
     verifyLicenseCode,
+    verifyGumroadLicense,
     DISHES_EN,
     EGGS_EN,
     VETO_ROASTS_EN,

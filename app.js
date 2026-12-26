@@ -249,18 +249,19 @@ function renderMusicButtons() {
   const fab = document.getElementById("musicToggleBtn");
   const fabIcon = document.getElementById("musicFabIcon");
   const sb = document.getElementById("sidebarMusicBtn");
+  const isEn = appState.lang === "en";
   if (appState.musicMode === "bgm") {
     fabIcon.textContent = "🎵";
     fab.classList.add("playing");
-    sb.textContent = "🎵 轻音乐+音效：开启";
+    sb.textContent = isEn ? "🎵 BGM + SFX: ON" : "🎵 轻音乐+音效：开启";
   } else if (appState.musicMode === "sfx") {
     fabIcon.textContent = "🔊";
     fab.classList.remove("playing");
-    sb.textContent = "🔊 仅音效（点开轻音乐）";
+    sb.textContent = isEn ? "🔊 SFX Only (Tap for BGM)" : "🔊 仅音效（点开轻音乐）";
   } else {
     fabIcon.textContent = "🔇";
     fab.classList.remove("playing");
-    sb.textContent = "🔇 已静音（点此开启）";
+    sb.textContent = isEn ? "🔇 Muted (Tap to enable)" : "🔇 已静音（点此开启）";
   }
 }
 
@@ -982,21 +983,23 @@ function pickAvatar(who, av) {
 // 3:4 (1080 × 1440) 高清晒图结果卡生成器
 // ==========================================
 function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-  const chars = Array.from(text);
+  const isEnglishLike = /\s/.test(text) && !/[\u4e00-\u9fff]/.test(text);
+  const tokens = isEnglishLike ? text.split(/(\s+)/) : Array.from(text);
   let line = "";
   let curY = y;
-  for (let i = 0; i < chars.length; i++) {
-    const testLine = line + chars[i];
-    if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
-      ctx.fillText(line, x, curY);
-      line = chars[i];
+  for (let i = 0; i < tokens.length; i++) {
+    const tok = tokens[i];
+    const testLine = line + tok;
+    if (ctx.measureText(testLine).width > maxWidth && line.trim().length > 0) {
+      ctx.fillText(line.trimEnd(), x, curY);
+      line = tok.trimStart();
       curY += lineHeight;
     } else {
       line = testLine;
     }
   }
-  if (line) {
-    ctx.fillText(line, x, curY);
+  if (line.trim()) {
+    ctx.fillText(line.trimEnd(), x, curY);
     curY += lineHeight;
   }
   return curY;
@@ -1846,6 +1849,12 @@ function applyLanguage() {
   budgetOpts[1].textContent = budgetLabel("mid");
   budgetOpts[2].textContent = budgetLabel("high");
 
+  const occOpts = document.getElementById("giftOccasionSelect").options;
+  occOpts[0].textContent = isEn ? "🎆 New Year's Eve Gift Box" : "🎆 跨年专属礼盒";
+  occOpts[1].textContent = isEn ? "💖 Anniversary Surprise" : "💖 纪念日惊喜";
+  occOpts[2].textContent = isEn ? "🎂 Birthday Spoil Box" : "🎂 生日宠溺盒";
+  document.getElementById("blindBox").setAttribute("aria-label", isEn ? "Shake to open blind box" : "摇一摇拆盲盒");
+
   const eggChips = document.querySelectorAll("#eggFilterRow .chip");
   const eggChipLabels = isEn
     ? ["All", "✨ SSR Spoil", "😈 Chaos", "🎟️ Date"]
@@ -1888,6 +1897,13 @@ function toggleLanguage() {
     if (appState.playerB === "Babe") appState.playerB = "对象";
   }
   appState.seenDishIds.clear();
+  try {
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.set("lang", appState.lang);
+      history.replaceState(null, "", url.toString());
+    }
+  } catch (_) {}
   applyLanguage();
   showToast(appState.lang === "en" ? "🌐 Switched to English (Global Mode)" : "🌐 已切换为简体中文");
 }
@@ -1924,8 +1940,8 @@ function openUnlockModal(targetPack) {
     : "👑 VIP 全套通票（3 套卡包 + 定制跨年礼链接）— ¥19.9";
 
   document.getElementById("licenseKeyLabel").textContent = isEn
-    ? "Have a License Key? (Demo: VIP-2027-LOVE)"
-    : "已有兑换码 / License Key？（体验演示码：VIP-2027-LOVE）";
+    ? "Already purchased? Paste your License Key:"
+    : "已购买？输入邮箱或回执页的激活码：";
   document.getElementById("redeemKeyBtn").textContent = isEn ? "Activate" : "激活";
   document.getElementById("licenseKeyInput").value = "";
   document.getElementById("unlockModal").classList.remove("hidden");
@@ -2092,8 +2108,8 @@ document.getElementById("buySinglePackBtn").addEventListener("click", () => {
   } else {
     document.getElementById("licenseKeyInput").focus();
     showToast(appState.lang === "en"
-      ? "Enter your License Key below (Demo: PACK-2027-DATE)"
-      : "请在下方输入兑换码激活（体验码：PACK-2027-DATE）");
+      ? "Paste your License Key below to activate"
+      : "请在下方输入兑换码激活");
   }
 });
 document.getElementById("buyVipBundleBtn").addEventListener("click", () => {
@@ -2103,17 +2119,32 @@ document.getElementById("buyVipBundleBtn").addEventListener("click", () => {
   } else {
     document.getElementById("licenseKeyInput").focus();
     showToast(appState.lang === "en"
-      ? "Enter your VIP Key below (Demo: VIP-2027-LOVE)"
-      : "请在下方输入 VIP 兑换码激活（体验码：VIP-2027-LOVE）");
+      ? "Paste your VIP License Key below to activate"
+      : "请在下方输入 VIP 兑换码激活");
   }
 });
-document.getElementById("redeemKeyBtn").addEventListener("click", () => {
+document.getElementById("redeemKeyBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("redeemKeyBtn");
   const raw = document.getElementById("licenseKeyInput").value;
-  const unlocked = verifyLicenseCode(raw, appState.pendingUnlockTarget);
-  if (!unlocked) {
-    showToast(appState.lang === "en" ? "❌ Invalid License Key" : "❌ 兑换码无效，请核对后重试");
+  if (!raw.trim()) return;
+  const isEn = appState.lang === "en";
+  btn.disabled = true;
+  btn.textContent = isEn ? "Verifying..." : "核销中...";
+  const res = await verifyGumroadLicense(raw, appState.pendingUnlockTarget);
+  btn.disabled = false;
+  btn.textContent = isEn ? "Activate" : "激活";
+
+  if (!res.ok) {
+    const errMap = {
+      limit: isEn ? "⚠️ This license reached its 5-device limit" : "⚠️ 该激活码已达 5 台设备激活上限",
+      refunded: isEn ? "⚠️ This purchase was refunded" : "⚠️ 该订单已退款失效",
+      network: isEn ? "⚠️ Network error verifying license, try again" : "⚠️ 网络异常，请稍后重试核销",
+      invalid: isEn ? "❌ Invalid License Key" : "❌ 兑换码无效，请核对后重试"
+    };
+    showToast(errMap[res.reason] || errMap.invalid);
     return;
   }
+  const unlocked = res.packs;
   const merged = Array.from(new Set([...appState.unlockedPacks, ...unlocked]));
   appState.unlockedPacks = merged;
   safeSetItem("bb_unlocked_packs", JSON.stringify(merged));
@@ -2130,7 +2161,7 @@ document.getElementById("redeemKeyBtn").addEventListener("click", () => {
     if (appState.step === "box") renderBoxSummary();
     if (appState.activeTab === "eggs") renderEggsTab();
     renderCoverMeta();
-    showToast(appState.lang === "en" ? "🎉 Unlocked! Enjoy your new pack!" : "🎉 激活成功！已为你解锁主题卡包");
+    showToast(isEn ? "🎉 Unlocked! Enjoy your new pack!" : "🎉 激活成功！已为你解锁主题卡包");
   }
 });
 
@@ -2195,21 +2226,45 @@ document.getElementById("unboxGiftNowBtn").addEventListener("click", () => {
   renderVetoCards();
 });
 
-// 初始化语言、封面与礼物链接检测
+// 初始化语言、Gumroad 回跳一键激活与礼物链接检测
 applyLanguage();
-try {
-  const giftParam = new URLSearchParams(location.search).get("gift");
-  if (giftParam) {
-    const decoded = decodeGiftPayload(giftParam);
-    if (decoded) {
-      if (decoded.lang === "en" || decoded.lang === "zh") {
-        appState.lang = decoded.lang;
-        applyLanguage();
+(async () => {
+  try {
+    const params = new URLSearchParams(location.search);
+    const autoKey = params.get("key");
+    if (autoKey && autoKey !== "__license_key__") {
+      const res = await verifyGumroadLicense(autoKey, "tipsy");
+      if (res.ok) {
+        const merged = Array.from(new Set([...appState.unlockedPacks, ...res.packs]));
+        appState.unlockedPacks = merged;
+        safeSetItem("bb_unlocked_packs", JSON.stringify(merged));
+        appState.activePack = res.packs[0];
+        renderPackBars();
+        renderCoverMeta();
+        playTone("pop");
+        fireConfetti();
+        showToast(appState.lang === "en" ? "🎉 License activated! Pack unlocked!" : "🎉 激活成功！已为你解锁卡包！");
+      } else {
+        showToast(appState.lang === "en" ? "❌ License key verification failed" : "❌ 激活码核销失败，请检查链接");
       }
-      openGiftLandingOverlay(decoded, false);
+      params.delete("key");
+      const cleanUrl = `${location.pathname}${params.toString() ? "?" + params.toString() : ""}`;
+      history.replaceState(null, "", cleanUrl);
     }
-  }
-} catch (_) {}
+
+    const giftParam = params.get("gift");
+    if (giftParam) {
+      const decoded = decodeGiftPayload(giftParam);
+      if (decoded) {
+        if (decoded.lang === "en" || decoded.lang === "zh") {
+          appState.lang = decoded.lang;
+          applyLanguage();
+        }
+        openGiftLandingOverlay(decoded, false);
+      }
+    }
+  } catch (_) {}
+})();
 
 document.getElementById("coverCoupleBadge").addEventListener("click", () => switchTab("profile"));
 document.getElementById("sidebarCoupleCard").addEventListener("click", () => switchTab("profile"));
