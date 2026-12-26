@@ -144,6 +144,34 @@ const VETO_ROASTS = [
   "别挑啦！世界上最好吃的饭，就是和眼前这个人一起吃的那顿 💗"
 ];
 
+const HIGH_BUDGET_IDS = new Set([2, 25, 26, 28, 31, 33, 34, 35, 36, 37, 39, 41, 42, 44, 45, 48]);
+const LOW_BUDGET_IDS = new Set([4, 5, 7, 9, 11, 13, 14, 15, 16, 17, 19, 21, 22, 43, 46, 49, 50, 52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 64, 65, 66, 67, 68, 71]);
+const SEAFOOD_TABOO_IDS = new Set([2, 3, 8, 9, 10, 12, 28, 31, 35, 36, 37, 38, 43, 44, 51, 58, 60, 61, 63]);
+const BEEF_MUTTON_TABOO_IDS = new Set([6, 13, 14, 17, 27, 30, 33, 39, 41, 42, 45, 46, 52, 57, 71]);
+const OFFAL_EXOTIC_TABOO_IDS = new Set([1, 4, 6, 7, 22, 25, 26, 28, 29, 32, 37, 54]);
+
+DISHES.forEach((d) => {
+  d.budget = HIGH_BUDGET_IDS.has(d.id) ? "high" : (LOW_BUDGET_IDS.has(d.id) ? "low" : "mid");
+  const taboos = [];
+  if (SEAFOOD_TABOO_IDS.has(d.id)) taboos.push("seafood");
+  if (BEEF_MUTTON_TABOO_IDS.has(d.id)) taboos.push("beef_mutton");
+  if (OFFAL_EXOTIC_TABOO_IDS.has(d.id)) taboos.push("offal_exotic");
+  d.taboos = taboos;
+});
+
+const TABOO_OPTIONS = [
+  { key: "seafood", label: "🦐 不吃海鲜鱼虾" },
+  { key: "beef_mutton", label: "🥩 不吃牛羊肉" },
+  { key: "offal_exotic", label: "🐸 不吃内脏/蛙/螺蛳" }
+];
+
+const BUDGET_LABELS = {
+  all: "不限预算",
+  low: "💸 平价 ≤40",
+  mid: "🍽️ 改善 40-100",
+  high: "🥂 大餐 100+"
+};
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { DISHES, EGGS, VETO_ROASTS };
+  module.exports = { DISHES, EGGS, VETO_ROASTS, TABOO_OPTIONS, BUDGET_LABELS };
 }

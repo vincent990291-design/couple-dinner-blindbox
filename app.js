@@ -14,10 +14,54 @@ const FLAVOR_LABELS = {
 
 const AVATARS = ["🐻", "🐰", "🐱", "🦊", "🌸", "🎀", "🍓", "🌙", "✨", "🧁", "☕️", "🍒"];
 
+function escapeHTML(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeSetItem(key, val) {
+  try {
+    localStorage.setItem(key, val);
+    return true;
+  } catch (err) {
+    if (err && (err.name === "QuotaExceededError" || err.code === 22 || err.code === 1014)) {
+      try {
+        if (Array.isArray(appState.diary)) {
+          appState.diary = appState.diary.slice(0, 15).map((item, idx) =>
+            idx >= 5 && item.photo ? { ...item, photo: "" } : item
+          );
+          localStorage.setItem("bb_diary", JSON.stringify(appState.diary));
+        }
+        if (key !== "bb_diary") localStorage.setItem(key, val);
+        showToast("💡 本地存储接近上限，已自动清理较早的日记配图");
+        return true;
+      } catch (_) {}
+    }
+    showToast("💡 浏览器存储已满或处于无痕模式，本次修改仅在当前页生效");
+    return false;
+  }
+}
+
+function safeRemoveItem(key) {
+  try { localStorage.removeItem(key); } catch (_) {}
+}
+
 function loadJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function safeGetItem(key, fallback = "") {
+  try {
+    return localStorage.getItem(key) || fallback;
   } catch (_) {
     return fallback;
   }
@@ -35,12 +79,12 @@ function loadDailyVeto() {
     return saved.left;
   }
   const fresh = { A: 1, B: 1 };
-  localStorage.setItem("bb_veto_daily", JSON.stringify({ date: key, left: fresh }));
+  safeSetItem("bb_veto_daily", JSON.stringify({ date: key, left: fresh }));
   return fresh;
 }
 
 function saveDailyVeto(left) {
-  localStorage.setItem("bb_veto_daily", JSON.stringify({ date: todayDateKey(), left }));
+  safeSetItem("bb_veto_daily", JSON.stringify({ date: todayDateKey(), left }));
 }
 
 const appState = {
@@ -48,15 +92,19 @@ const appState = {
   step: "cover", // cover | q1 | q2 | box | result
   mode: "all",
   flavor: "all",
+  budget: "all",
   eggFilter: "ALL",
   musicMode: "sfx", // "bgm" | "sfx" | "mute"
   isAnimating: false,
-  playerA: localStorage.getItem("bb_name_a") || "我",
-  playerB: localStorage.getItem("bb_name_b") || "对象",
-  avatarA: localStorage.getItem("bb_avatar_a") || "🐻",
-  avatarB: localStorage.getItem("bb_avatar_b") || "🐰",
-  avatarImgA: localStorage.getItem("bb_avatar_img_a") || "",
-  avatarImgB: localStorage.getItem("bb_avatar_img_b") || "",
+  playerA: safeGetItem("bb_name_a", "我"),
+  playerB: safeGetItem("bb_name_b", "对象"),
+  avatarA: safeGetItem("bb_avatar_a", "🐻"),
+  avatarB: safeGetItem("bb_avatar_b", "🐰"),
+  avatarImgA: safeGetItem("bb_avatar_img_a", ""),
+  avatarImgB: safeGetItem("bb_avatar_img_b", ""),
+  taboos: loadJSON("bb_taboos", []),
+  favIds: loadJSON("bb_fav_ids", []),
+  blackIds: loadJSON("bb_black_ids", []),
   customDishes: loadJSON("bb_custom_dishes", []),
   customEggs: loadJSON("bb_custom_eggs", []),
   diary: loadJSON("bb_diary", []),
@@ -68,9 +116,13 @@ const appState = {
   seenDishIds: new Set(),
   currentDish: null,
   currentEgg: null,
+  currentVerdict: "",
   lastCardDataUrl: "",
   lastShareDish: null,
-  lastShareEgg: null
+  lastShareEgg: null,
+  lastSharePhoto: "",
+  lastShareVerdict: "",
+  motionState: "unknown"
 };
 
 function allDishes() { return [...appState.customDishes, ...DISHES]; }
@@ -269,11 +321,11 @@ function setStep(stepName) {
 function avatarHTML(who) {
   const img = who === "A" ? appState.avatarImgA : appState.avatarImgB;
   const emoji = who === "A" ? appState.avatarA : appState.avatarB;
-  return img ? `<img src="${img}" class="inline-avatar-img" alt="" />` : emoji;
+  return img ? `<img src="${img}" class="inline-avatar-img" alt="" />` : escapeHTML(emoji);
 }
 
 function renderCoverMeta() {
-  const pairHTML = `${avatarHTML("A")} ${appState.playerA} ♥ ${avatarHTML("B")} ${appState.playerB}`;
+  const pairHTML = `${avatarHTML("A")} ${escapeHTML(appState.playerA)} ♥ ${avatarHTML("B")} ${escapeHTML(appState.playerB)}`;
   document.getElementById("coverCoupleBadge").innerHTML = pairHTML;
   document.getElementById("sidebarCoupleCard").innerHTML = pairHTML;
   document.getElementById("coverDishCount").textContent = `${allDishes().length} 道必吃`;
@@ -294,29 +346,78 @@ function rotateCoverTeasers() {
   document.getElementById("teaser3").textContent = shortName(d2);
 }
 
-function getFilteredPool() {
+function getMealPeriodLabel() {
+  const h = new Date().getHours();
+  if (h >= 21 || h < 4) return "🌙 深夜宵夜";
+  if (h >= 10 && h < 15) return "☀️ 午间干饭";
+  return "🌆 晚间约会";
+}
+
+function getFilteredPool(ignoreBudget = false) {
   return allDishes().filter((d) => {
+    if (appState.blackIds.includes(d.id)) return false;
+    const dishTaboos = d.taboos || [];
+    if (appState.taboos.some((t) => dishTaboos.includes(t))) return false;
     const modeOk = appState.mode === "all" || d.mode === appState.mode;
     const flavorOk = appState.flavor === "all" || d.flavor === appState.flavor;
-    return modeOk && flavorOk;
+    const budgetOk = ignoreBudget || appState.budget === "all" || (d.budget || "mid") === appState.budget;
+    return modeOk && flavorOk && budgetOk;
   });
 }
 
 function renderBoxSummary() {
-  const pool = getFilteredPool();
+  const pool = getFilteredPool(false);
+  const period = getMealPeriodLabel();
+  const countText = pool.length ? `${pool.length} 道可抽` : "0 道（开盒将自动放宽预算）";
   document.getElementById("selectedSummary").textContent =
-    `${MODE_LABELS[appState.mode]} · ${FLAVOR_LABELS[appState.flavor]} · ${pool.length} 道候选`;
+    `${period} · ${MODE_LABELS[appState.mode]} · ${FLAVOR_LABELS[appState.flavor]} · ${countText}`;
+
+  document.querySelectorAll("#boxBudgetRow .chip").forEach((c) => {
+    c.classList.toggle("active", c.dataset.budget === appState.budget);
+  });
+
+  const hintEl = document.getElementById("boxTabooHint");
+  if (appState.taboos.length) {
+    const names = appState.taboos
+      .map((k) => (TABOO_OPTIONS.find((o) => o.key === k) || {}).label || k)
+      .join("、");
+    hintEl.innerHTML = `🚫 已避雷：${escapeHTML(names)} · <span>去修改</span>`;
+  } else {
+    hintEl.innerHTML = `✨ 未设忌口 · <span>点此设置永久避雷</span>`;
+  }
+
+  const needsPerm = typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
+  document.getElementById("enableShakeBtn").classList.toggle("hidden", !needsPerm || appState.motionState === "granted");
 }
 
 function pickRandomDish() {
-  const pool = getFilteredPool();
+  let pool = getFilteredPool(false);
+  if (!pool.length) {
+    pool = getFilteredPool(true);
+    if (pool.length) showToast("💡 当前预算下无匹配菜品，已自动放宽预算~");
+  }
+  if (!pool.length) {
+    pool = allDishes().filter((d) => !appState.taboos.some((t) => (d.taboos || []).includes(t)));
+  }
+  if (!pool.length) pool = allDishes();
+
   let candidates = pool.filter((d) => !appState.seenDishIds.has(d.id));
   if (!candidates.length) {
     appState.seenDishIds.clear();
     candidates = pool.filter((d) => !appState.currentDish || d.id !== appState.currentDish.id);
     if (!candidates.length) candidates = pool;
   }
-  const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+
+  const hour = new Date().getHours();
+  const isLate = hour >= 21 || hour < 4;
+  const weighted = [];
+  candidates.forEach((d) => {
+    weighted.push(d);
+    if (appState.favIds.includes(d.id)) weighted.push(d);
+    if (isLate && appState.mode === "all" && (d.mode === "delivery" || d.mode === "cook")) weighted.push(d);
+  });
+
+  const chosen = weighted[Math.floor(Math.random() * weighted.length)];
   appState.seenDishIds.add(chosen.id);
   return chosen;
 }
@@ -326,21 +427,56 @@ function pickRandomEgg() {
   return eggs[Math.floor(Math.random() * eggs.length)];
 }
 
-function saveDiaryEntry(dish, egg) {
+function buildCoupleVerdict(dish, vetoes) {
+  const a = appState.playerA;
+  const b = appState.playerB;
+  const hour = new Date().getHours();
+  if (vetoes.length >= 2) {
+    return `📜 今日判词：${a}和${b}双双把反悔卡捏碎，兜兜转转还是命中注定吃「${dish.name}」，不许再挑！`;
+  }
+  if (vetoes.length === 1) {
+    return `📜 今日判词：${vetoes[0].who}嫌弃了「${vetoes[0].dish}」果断改命，抽中「${dish.name}」，建议今晚主动给对方夹第一口菜！`;
+  }
+  if (appState.favIds.includes(dish.id)) {
+    return `📜 今日判词：直接命中你们的红榜心头好「${dish.name}」！默契值拉满，今晚加杯奶茶庆祝~`;
+  }
+  if (hour >= 21 || hour < 4) {
+    return `📜 今日判词：深夜罪恶感由${a}和${b}平摊，热量归零，快乐翻倍！`;
+  }
+  if (dish.mode === "cook") {
+    return `📜 今日判词：今晚宜双人下厨做「${dish.name}」，一人掌勺一人夸，洗碗交给猜拳输家！`;
+  }
+  const lines = [
+    `📜 今日判词：${a}和${b}一次开盒就锁定，属于「不用纠结、直接开炫」的绝配夜！`,
+    `📜 今日判词：今晚这顿「${dish.name.split(/[+（(配]/)[0].trim()}」氛围拉满，吃饱记得给对象一个抱抱~`,
+    `📜 今日判词：盲盒认证！今天谁胃口最好，谁就多吃两口最精华的肉！`,
+    `📜 今日判词：世界上最甜的事，就是和${b}一起把「${dish.name.split(/[+（(配]/)[0].trim()}」吃光光 💗`
+  ];
+  return lines[(Number(dish.id) || 0) % lines.length];
+}
+
+function saveDiaryEntry(dish, egg, opts = {}) {
   const now = new Date();
   const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-  appState.diary.unshift({
+  const entry = {
     id: Date.now(),
     dateStr,
     dish,
     egg,
-    vetoes: [...appState.rejectedDishes]
-  });
+    verdict: opts.verdict || "",
+    vetoes: [...appState.rejectedDishes],
+    isAutoDraw: Boolean(opts.isAutoDraw)
+  };
+  if (opts.replaceLatestAuto && appState.diary.length > 0 && appState.diary[0].isAutoDraw) {
+    appState.diary[0] = entry;
+  } else {
+    appState.diary.unshift(entry);
+  }
   appState.diary = appState.diary.slice(0, 30);
-  localStorage.setItem("bb_diary", JSON.stringify(appState.diary));
+  safeSetItem("bb_diary", JSON.stringify(appState.diary));
 }
 
-function drawBlindBox() {
+function drawBlindBox(isVetoRedraw = false) {
   if (appState.isAnimating) return;
   appState.isAnimating = true;
   setStep("box");
@@ -360,7 +496,12 @@ function drawBlindBox() {
   setTimeout(() => {
     appState.currentDish = pickRandomDish();
     appState.currentEgg = pickRandomEgg();
-    saveDiaryEntry(appState.currentDish, appState.currentEgg);
+    appState.currentVerdict = buildCoupleVerdict(appState.currentDish, appState.rejectedDishes);
+    saveDiaryEntry(appState.currentDish, appState.currentEgg, {
+      isAutoDraw: true,
+      replaceLatestAuto: isVetoRedraw,
+      verdict: appState.currentVerdict
+    });
     box.classList.remove("shaking", "opening");
     appState.isAnimating = false;
     setStep("result");
@@ -368,8 +509,8 @@ function drawBlindBox() {
 }
 
 function renderVetoCards() {
-  document.getElementById("vetoNameA").innerHTML = `${avatarHTML("A")} ${appState.playerA} 的反悔卡`;
-  document.getElementById("vetoNameB").innerHTML = `${avatarHTML("B")} ${appState.playerB} 的反悔卡`;
+  document.getElementById("vetoNameA").innerHTML = `${avatarHTML("A")} ${escapeHTML(appState.playerA)} 的反悔卡`;
+  document.getElementById("vetoNameB").innerHTML = `${avatarHTML("B")} ${escapeHTML(appState.playerB)} 的反悔卡`;
 
   ["A", "B"].forEach((key) => {
     const left = appState.vetoLeft[key];
@@ -396,6 +537,29 @@ function renderVetoCards() {
     `今日反悔：${appState.playerA} ${appState.vetoLeft.A} / ${appState.playerB} ${appState.vetoLeft.B}`;
 }
 
+function renderResultTasteActions() {
+  const d = appState.currentDish;
+  if (!d) return;
+  const isFav = appState.favIds.includes(d.id);
+  const isBlack = appState.blackIds.includes(d.id);
+  const favBtn = document.getElementById("favDishBtn");
+  const blackBtn = document.getElementById("blackDishBtn");
+  favBtn.classList.toggle("active-fav", isFav);
+  favBtn.textContent = isFav ? "💗 已在红榜常吃" : "💗 列入红榜常吃";
+  blackBtn.classList.toggle("active-black", isBlack);
+  blackBtn.textContent = isBlack ? "💣 已拉黑（下次不抽）" : "💣 踩雷拉黑";
+
+  const coreKw = d.name.split(/[+（(配]/)[0].trim();
+  const link = document.getElementById("externalSearchLink");
+  if (d.mode === "cook") {
+    link.textContent = "📕 看小红书神仙做法";
+    link.href = `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(coreKw + " 做法")}`;
+  } else {
+    link.textContent = "📍 搜附近餐厅";
+    link.href = `https://uri.amap.com/search?keyword=${encodeURIComponent(coreKw)}`;
+  }
+}
+
 function renderResultView() {
   const d = appState.currentDish;
   const e = appState.currentEgg;
@@ -403,12 +567,15 @@ function renderResultView() {
 
   document.getElementById("resModeTag").textContent = MODE_LABELS[d.mode];
   document.getElementById("resFlavorTag").textContent = FLAVOR_LABELS[d.flavor];
+  document.getElementById("resBudgetTag").textContent = BUDGET_LABELS[d.budget || "mid"];
   document.getElementById("resDishTag").textContent = d.tag || "自定义菜品";
   document.getElementById("resEmoji").textContent = d.emoji;
   document.getElementById("resName").textContent = d.name;
   document.getElementById("resDesc").textContent = d.desc;
   document.getElementById("resEggBadge").textContent = e.badge;
   document.getElementById("resEggText").textContent = e.text;
+  document.getElementById("resVerdictText").textContent = appState.currentVerdict || buildCoupleVerdict(d, appState.rejectedDishes);
+  renderResultTasteActions();
   renderVetoCards();
 }
 
@@ -421,7 +588,7 @@ function handleVeto(playerKey) {
     const who = playerKey === "A" ? appState.playerA : appState.playerB;
     appState.rejectedDishes.push({ who, dish: appState.currentDish.name });
     showToast(`🙅 ${who} 用掉了今天的达咩反悔卡！正在重抽...`);
-    drawBlindBox();
+    drawBlindBox(true);
   } else {
     playTone("roast");
     const shell = document.getElementById("phoneShell");
@@ -446,11 +613,15 @@ function resetDailyVeto() {
 // 彩蛋库 / 日记 / 我们 分支页面渲染
 // ==========================================
 function renderEggsTab() {
+  const customIdSet = new Set(appState.customEggs.map((x) => x.id));
   const list = allEggs().filter((e) => appState.eggFilter === "ALL" || e.rarity === appState.eggFilter);
   document.getElementById("eggListContainer").innerHTML = list.map((e) => `
     <div class="egg-item">
-      <div class="egg-item-badge">${e.badge}</div>
-      <div class="egg-item-text">${e.text}</div>
+      <div class="egg-item-head">
+        <div class="egg-item-badge">${escapeHTML(e.badge)}</div>
+        ${customIdSet.has(e.id) ? `<button class="item-del-btn" data-del-egg="${e.id}" type="button" aria-label="删除专属彩蛋">✕</button>` : ""}
+      </div>
+      <div class="egg-item-text">${escapeHTML(e.text)}</div>
     </div>
   `).join("");
 }
@@ -468,13 +639,16 @@ function renderDiaryTab() {
   el.innerHTML = appState.diary.map((item, idx) => `
     <div class="diary-item">
       <div class="diary-top">
-        <span>${item.dateStr}</span>
-        <span>${item.egg.badge}</span>
+        <span>${escapeHTML(item.dateStr)}</span>
+        <div class="diary-top-right">
+          <span>${escapeHTML(item.egg.badge)}</span>
+          <button class="item-del-btn" data-del-diary="${item.id}" type="button" aria-label="删除干饭记录">🗑️</button>
+        </div>
       </div>
-      <div class="diary-dish">${item.dish.emoji} ${item.dish.name}</div>
-      <div class="diary-egg">${item.egg.text}</div>
+      <div class="diary-dish">${escapeHTML(item.dish.emoji)} ${escapeHTML(item.dish.name)}</div>
+      <div class="diary-egg">${escapeHTML(item.egg.text)}</div>
       ${item.photo ? `<img src="${item.photo}" class="diary-card-photo" alt="干饭照片" />` : ""}
-      <button class="cta-secondary" style="width:100%;padding:8px;font-size:12px;margin-top:8px;" onclick="generateShareCardFromDiary(${idx})">
+      <button class="cta-secondary" style="width:100%;padding:8px;font-size:12px;margin-top:8px;" data-share-diary="${idx}" type="button">
         📸 重出 3:4 晒图卡
       </button>
     </div>
@@ -483,34 +657,52 @@ function renderDiaryTab() {
 
 function renderMenuModal() {
   const dishes = allDishes();
+  const customIdSet = new Set(appState.customDishes.map((x) => x.id));
   document.getElementById("menuTotalCount").textContent = dishes.length;
   const q = appState.menuSearch.trim().toLowerCase();
   const f = appState.menuFilter;
   const filtered = dishes.filter((d) => {
-    const filterOk = f === "all" || d.mode === f || d.flavor === f;
+    const filterOk = f === "all"
+      || d.mode === f
+      || d.flavor === f
+      || (f === "fav" && appState.favIds.includes(d.id))
+      || (f === "black" && appState.blackIds.includes(d.id));
     const searchOk = !q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || (d.tag || "").toLowerCase().includes(q);
     return filterOk && searchOk;
   });
   document.getElementById("menuListContainer").innerHTML = filtered.length
-    ? filtered.map((d) => `
+    ? filtered.map((d) => {
+      const isFav = appState.favIds.includes(d.id);
+      const isBlack = appState.blackIds.includes(d.id);
+      const badge = isFav ? " 💗" : (isBlack ? " 💣" : "");
+      return `
       <div class="menu-item">
-        <div class="menu-item-emoji">${d.emoji}</div>
+        <div class="menu-item-emoji">${escapeHTML(d.emoji)}</div>
         <div class="menu-item-info">
-          <div class="menu-item-name">${d.name}</div>
-          <div class="menu-item-desc">${d.desc}</div>
+          <div class="menu-item-name">${escapeHTML(d.name)}${badge}</div>
+          <div class="menu-item-desc">${escapeHTML(d.desc)}</div>
         </div>
-        <button class="menu-pick-btn" onclick="pickSpecificDish(${d.id})">就吃它</button>
-      </div>
-    `).join("")
+        <div class="menu-item-actions">
+          ${isBlack ? `<button class="item-del-btn" data-unblack-dish="${d.id}" type="button">移出黑榜</button>` : ""}
+          ${customIdSet.has(d.id) ? `<button class="item-del-btn" data-del-dish="${d.id}" type="button" aria-label="删除自定义菜品">✕</button>` : ""}
+          <button class="menu-pick-btn" data-pick-dish="${d.id}" type="button">就吃它</button>
+        </div>
+      </div>`;
+    }).join("")
     : `<div class="diary-empty">没有找到匹配的菜，试试别的关键词~</div>`;
 }
 
 function pickSpecificDish(dishId) {
   const dish = allDishes().find((d) => d.id === dishId);
   if (!dish) return;
+  appState.rejectedDishes = [];
   appState.currentDish = dish;
   appState.currentEgg = pickRandomEgg();
-  saveDiaryEntry(appState.currentDish, appState.currentEgg);
+  appState.currentVerdict = buildCoupleVerdict(appState.currentDish, []);
+  saveDiaryEntry(appState.currentDish, appState.currentEgg, {
+    isAutoDraw: true,
+    verdict: appState.currentVerdict
+  });
   document.getElementById("menuModal").classList.add("hidden");
   playTone("pop");
   fireConfetti();
@@ -565,23 +757,46 @@ function renderProfileAvatars() {
   ).join("");
 }
 
+function renderProfileTaboos() {
+  document.getElementById("profileTabooRow").innerHTML = TABOO_OPTIONS.map((t) => {
+    const active = appState.taboos.includes(t.key);
+    return `<button class="taboo-chip ${active ? "active" : ""}" data-taboo="${t.key}" type="button">${escapeHTML(t.label)}</button>`;
+  }).join("");
+}
+
+function renderCustomDishManageList() {
+  const el = document.getElementById("customDishManageList");
+  if (!appState.customDishes.length) {
+    el.innerHTML = "";
+    return;
+  }
+  el.innerHTML = appState.customDishes.map((d) => `
+    <div class="custom-dish-pill">
+      <span>${escapeHTML(d.emoji)} ${escapeHTML(d.name)} · ${escapeHTML(BUDGET_LABELS[d.budget || "mid"])}</span>
+      <button class="item-del-btn" data-del-custom-dish="${d.id}" type="button" aria-label="删除自定义菜品">✕</button>
+    </div>
+  `).join("");
+}
+
 function renderProfileTab() {
   document.getElementById("inputNameA").value = appState.playerA;
   document.getElementById("inputNameB").value = appState.playerB;
   renderProfileAvatars();
+  renderProfileTaboos();
+  renderCustomDishManageList();
 }
 
 function pickAvatar(who, av) {
   if (who === "A") {
     appState.avatarA = av;
     appState.avatarImgA = "";
-    localStorage.setItem("bb_avatar_a", av);
-    localStorage.removeItem("bb_avatar_img_a");
+    safeSetItem("bb_avatar_a", av);
+    safeRemoveItem("bb_avatar_img_a");
   } else {
     appState.avatarB = av;
     appState.avatarImgB = "";
-    localStorage.setItem("bb_avatar_b", av);
-    localStorage.removeItem("bb_avatar_img_b");
+    safeSetItem("bb_avatar_b", av);
+    safeRemoveItem("bb_avatar_img_b");
   }
   renderProfileAvatars();
   renderCoverMeta();
@@ -622,11 +837,53 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function generateShareCard(dishOverride = null, eggOverride = null, vetoesOverride = null) {
+function loadImageAsync(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function drawCircleAvatar(ctx, img, fallbackEmoji, cx, cy, r) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.clip();
+  if (img) {
+    ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+  } else {
+    ctx.fillStyle = "#FFE6EE";
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.font = `${Math.round(r * 1.15)}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(fallbackEmoji, cx, cy + 2);
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#E04462";
+  ctx.stroke();
+  ctx.restore();
+}
+
+async function generateShareCard(dishOverride = null, eggOverride = null, vetoesOverride = null, photoOverride = "", verdictOverride = "") {
   const d = dishOverride || appState.currentDish;
   const e = eggOverride || appState.currentEgg;
   const vetoes = vetoesOverride || appState.rejectedDishes;
   if (!d || !e) return;
+
+  const verdict = verdictOverride || appState.currentVerdict || buildCoupleVerdict(d, vetoes);
+  const [imgA, imgB, mealImg] = await Promise.all([
+    loadImageAsync(appState.avatarImgA),
+    loadImageAsync(appState.avatarImgB),
+    loadImageAsync(photoOverride)
+  ]);
 
   const W = 1080, H = 1440;
   const canvas = document.createElement("canvas");
@@ -672,39 +929,62 @@ function generateShareCard(dishOverride = null, eggOverride = null, vetoesOverri
   ctx.fillStyle = "#946D7C";
   ctx.font = "700 26px -apple-system, 'PingFang SC', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`🍓 今晚吃啥呀 · ${dateStr}`, W / 2, 174);
+  ctx.fillText(`🍓 今晚吃啥呀 · ${dateStr}`, W / 2, 168);
 
   ctx.fillStyle = "#E85D88";
-  ctx.font = "800 44px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("今晚就吃这个！", W / 2, 238);
+  ctx.font = "800 42px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("今晚就吃这个！", W / 2, 228);
 
-  const halo = ctx.createRadialGradient(W / 2, 354, 12, W / 2, 354, 98);
-  halo.addColorStop(0, "#FFE0EC");
-  halo.addColorStop(1, "#FFFDFE");
-  ctx.fillStyle = halo;
-  ctx.beginPath();
-  ctx.arc(W / 2, 354, 98, 0, Math.PI * 2);
-  ctx.fill();
+  let titleStartY = 472;
+  if (mealImg) {
+    const px = W / 2 - 210, py = 256, pw = 420, ph = 220;
+    ctx.save();
+    roundRect(ctx, px, py, pw, ph, 26);
+    ctx.clip();
+    const scale = Math.max(pw / mealImg.width, ph / mealImg.height);
+    const dw = mealImg.width * scale;
+    const dh = mealImg.height * scale;
+    ctx.drawImage(mealImg, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
+    ctx.restore();
+    roundRect(ctx, px, py, pw, ph, 26);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#F5C9D8";
+    ctx.stroke();
+    titleStartY = 532;
+  } else {
+    const halo = ctx.createRadialGradient(W / 2, 342, 12, W / 2, 342, 92);
+    halo.addColorStop(0, "#FFE0EC");
+    halo.addColorStop(1, "#FFFDFE");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(W / 2, 342, 92, 0, Math.PI * 2);
+    ctx.fill();
 
-  ctx.font = "116px sans-serif";
-  ctx.fillText(d.emoji, W / 2, 392);
+    ctx.font = "108px sans-serif";
+    ctx.fillText(d.emoji, W / 2, 378);
+    titleStartY = 478;
+  }
 
   ctx.fillStyle = "#42212E";
-  ctx.font = "800 56px -apple-system, 'PingFang SC', sans-serif";
-  let nextY = wrapText(ctx, d.name, W / 2, 502, W - 220, 72);
+  const nameFontSize = d.name.length > 16 ? 44 : (d.name.length > 12 ? 50 : 56);
+  ctx.font = `800 ${nameFontSize}px -apple-system, 'PingFang SC', sans-serif`;
+  let nextY = wrapText(ctx, d.name, W / 2, titleStartY, W - 220, nameFontSize + 14);
 
   ctx.fillStyle = "#946D7C";
-  ctx.font = "600 29px -apple-system, 'PingFang SC', sans-serif";
-  nextY = wrapText(ctx, d.desc, W / 2, nextY + 12, W - 240, 42);
+  ctx.font = "600 28px -apple-system, 'PingFang SC', sans-serif";
+  nextY = wrapText(ctx, d.desc, W / 2, nextY + 6, W - 240, 40);
 
+  const pillText = `${MODE_LABELS[d.mode]}  ·  ${FLAVOR_LABELS[d.flavor]}  ·  ${BUDGET_LABELS[d.budget || "mid"]}`;
+  ctx.font = "700 22px -apple-system, 'PingFang SC', sans-serif";
+  const pillW = Math.min(W - 180, Math.max(460, ctx.measureText(pillText).width + 64));
+  const pillY = nextY + 8;
   ctx.fillStyle = "#FFE6EE";
-  roundRect(ctx, W / 2 - 230, nextY + 12, 460, 52, 26);
+  roundRect(ctx, W / 2 - pillW / 2, pillY, pillW, 48, 24);
   ctx.fill();
   ctx.fillStyle = "#C9426E";
-  ctx.font = "700 24px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText(`${MODE_LABELS[d.mode]}  ·  ${FLAVOR_LABELS[d.flavor]}`, W / 2, nextY + 46);
+  ctx.fillText(pillText, W / 2, pillY + 32);
 
-  const divY = 768;
+  const divY = Math.max(738, pillY + 82);
   ctx.setLineDash([12, 10]);
   ctx.lineWidth = 3;
   ctx.strokeStyle = "#F5C9D8";
@@ -721,76 +1001,112 @@ function generateShareCard(dishOverride = null, eggOverride = null, vetoesOverri
     ctx.fill();
   });
 
-  const eggGrad = ctx.createLinearGradient(112, 804, W - 112, 1068);
+  const eggY = divY + 26;
+  const eggH = 216;
+  const eggGrad = ctx.createLinearGradient(112, eggY, W - 112, eggY + eggH);
   eggGrad.addColorStop(0, "#FFF7E8");
   eggGrad.addColorStop(0.55, "#FFEAF2");
   eggGrad.addColorStop(1, "#FFF2DC");
-  roundRect(ctx, 112, 804, W - 224, 264, 30);
+  roundRect(ctx, 112, eggY, W - 224, eggH, 28);
   ctx.fillStyle = eggGrad;
   ctx.fill();
   ctx.lineWidth = 2.5;
   ctx.strokeStyle = "rgba(216, 168, 108, 0.55)";
   ctx.stroke();
 
-  roundRect(ctx, 146, 830, 250, 46, 23);
+  roundRect(ctx, 146, eggY + 24, 250, 44, 22);
   ctx.fillStyle = "#E85D88";
   ctx.fill();
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = "800 23px -apple-system, 'PingFang SC', sans-serif";
+  ctx.font = "800 22px -apple-system, 'PingFang SC', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(e.badge, 271, 861);
+  ctx.fillText(e.badge, 271, eggY + 54);
 
   ctx.fillStyle = "#42212E";
-  ctx.font = "700 35px -apple-system, 'PingFang SC', sans-serif";
+  ctx.font = "700 32px -apple-system, 'PingFang SC', sans-serif";
   ctx.textAlign = "left";
-  wrapText(ctx, e.text, 146, 932, W - 296, 52);
+  wrapText(ctx, e.text, 146, eggY + 114, W - 296, 46);
 
+  const infoY = eggY + eggH + 46;
   ctx.textAlign = "left";
+  ctx.fillStyle = "#C9426E";
+  ctx.font = "700 24px -apple-system, 'PingFang SC', sans-serif";
+  const afterVerdictY = wrapText(ctx, verdict, 116, infoY, W - 460, 34);
+
   ctx.fillStyle = "#946D7C";
-  ctx.font = "600 25px -apple-system, 'PingFang SC', sans-serif";
+  ctx.font = "600 23px -apple-system, 'PingFang SC', sans-serif";
   const vetoMsg = vetoes.length
-    ? "达咩战绩：" + vetoes.map(r => `${r.who}嫌弃了「${r.dish}」`).join(" / ")
+    ? "达咩战绩：" + vetoes.map((r) => `${r.who}嫌弃了「${r.dish}」`).join(" / ")
     : "一次开盒就心动 · 天作之合不反悔 ✨";
-  wrapText(ctx, vetoMsg, 116, 1134, W - 450, 38);
+  wrapText(ctx, vetoMsg, 116, afterVerdictY + 8, W - 460, 34);
 
+  const stampY = Math.min(1196, divY + 372);
   ctx.save();
-  ctx.translate(826, 1152);
-  ctx.rotate(-0.18);
-  ctx.fillStyle = "rgba(255, 245, 247, 0.92)";
+  ctx.translate(830, stampY);
+  ctx.rotate(-0.16);
+  ctx.fillStyle = "rgba(255, 245, 247, 0.94)";
   ctx.beginPath();
-  ctx.arc(0, 0, 96, 0, Math.PI * 2);
+  ctx.arc(0, 0, 98, 0, Math.PI * 2);
   ctx.fill();
   ctx.lineWidth = 4.5;
   ctx.strokeStyle = "#E04462";
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(0, 0, 82, 0, Math.PI * 2);
+  ctx.arc(0, 0, 84, 0, Math.PI * 2);
   ctx.lineWidth = 1.8;
   ctx.stroke();
+
+  if (imgA || imgB) {
+    drawCircleAvatar(ctx, imgA, appState.avatarA, -28, -34, 21);
+    drawCircleAvatar(ctx, imgB, appState.avatarB, 28, -34, 21);
+    ctx.fillStyle = "#E04462";
+    ctx.textAlign = "center";
+    ctx.font = "800 18px sans-serif";
+    ctx.fillText("♥", 0, -28);
+  }
+
+  let pairText = `${appState.playerA} ♥ ${appState.playerB}`;
+  let fontSize = 22;
   ctx.fillStyle = "#E04462";
   ctx.textAlign = "center";
-  ctx.font = "800 23px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText(`${appState.playerA} ♥ ${appState.playerB}`, 0, -6);
-  ctx.font = "700 20px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("盖章锁死", 0, 30);
+  while (fontSize > 13) {
+    ctx.font = `800 ${fontSize}px -apple-system, 'PingFang SC', sans-serif`;
+    if (ctx.measureText(pairText).width <= 152) break;
+    fontSize -= 1;
+  }
+  if (ctx.measureText(pairText).width > 152) {
+    while (pairText.length > 4 && ctx.measureText(pairText + "…").width > 152) {
+      pairText = pairText.slice(0, -1);
+    }
+    pairText += "…";
+  }
+  ctx.fillText(pairText, 0, imgA || imgB ? 16 : -6);
+  ctx.font = "700 19px -apple-system, 'PingFang SC', sans-serif";
+  ctx.fillText("盖章锁死", 0, imgA || imgB ? 48 : 30);
   ctx.restore();
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#C9426E";
   ctx.font = "700 25px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("今晚谁买单？截图发小红书 / 评论区交作业 🎲", W / 2, 1316);
+  ctx.fillText("今晚谁买单？截图发小红书 / 评论区交作业 🎲", W / 2, 1324);
 
   appState.lastShareDish = d;
   appState.lastShareEgg = e;
+  appState.lastSharePhoto = photoOverride;
+  appState.lastShareVerdict = verdict;
   appState.lastCardDataUrl = canvas.toDataURL("image/png");
   document.getElementById("sharePreviewImg").src = appState.lastCardDataUrl;
+
+  const sysShareBtn = document.getElementById("systemShareCardBtn");
+  const canShareFiles = typeof navigator !== "undefined" && typeof navigator.share === "function" && typeof navigator.canShare === "function";
+  sysShareBtn.classList.toggle("hidden", !canShareFiles);
   document.getElementById("shareModal").classList.remove("hidden");
 }
 
 function generateShareCardFromDiary(idx) {
   const item = appState.diary[idx];
   if (!item) return;
-  generateShareCard(item.dish, item.egg, item.vetoes);
+  generateShareCard(item.dish, item.egg, item.vetoes, item.photo || "", item.verdict || "");
 }
 
 function showToast(msg) {
@@ -840,11 +1156,101 @@ document.getElementById("q2Grid").addEventListener("click", (ev) => {
   setStep("box");
 });
 
-document.getElementById("blindBox").addEventListener("click", drawBlindBox);
-document.getElementById("drawBtn").addEventListener("click", drawBlindBox);
+function requestMotionPermissionIfNeeded(silent = true) {
+  if (typeof DeviceMotionEvent === "undefined" || typeof DeviceMotionEvent.requestPermission !== "function") return;
+  if (appState.motionState !== "unknown") return;
+  DeviceMotionEvent.requestPermission()
+    .then((state) => {
+      appState.motionState = state;
+      if (state === "granted") {
+        document.getElementById("enableShakeBtn").classList.add("hidden");
+        if (!silent) showToast("📳 已开启摇一摇感应，晃动手机即可拆盒！");
+      } else if (!silent) {
+        showToast("请在系统设置中允许运动与方向权限后摇一摇~");
+      }
+    })
+    .catch(() => {
+      appState.motionState = "denied";
+    });
+}
+
+document.getElementById("boxBudgetRow").addEventListener("click", (ev) => {
+  const btn = ev.target.closest(".chip");
+  if (!btn) return;
+  appState.budget = btn.dataset.budget;
+  renderBoxSummary();
+});
+
+document.getElementById("boxTabooHint").addEventListener("click", () => switchTab("profile"));
+document.getElementById("enableShakeBtn").addEventListener("click", () => requestMotionPermissionIfNeeded(false));
+
+document.getElementById("blindBox").addEventListener("click", () => {
+  requestMotionPermissionIfNeeded(true);
+  drawBlindBox(false);
+});
+document.getElementById("drawBtn").addEventListener("click", () => {
+  requestMotionPermissionIfNeeded(true);
+  drawBlindBox(false);
+});
 document.getElementById("redrawQuietBtn").addEventListener("click", () => {
   appState.rejectedDishes = [];
   setStep("q1");
+});
+
+document.getElementById("favDishBtn").addEventListener("click", () => {
+  const d = appState.currentDish;
+  if (!d) return;
+  if (appState.favIds.includes(d.id)) {
+    appState.favIds = appState.favIds.filter((id) => id !== d.id);
+    showToast("已移出红榜");
+  } else {
+    appState.favIds.push(d.id);
+    appState.blackIds = appState.blackIds.filter((id) => id !== d.id);
+    showToast("💗 已加入红榜，以后抽中概率翻倍！");
+  }
+  safeSetItem("bb_fav_ids", JSON.stringify(appState.favIds));
+  safeSetItem("bb_black_ids", JSON.stringify(appState.blackIds));
+  renderResultTasteActions();
+});
+
+document.getElementById("blackDishBtn").addEventListener("click", () => {
+  const d = appState.currentDish;
+  if (!d) return;
+  if (appState.blackIds.includes(d.id)) {
+    appState.blackIds = appState.blackIds.filter((id) => id !== d.id);
+    showToast("已移出黑榜");
+  } else {
+    appState.blackIds.push(d.id);
+    appState.favIds = appState.favIds.filter((id) => id !== d.id);
+    showToast("💣 已拉黑！以后盲盒会自动跳过这道菜");
+  }
+  safeSetItem("bb_fav_ids", JSON.stringify(appState.favIds));
+  safeSetItem("bb_black_ids", JSON.stringify(appState.blackIds));
+  renderResultTasteActions();
+});
+
+function copyTextWithFallback(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    });
+  }
+  return Promise.resolve();
+}
+
+document.getElementById("copyDishOrderBtn").addEventListener("click", async () => {
+  const d = appState.currentDish;
+  if (!d) return;
+  const coreKw = d.name.split(/[+（(配]/)[0].trim();
+  await copyTextWithFallback(coreKw);
+  showToast(`📋 已复制「${coreKw}」，打开美团/饿了么粘贴就能点啦！`);
 });
 
 document.getElementById("vetoBtnA").addEventListener("click", () => handleVeto("A"));
@@ -856,6 +1262,29 @@ document.getElementById("closeRoastBtn").addEventListener("click", () => {
 document.getElementById("shareCardBtn").addEventListener("click", () => generateShareCard());
 document.getElementById("closeShareBtn").addEventListener("click", () => {
   document.getElementById("shareModal").classList.add("hidden");
+});
+
+document.getElementById("systemShareCardBtn").addEventListener("click", async () => {
+  if (!appState.lastCardDataUrl) return;
+  try {
+    const res = await fetch(appState.lastCardDataUrl);
+    const blob = await res.blob();
+    const filename = `今晚吃啥盲盒-${(appState.lastShareDish || appState.currentDish)?.name || "结果卡"}.png`;
+    const file = new File([blob], filename, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "今晚吃啥盲盒 · 3:4 晒图卡",
+        text: `今晚就吃「${(appState.lastShareDish || appState.currentDish)?.name || ""}」！`
+      });
+    } else {
+      document.getElementById("downloadCardBtn").click();
+    }
+  } catch (err) {
+    if (!err || err.name !== "AbortError") {
+      document.getElementById("downloadCardBtn").click();
+    }
+  }
 });
 
 document.getElementById("downloadCardBtn").addEventListener("click", () => {
@@ -872,12 +1301,8 @@ document.getElementById("copyCaptionBtn").addEventListener("click", async () => 
   const e = appState.lastShareEgg || appState.currentEgg;
   if (!d || !e) return;
   const text = `今晚盲盒开出：【${d.name}】${d.emoji}\n彩蛋规则：${e.text}\n你们今晚抽到吃啥？把结果丢评论区比比谁更惨哈哈哈 #情侣日常 #今晚吃什么 #情侣盲盒`;
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast("📋 小红书配文已复制！");
-  } catch (_) {
-    showToast("请手动截图分享~");
-  }
+  await copyTextWithFallback(text);
+  showToast("📋 小红书配文已复制！");
 });
 
 // 彩蛋 Tab
@@ -893,11 +1318,65 @@ document.getElementById("addCustomEggBtn").addEventListener("click", () => {
   const text = input.value.trim();
   if (!text) return;
   appState.customEggs.unshift({ id: Date.now(), text, rarity: "SSR", badge: "💗 专属彩蛋" });
-  localStorage.setItem("bb_custom_eggs", JSON.stringify(appState.customEggs));
+  safeSetItem("bb_custom_eggs", JSON.stringify(appState.customEggs));
   input.value = "";
   renderEggsTab();
   renderCoverMeta();
   showToast("💗 已加入你们的专属彩蛋池！");
+});
+
+document.getElementById("eggListContainer").addEventListener("click", (ev) => {
+  const delBtn = ev.target.closest("[data-del-egg]");
+  if (!delBtn) return;
+  const id = Number(delBtn.dataset.delEgg);
+  appState.customEggs = appState.customEggs.filter((x) => x.id !== id);
+  safeSetItem("bb_custom_eggs", JSON.stringify(appState.customEggs));
+  renderEggsTab();
+  renderCoverMeta();
+  showToast("🗑️ 已移除该条专属彩蛋");
+});
+
+document.getElementById("diaryListContainer").addEventListener("click", (ev) => {
+  const delBtn = ev.target.closest("[data-del-diary]");
+  if (delBtn) {
+    const id = Number(delBtn.dataset.delDiary);
+    appState.diary = appState.diary.filter((x) => x.id !== id);
+    safeSetItem("bb_diary", JSON.stringify(appState.diary));
+    renderDiaryTab();
+    showToast("🗑️ 已删除该条干饭记录");
+    return;
+  }
+  const shareBtn = ev.target.closest("[data-share-diary]");
+  if (shareBtn) {
+    generateShareCardFromDiary(Number(shareBtn.dataset.shareDiary));
+  }
+});
+
+document.getElementById("menuListContainer").addEventListener("click", (ev) => {
+  const pickBtn = ev.target.closest("[data-pick-dish]");
+  if (pickBtn) {
+    pickSpecificDish(Number(pickBtn.dataset.pickDish));
+    return;
+  }
+  const unblackBtn = ev.target.closest("[data-unblack-dish]");
+  if (unblackBtn) {
+    const id = Number(unblackBtn.dataset.unblackDish);
+    appState.blackIds = appState.blackIds.filter((x) => x !== id);
+    safeSetItem("bb_black_ids", JSON.stringify(appState.blackIds));
+    renderMenuModal();
+    showToast("已移出黑榜");
+    return;
+  }
+  const delBtn = ev.target.closest("[data-del-dish]");
+  if (delBtn) {
+    const id = Number(delBtn.dataset.delDish);
+    appState.customDishes = appState.customDishes.filter((x) => x.id !== id);
+    safeSetItem("bb_custom_dishes", JSON.stringify(appState.customDishes));
+    renderMenuModal();
+    renderCustomDishManageList();
+    renderCoverMeta();
+    showToast("🗑️ 已从盲盒池移除该菜品");
+  }
 });
 
 document.getElementById("eggFilterRow").addEventListener("click", (ev) => {
@@ -915,11 +1394,26 @@ document.getElementById("saveProfileBtn").addEventListener("click", () => {
   const b = document.getElementById("inputNameB").value.trim() || "对象";
   appState.playerA = a;
   appState.playerB = b;
-  localStorage.setItem("bb_name_a", a);
-  localStorage.setItem("bb_name_b", b);
+  safeSetItem("bb_name_a", a);
+  safeSetItem("bb_name_b", b);
   renderCoverMeta();
   renderVetoCards();
   showToast(`💗 已更新情侣名片：${a} ♥ ${b}`);
+});
+
+document.getElementById("profileTabooRow").addEventListener("click", (ev) => {
+  const btn = ev.target.closest(".taboo-chip");
+  if (!btn) return;
+  const key = btn.dataset.taboo;
+  if (appState.taboos.includes(key)) {
+    appState.taboos = appState.taboos.filter((k) => k !== key);
+  } else {
+    appState.taboos.push(key);
+  }
+  safeSetItem("bb_taboos", JSON.stringify(appState.taboos));
+  renderProfileTaboos();
+  if (appState.step === "box") renderBoxSummary();
+  showToast(appState.taboos.length ? "🚫 已更新忌口避雷档案" : "✨ 已清空忌口限制");
 });
 
 document.getElementById("addCustomDishBtn").addEventListener("click", () => {
@@ -928,19 +1422,34 @@ document.getElementById("addCustomDishBtn").addEventListener("click", () => {
   if (!name) return;
   const mode = document.getElementById("customDishMode").value;
   const flavor = document.getElementById("customDishFlavor").value;
+  const budget = document.getElementById("customDishBudget").value;
   appState.customDishes.unshift({
     id: Date.now(),
     name,
     desc: `${appState.playerA} & ${appState.playerB} 一起加进盲盒的心头好 💗`,
     mode,
     flavor,
+    budget,
+    taboos: [],
     emoji: "🍲",
     tag: "自定义菜品"
   });
-  localStorage.setItem("bb_custom_dishes", JSON.stringify(appState.customDishes));
+  safeSetItem("bb_custom_dishes", JSON.stringify(appState.customDishes));
   nameInput.value = "";
+  renderCustomDishManageList();
   renderCoverMeta();
   showToast(`🍲 「${name}」已加入盲盒池！`);
+});
+
+document.getElementById("customDishManageList").addEventListener("click", (ev) => {
+  const delBtn = ev.target.closest("[data-del-custom-dish]");
+  if (!delBtn) return;
+  const id = Number(delBtn.dataset.delCustomDish);
+  appState.customDishes = appState.customDishes.filter((x) => x.id !== id);
+  safeSetItem("bb_custom_dishes", JSON.stringify(appState.customDishes));
+  renderCustomDishManageList();
+  renderCoverMeta();
+  showToast("🗑️ 已移除该自定义菜品");
 });
 
 document.getElementById("musicToggleBtn").addEventListener("click", cycleMusicMode);
@@ -1009,7 +1518,7 @@ document.getElementById("saveDiaryEntryBtn").addEventListener("click", () => {
     vetoes: []
   });
   appState.diary = appState.diary.slice(0, 30);
-  localStorage.setItem("bb_diary", JSON.stringify(appState.diary));
+  safeSetItem("bb_diary", JSON.stringify(appState.diary));
   document.getElementById("addDiaryModal").classList.add("hidden");
   renderDiaryTab();
   showToast("📖 已记录进干饭日记！");
@@ -1020,7 +1529,7 @@ document.getElementById("uploadAvatarA").addEventListener("change", (ev) => {
   if (!file) return;
   compressImageFile(file, 140, true, (dataUrl) => {
     appState.avatarImgA = dataUrl;
-    localStorage.setItem("bb_avatar_img_a", dataUrl);
+    safeSetItem("bb_avatar_img_a", dataUrl);
     renderProfileAvatars();
     renderCoverMeta();
     renderVetoCards();
@@ -1032,12 +1541,35 @@ document.getElementById("uploadAvatarB").addEventListener("change", (ev) => {
   if (!file) return;
   compressImageFile(file, 140, true, (dataUrl) => {
     appState.avatarImgB = dataUrl;
-    localStorage.setItem("bb_avatar_img_b", dataUrl);
+    safeSetItem("bb_avatar_img_b", dataUrl);
     renderProfileAvatars();
     renderCoverMeta();
     renderVetoCards();
     showToast("📷 已换上玩家 B 的专属头像！");
   });
+});
+
+// 弹窗点击背景遮罩 & Esc 关闭
+document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+  backdrop.addEventListener("click", (ev) => {
+    if (ev.target === backdrop) backdrop.classList.add("hidden");
+  });
+});
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") {
+    document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach((m) => m.classList.add("hidden"));
+  }
+});
+
+// 切后台自动暂停轻音乐 + 跨零点自动刷新今日反悔卡
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopBgm();
+  } else {
+    if (appState.musicMode === "bgm") startBgm();
+    appState.vetoLeft = loadDailyVeto();
+    renderVetoCards();
+  }
 });
 
 // 手机摇一摇触发拆盲盒
@@ -1049,7 +1581,7 @@ window.addEventListener("devicemotion", (event) => {
   const now = Date.now();
   if (total > 32 && now - lastShakeTime > 1500 && appState.activeTab === "draw" && appState.step === "box") {
     lastShakeTime = now;
-    drawBlindBox();
+    drawBlindBox(false);
   }
 });
 
@@ -1058,10 +1590,7 @@ if (typeof location !== "undefined" && location.protocol.startsWith("http") && "
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 
-// 初始化时钟与封面
-const nowInit = new Date();
-document.getElementById("clockText").textContent =
-  `${String(nowInit.getHours()).padStart(2, "0")}:${String(nowInit.getMinutes()).padStart(2, "0")}`;
+// 初始化封面
 renderCoverMeta();
 rotateCoverTeasers();
 renderVetoCards();

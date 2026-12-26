@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FFF5F8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -43,13 +43,6 @@
     </aside>
 
     <div class="main-column">
-    <!-- iOS 状态栏 -->
-    <div class="ios-status">
-      <span id="clockText">22:02</span>
-      <div class="dynamic-island"></div>
-      <span>5G 💗</span>
-    </div>
-
     <!-- 主内容滚动区 -->
     <div class="app-viewport">
       <!-- ================= TAB 1: 拆盒（封面 -> 第1题 -> 第2题 -> 摇盒 -> 结果） ================= -->
@@ -183,6 +176,15 @@
             <span class="progress-pill">第 3 / 3 步</span>
           </div>
           <div class="selected-summary" id="selectedSummary">🛵 外卖 · 🌶️ 过瘾香辣 · 8 道候选</div>
+          <div class="box-constraint-bar">
+            <div class="budget-pills" id="boxBudgetRow" role="group" aria-label="本局预算筛选">
+              <button class="chip active" data-budget="all">不限预算</button>
+              <button class="chip" data-budget="low">💸 ≤40</button>
+              <button class="chip" data-budget="mid">🍽️ 40-100</button>
+              <button class="chip" data-budget="high">🥂 100+</button>
+            </div>
+            <div class="active-taboo-hint" id="boxTabooHint"></div>
+          </div>
 
           <div class="box-stage">
             <div class="box-aura"></div>
@@ -209,7 +211,8 @@
                 </div>
               </div>
             </div>
-            <p class="hint-text">点一下盒子或按钮开盒（手机支持摇一摇）</p>
+            <p class="hint-text" id="shakeHintText">点一下盒子或按钮开盒（手机支持摇一摇）</p>
+            <button class="mini-reset-link hidden" id="enableShakeBtn" type="button">📳 开启 iPhone 摇一摇感应</button>
             <button class="cta-primary" id="drawBtn">🎀 摇一摇拆盲盒</button>
           </div>
         </div>
@@ -227,6 +230,7 @@
                 <div class="ticket-top-tag">
                   <span id="resModeTag">🛵 外卖</span>
                   <span id="resFlavorTag">🌶️ 想吃辣</span>
+                  <span id="resBudgetTag">🍽️ 改善 40-100</span>
                   <span id="resDishTag" class="dish-badge">川渝硬菜</span>
                 </div>
 
@@ -241,6 +245,17 @@
                 <div class="egg-box">
                   <div class="egg-rarity" id="resEggBadge">✨ SSR 霸总签</div>
                   <p class="egg-text" id="resEggText">对象买单，你负责全程狂夸三分钟（词穷重来）</p>
+                </div>
+
+                <div class="verdict-strip" id="resVerdictText">📜 今日判词：天作之合，一次锁定！</div>
+
+                <div class="taste-feedback-row">
+                  <button class="taste-btn" id="favDishBtn" type="button">💗 列入红榜常吃</button>
+                  <button class="taste-btn" id="blackDishBtn" type="button">💣 踩雷拉黑</button>
+                </div>
+                <div class="order-jump-row">
+                  <button class="order-jump-btn" id="copyDishOrderBtn" type="button">🛵 复制菜名点外卖</button>
+                  <a class="order-jump-btn" id="externalSearchLink" href="#" target="_blank" rel="noopener">📍 搜附近餐厅</a>
                 </div>
               </article>
             </div>
@@ -359,11 +374,17 @@
         </div>
 
         <div class="card">
+          <div class="card-title">🚫 我们的永久忌口档案</div>
+          <p class="card-sub-hint">勾上后盲盒会自动避雷，再也不会抽到不吃的菜</p>
+          <div class="taboo-chip-row" id="profileTabooRow"></div>
+        </div>
+
+        <div class="card">
           <div class="card-title">🍲 往盲盒里加菜</div>
           <div class="input-group">
             <input type="text" id="customDishName" maxlength="24" placeholder="想吃的菜或店名，如：楼下脆皮烤鸭" aria-label="自定义菜名" />
           </div>
-          <div class="row-2">
+          <div class="row-3">
             <select id="customDishMode" aria-label="用餐方式">
               <option value="delivery">🛵 外卖</option>
               <option value="dineout">🥢 出去吃</option>
@@ -374,8 +395,14 @@
               <option value="light">🥬 清淡</option>
               <option value="indulgent">🍔 放纵餐</option>
             </select>
+            <select id="customDishBudget" aria-label="人均预算">
+              <option value="low">💸 ≤40</option>
+              <option value="mid" selected>🍽️ 40-100</option>
+              <option value="high">🥂 100+</option>
+            </select>
           </div>
           <button class="cta-secondary" id="addCustomDishBtn" style="width:100%;margin-top:8px;">加入盲盒池</button>
+          <div class="custom-dish-manage" id="customDishManageList"></div>
         </div>
       </section>
     </div>
@@ -429,6 +456,8 @@
         <button class="chip" data-filter="spicy">🌶️ 辣</button>
         <button class="chip" data-filter="light">🥬 清淡</button>
         <button class="chip" data-filter="indulgent">🍔 放纵</button>
+        <button class="chip" data-filter="fav">💗 红榜</button>
+        <button class="chip" data-filter="black">💣 黑榜</button>
       </div>
       <div class="menu-list" id="menuListContainer"></div>
     </div>
@@ -473,6 +502,7 @@
         <img id="sharePreviewImg" alt="今晚吃啥盲盒 3:4 晒图结果卡" />
       </div>
       <div class="share-modal-actions">
+        <button class="cta-primary hidden" id="systemShareCardBtn" type="button">📲 系统分享 / 存手机相册</button>
         <button class="cta-primary" id="downloadCardBtn">⬇️ 下载高清 3:4 卡片</button>
         <button class="cta-secondary" id="copyCaptionBtn" style="width:100%;">📋 复制小红书配文</button>
       </div>

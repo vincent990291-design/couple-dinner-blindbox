@@ -15,6 +15,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+button, a, label { touch-action: manipulation; }
 
 body {
   margin: 0;
@@ -41,6 +42,7 @@ body {
   width: 100%;
   max-width: 420px;
   height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -78,23 +80,6 @@ body {
   40% { transform: translateX(8px) rotate(1deg); }
   60% { transform: translateX(-6px); }
   80% { transform: translateX(6px); }
-}
-
-.ios-status {
-  padding: 12px 22px 6px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ink);
-  flex-shrink: 0;
-}
-.dynamic-island {
-  width: 88px;
-  height: 22px;
-  background: #2C1820;
-  border-radius: 12px;
 }
 
 .app-viewport {
@@ -848,7 +833,7 @@ body {
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
-  padding: 8px 6px 14px;
+  padding: 8px 6px calc(14px + env(safe-area-inset-bottom, 0px));
   flex-shrink: 0;
 }
 .bottom-tab {
@@ -898,8 +883,85 @@ body {
   border-radius: 99px; font-size: 12.5px; font-weight: 600; z-index: 60; white-space: nowrap;
 }
 
+.box-constraint-bar {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 8px;
+}
+.budget-pills {
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+}
+.active-taboo-hint {
+  font-size: 11.5px; color: var(--ink-muted); font-weight: 600; text-align: center; cursor: pointer;
+}
+.active-taboo-hint span { color: var(--pink-dark); text-decoration: underline; }
+
+.verdict-strip {
+  margin-top: 10px;
+  background: rgba(255, 240, 246, 0.85);
+  border: 1px dashed rgba(232, 93, 136, 0.32);
+  border-radius: 13px;
+  padding: 8px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pink-dark);
+  line-height: 1.45;
+}
+
+.taste-feedback-row, .order-jump-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
+}
+.taste-btn, .order-jump-btn {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.taste-btn.active-fav {
+  background: var(--pink-soft); border-color: var(--pink); color: var(--pink-dark);
+}
+.taste-btn.active-black {
+  background: #F4ECEF; border-color: #946D7C; color: #6E4D5B;
+}
+
+.card-sub-hint { margin: -4px 0 10px; font-size: 11.5px; color: var(--ink-muted); }
+.taboo-chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.taboo-chip {
+  border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+  border-radius: 99px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.taboo-chip.active { background: #42212E; color: #fff; border-color: #42212E; }
+
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+
+.item-del-btn {
+  border: 1px solid var(--border); background: transparent; color: var(--ink-muted);
+  border-radius: 99px; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+}
+.item-del-btn:hover { color: #D93848; border-color: #D93848; }
+
+.custom-dish-manage { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.custom-dish-pill {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 7px 10px; font-size: 12px; font-weight: 700;
+}
+
+.egg-item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+.diary-top-right { display: flex; align-items: center; gap: 6px; }
+.menu-item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
 @media (min-width: 768px) {
   .phone-shell {
+    padding-top: 0;
     max-width: 1060px;
     width: calc(100vw - 48px);
     height: min(740px, calc(100vh - 48px));
