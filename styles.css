@@ -767,9 +767,13 @@ body {
 .page-head-row {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;
 }
+.page-head-row > div {
+  flex: 1; min-width: 0;
+}
 .add-pill-btn {
+  flex-shrink: 0;
   border: none; background: linear-gradient(135deg, #FF7CA8, #E85D88); color: #fff;
-  padding: 8px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 800;
+  padding: 8px 13px; border-radius: 99px; font-size: 12.5px; font-weight: 800;
   cursor: pointer; white-space: nowrap; box-shadow: 0 6px 14px rgba(232, 93, 136, 0.25);
 }
 

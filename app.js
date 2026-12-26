@@ -460,8 +460,8 @@ function renderDiaryTab() {
   if (!appState.diary.length) {
     el.innerHTML = `
       <div class="diary-empty">
-        <div>🍓 还没有干饭记录，快去「拆盒」或点右上角「＋ 记一顿」打卡吧！</div>
-        <button class="add-pill-btn" onclick="openAddDiaryModal()">＋ 手动记一顿干饭</button>
+        <div>🍓 还没有干饭记录，快去拆今晚第一盒，或点右上角「＋ 记一顿」手动打卡吧！</div>
+        <button class="cta-secondary" style="padding:9px 18px;border-radius:99px;" onclick="switchTab('draw')">🎀 去拆今晚第一盒</button>
       </div>`;
     return;
   }
