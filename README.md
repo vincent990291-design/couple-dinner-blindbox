@@ -1,18 +1,30 @@
-# 今晚吃啥盲盒 🎲（情侣干饭拆盲盒 + 达咩反悔权 + 3:4 晒图卡）
+# 🍓 Tonight's Dinner Blind Box · 今晚吃啥盲盒
 
-专为情侣拍短视频 & 小红书/抖音评论区晒图裂变设计的轻量级 H5 / PWA 小应用。
+> **Stop saying "I don't know, you pick!" — Decide tonight's dinner & who pays in 3 seconds.**  
+> **别再问“随便”了 · 3 秒开盒，顺便定谁买单、谁洗碗！**
 
-## 四大核心模块
-1. **首屏 3 秒开抽**：方式（外卖 / 出去吃 / 自己做）× 口味（想吃辣 / 清淡 / 放纵餐 / 随便）双条件轻选 + 超大动态盲盒「摇一摇拆盲盒」。
-2. **双料结果小票**：内置 **72 道**具体到流口水的菜品（8 道 × 9 种组合全覆盖）+ **32 条**情侣整活买单彩蛋签（含 SSR 霸总签 / 整活签 / 互动签）。
-3. **每人限 1 次「达咩反悔卡」**：双方各有 1 张反悔卡，用完立刻盖红色作废章重抽；还想挑直接震屏弹出搞笑吐槽（如「再挑今晚就喝西北风！」）。
-4. **一键生成 3:4 晒图结果卡**：前端 Canvas 实时渲染 `1080 × 1440` 高清 3:4 卡片（今晚吃啥 + 彩蛋规则 + 达咩战绩 + 情侣盖章），支持下载与一键复制小红书配文。
+- **English (Global Edition)**: https://vincent990291-design.github.io/couple-dinner-blindbox/?lang=en
+- **简体中文版**: https://vincent990291-design.github.io/couple-dinner-blindbox/
 
-## 怎么立刻用（今晚拍视频 / 手机实测）
-- **电脑直接体验**：双击打开 `index.html` 即可玩。
-- **同一 Wi-Fi 下用 iPhone 手机打开（拍视频最方便）**：
-  ```bash
-  cd /Users/macbook/workspace-couple-blindbox
-  python3 -m http.server 8088
-  ```
-  然后用手机浏览器访问 `http://<你Mac的局域网IP>:8088` 即可全屏体验，还可以添加到 iPhone 主屏幕像原生 App 一样打开。
+---
+
+## ✨ Core Features / 核心亮点
+
+1. **3-Second Step-by-Step Mystery Draw / 3 秒分步拆盲盒**
+   - Pick **Dining Mode** (Delivery / Dine Out / Cook Together) + **Craving** (Spicy / Fresh & Light / Comfort) + **Budget & Permanent Allergies** (`No Seafood / No Beef & Lamb / No Offal`).
+   - Includes **54 curated Global/Western dishes** (EN) and **72 Chinese couple dishes** (ZH), plus custom dish addition, Favorites (2× draw weight), and Blacklist.
+2. **1 Daily Veto Pass & Savage Roasts / 每人每天 1 次达咩反悔权**
+   - Hate the pick? Burn your 1 daily veto card to re-draw. Try vetoing twice and get roasted (*"No more vetoes! Pick again and you're eating air!"*).
+3. **3:4 HD Keepsake Share Cards / 一键生成 1080×1440 晒图结果卡**
+   - Generates a high-res `1080×1440` PNG card with the dish, couple rule card, custom couple verdict, uploaded couple avatars stamped inside the red seal, and 1-tap IG / TikTok / Xiaohongshu caption copy.
+4. **Date-Night Rule Packs & Custom Gift Box Mode / 情绪卡包与跨年定制礼**
+   - **Theme Packs (`$3.99`)**: 🍷 *Tipsy Date*, 🥺 *Peace & Make-Up*, and 🥂 *Anniversary*.
+   - **Custom Gift Box Links (`$7.99` VIP)**: Create a personalized NYE / Anniversary / Birthday blind box with your love note, partner's favorite dishes, and 6 redeemable love coupons — delivered via a zero-paywall `?gift=...` link with full-screen fireworks!
+
+---
+
+## 🛠️ Tech Stack & Local Build
+
+- Zero-dependency static PWA (`template.html` + `styles.css` + `data.js` + `i18n_packs.js` + `app.js` + `sw.js`).
+- Run `python3 build.py` to bundle all assets into a self-contained single-file `index.html`.
+- Integrated with Gumroad Checkout & `/v2/licenses/verify` API.
