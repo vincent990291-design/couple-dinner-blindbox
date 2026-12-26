@@ -1248,7 +1248,7 @@ textarea {
         <div class="sb-logo">🍓</div>
         <div>
           <div class="sb-title" id="sbTitle">今晚吃啥盲盒</div>
-          <div class="sb-sub">Couple Dinner PWA</div>
+          <div class="sb-sub" id="sbSub">Date-Night Web Game</div>
         </div>
       </div>
 
@@ -1447,9 +1447,8 @@ textarea {
                 </div>
               </div>
             </div>
-            <p class="hint-text" id="shakeHintText" data-i18n="shakeHint">点一下盒子或按钮开盒（手机支持摇一摇）</p>
-            <button class="mini-reset-link hidden" id="enableShakeBtn" type="button" data-i18n="enableShakeBtn">📳 开启 iPhone 摇一摇感应</button>
-            <button class="cta-primary" id="drawBtn" data-i18n="drawBtn">🎀 摇一摇拆盲盒</button>
+            <p class="hint-text" id="shakeHintText" data-i18n="shakeHint">点一下礼盒或下方按钮直接开抽 ✨</p>
+            <button class="cta-primary" id="drawBtn" data-i18n="drawBtn">🎀 点我揭晓今晚吃啥</button>
           </div>
         </div>
 
@@ -2392,9 +2391,8 @@ const UI_I18N = {
     prevBtn: "← 上一题",
     editCondBtn: "← 改条件",
     homeCoverBtn: "🏠 回封面",
-    shakeHint: "点一下盒子或按钮开盒（手机支持摇一摇）",
-    enableShakeBtn: "📳 开启 iPhone 摇一摇感应",
-    drawBtn: "🎀 摇一摇拆盲盒",
+    shakeHint: "点一下礼盒或下方按钮直接开抽 ✨",
+    drawBtn: "🎀 点我揭晓今晚吃啥",
     ticketDiv: "· 趣味彩蛋签 ·",
     vetoTitle: "🙅 达咩反悔权（每人每天限 1 次）",
     shareCardBtn: "📸 生成 3:4 晒图卡",
@@ -2431,80 +2429,79 @@ const UI_I18N = {
     copyCaptionBtn: "📋 复制小红书配文"
   },
   en: {
-    pageTitle: "Tonight's Dinner Box 🍓 Couple Mystery",
+    pageTitle: "Tonight's Dinner Roulette 🍓 Date-Night Game",
     langBtn: "🌐 中文",
-    sidebarGiftBtn: "🎁 Custom Couple Gift Box",
+    sidebarGiftBtn: "🎁 Send Custom Surprise Link",
     sidebarLangBtn: "🌐 中文 / English",
-    navDraw: "Unbox",
-    navEggs: "Rule Cards",
-    navDiary: "Diary",
+    navDraw: "Spin",
+    navEggs: "Table Rules",
+    navDiary: "History",
     navProfile: "Couple",
-    btDraw: "Unbox",
-    btEggs: "Cards",
-    btDiary: "Diary",
+    btDraw: "Spin",
+    btEggs: "Rules",
+    btDiary: "History",
     btProfile: "Us",
-    coverEyebrow: "Tonight's Couple Mystery",
+    coverEyebrow: "The 10-Second Date-Night Game",
     coverTitlePre: "Dinner ",
-    coverTitleMark: "Blind Box",
-    coverSub: "Stop saying 'I don't care' · Decide dinner & who pays in 3s",
+    coverTitleMark: "Roulette",
+    coverSub: "End the 'Idk, you pick' loop · Reveal dinner + a cheeky rule",
     charmDishDesc: "Browse full menu ›",
-    charmEggDesc: "View dare rules ›",
+    charmEggDesc: "See table rules ›",
     charmVetoVal: "1 Daily Veto",
-    charmVetoDesc: "Pick again = roast!",
-    startQuizBtn: "🎀 Open Tonight's Box →",
-    coverGiftBtn: "🎁 Send a Custom NYE / Anniversary Gift Box ✨",
-    quickSkipBtn: "Feeling lucky? Instant surprise draw →",
+    charmVetoDesc: "Pick twice = roasted!",
+    startQuizBtn: "🎀 Spin Tonight's Dinner →",
+    coverGiftBtn: "🎁 Text Partner a Custom Surprise Link ✨",
+    quickSkipBtn: "Feeling lucky? Instant 1-tap spin →",
     q1Eyebrow: "STEP 01 · DINING MOOD",
     q1Title: "How are we eating tonight?",
-    q1Sub: "Pick your vibe to jump straight to the next step~",
+    q1Sub: "Tap your vibe to jump straight to step two~",
     q2Eyebrow: "STEP 02 · CRAVING CHECK",
     q2Title: "What flavor sounds amazing right now?",
-    q2Sub: "Lock in your personalized mystery dinner pool 🎀",
+    q2Sub: "Lock in tonight's dinner roulette pool 🎀",
     step1Progress: "Step 1 / 3",
     step2Progress: "Step 2 / 3",
     step3Progress: "Step 3 / 3",
-    resProgress: "✨ Mystery Unlocked",
+    resProgress: "✨ Tonight Is Decided",
     backBtn: "← Back",
     prevBtn: "← Prev",
     editCondBtn: "← Filters",
     homeCoverBtn: "🏠 Cover",
-    shakeHint: "Tap box or button to unbox (shake supported on mobile)",
-    enableShakeBtn: "📳 Enable iPhone Shake Sensor",
-    drawBtn: "🎀 Shake & Open Box",
-    ticketDiv: "· Couple Rule Card ·",
-    vetoTitle: "🙅 Daily Veto Power (1 per person / day)",
-    shareCardBtn: "📸 3:4 Share Card",
-    redrawBtn: "🔄 Play Again",
+    shakeHint: "Tap the gift box or button below to reveal tonight's pick ✨",
+    drawBtn: "🎀 Reveal Tonight's Dinner",
+    ticketDiv: "· Tonight's Table Rule ·",
+    vetoTitle: "🙅 Daily Veto Pass (1 per person / day)",
+    shareCardBtn: "📸 Save Date Receipt",
+    redrawBtn: "🔄 Spin Again",
     copyOrderBtn: "🛵 Copy for Uber Eats",
-    eggsHeadTitle: "🎟️ Who Pays & Date Rules",
-    eggsHeadSub: "Switch theme packs or draw a fun couple challenge anytime!",
-    drawSingleEggBtn: "🎲 Draw a Random Rule",
+    eggsHeadTitle: "🎟️ Who Pays & Table Rules",
+    eggsHeadSub: "Switch date-night decks or pull a cheeky challenge anytime!",
+    drawSingleEggBtn: "🎲 Pull a Random Rule",
     addEggTitle: "➕ Add Your Own Inside Joke",
     addEggPlaceholder: "e.g. Loser gives a 10-min back rub",
     addEggBtn: "Add",
-    diaryHeadTitle: "📖 Our Dinner Diary",
-    diaryHeadSub: "Every date-night draw saved — re-export 3:4 cards anytime",
+    diaryHeadTitle: "📖 Date-Night History",
+    diaryHeadSub: "Recent spins saved right in your browser",
     openAddDiaryBtn: "＋ Log Meal",
-    profileHeadTitle: "💗 Couple Settings",
-    profileHeadSub: "Upload real photos to stamp them onto your 3:4 keepsake cards",
+    profileHeadTitle: "💗 Couple Profile",
+    profileHeadSub: "Add your names & photos for your date-night receipt stamp",
     profileCardTitle: "👩‍❤️‍👨 Names & Avatars",
-    labelPlayerA: "Player A Name & Avatar",
-    labelPlayerB: "Player B Name & Avatar",
+    labelPlayerA: "Partner A Name & Avatar",
+    labelPlayerB: "Partner B Name & Avatar",
     saveProfileBtn: "Save Couple Profile",
-    tabooCardTitle: "🚫 Permanent Food Allergies / No-Gos",
-    tabooCardSub: "Checked items are automatically excluded from every draw",
-    addDishTitle: "🍲 Add Custom Favorite Dish",
+    tabooCardTitle: "🚫 Food No-Gos & Allergies",
+    tabooCardSub: "Checked items are automatically skipped on every spin",
+    addDishTitle: "🍲 Add Your Go-To Spot or Dish",
     addDishPlaceholder: "e.g. That Thai spot on 5th St",
-    addDishBtn: "Add to Box Pool",
-    menuSearchPlaceholder: "🔍 Search dishes, e.g. Tacos, Sushi, Steak...",
+    addDishBtn: "Add to Our Pool",
+    menuSearchPlaceholder: "🔍 Search meals, e.g. Tacos, Sushi, Steak...",
     roastTitle: "Out of Vetoes!",
     closeRoastBtn: "Fine, I'll eat it 😭",
     roastResetBtn: "🥺 Beg partner for 1 more try (Reset Today's Vetoes)",
-    shareTitle: "✨ 3:4 Share Card Ready",
-    shareTip: "Long-press on iPhone to save, or tap Share / Download below~",
-    systemShareBtn: "📲 Share / Save to Photos",
-    downloadCardBtn: "⬇️ Download HD 3:4 PNG",
-    copyCaptionBtn: "📋 Copy IG / TikTok Caption"
+    shareTitle: "✨ Tonight's Date-Night Receipt",
+    shareTip: "Long-press image to save, or download below to text your partner~",
+    systemShareBtn: "📲 Share Image",
+    downloadCardBtn: "⬇️ Download Date Receipt",
+    copyCaptionBtn: "📋 Copy Text for Partner"
   }
 };
 
@@ -3044,17 +3041,14 @@ function renderBoxSummary() {
     if (appState.taboos.length) {
       const names = appState.taboos.map((k) => tabooLabel(k)).join(", ");
       hintEl.innerHTML = appState.lang === "en"
-        ? `🚫 Avoiding: ${escapeHTML(names)} · <span>Edit</span>`
+        ? `🚫 Skipping: ${escapeHTML(names)} · <span>Edit</span>`
         : `🚫 已避雷：${escapeHTML(names)} · <span>去修改</span>`;
     } else {
       hintEl.innerHTML = appState.lang === "en"
-        ? `✨ No dietary restrictions · <span>Set allergies</span>`
+        ? `✨ No food no-gos set · <span>Edit</span>`
         : `✨ 未设忌口 · <span>点此设置永久避雷</span>`;
     }
   }
-
-  const needsPerm = typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
-  document.getElementById("enableShakeBtn").classList.toggle("hidden", !needsPerm || appState.motionState === "granted");
 }
 
 function pickRandomDish() {
@@ -3348,8 +3342,8 @@ function renderDiaryTab() {
   if (!appState.diary.length) {
     el.innerHTML = appState.lang === "en"
       ? `<div class="diary-empty">
-          <div>🍓 No dinner memories yet — unbox tonight's meal or tap "+ Log Meal" above!</div>
-          <button class="cta-secondary" style="padding:9px 18px;border-radius:99px;" onclick="switchTab('draw')">🎀 Unbox Tonight's Dinner</button>
+          <div>🍓 No dinner spins yet — reveal tonight's meal or tap "+ Log Meal" above!</div>
+          <button class="cta-secondary" style="padding:9px 18px;border-radius:99px;" onclick="switchTab('draw')">🎀 Spin Tonight's Dinner</button>
         </div>`
       : `<div class="diary-empty">
           <div>🍓 还没有干饭记录，快去拆今晚第一盒，或点右上角「＋ 记一顿」手动打卡吧！</div>
@@ -3357,7 +3351,7 @@ function renderDiaryTab() {
         </div>`;
     return;
   }
-  const shareLabel = appState.lang === "en" ? "📸 Re-export 3:4 Card" : "📸 重出 3:4 晒图卡";
+  const shareLabel = appState.lang === "en" ? "📸 View Date Receipt" : "📸 重出 3:4 晒图卡";
   el.innerHTML = appState.diary.map((item, idx) => `
     <div class="diary-item">
       <div class="diary-top">
@@ -3657,11 +3651,11 @@ async function generateShareCard(dishOverride = null, eggOverride = null, vetoes
   ctx.fillStyle = "#946D7C";
   ctx.font = "700 26px -apple-system, 'PingFang SC', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(isEn ? `🍓 Tonight's Mystery · ${dateStr}` : `🍓 今晚吃啥呀 · ${dateStr}`, W / 2, 168);
+  ctx.fillText(isEn ? `🍓 Dinner Roulette · ${dateStr}` : `🍓 今晚吃啥呀 · ${dateStr}`, W / 2, 168);
 
   ctx.fillStyle = "#E85D88";
   ctx.font = "800 42px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText(isEn ? "Tonight We're Eating!" : "今晚就吃这个！", W / 2, 228);
+  ctx.fillText(isEn ? "Tonight Is Decided!" : "今晚就吃这个！", W / 2, 228);
 
   let titleStartY = 472;
   if (mealImg) {
@@ -3819,7 +3813,7 @@ async function generateShareCard(dishOverride = null, eggOverride = null, vetoes
   ctx.fillStyle = "#C9426E";
   ctx.font = "700 25px -apple-system, 'PingFang SC', sans-serif";
   ctx.fillText(
-    isEn ? "Who's paying tonight? Share to IG / TikTok 🎲" : "今晚谁买单？截图发小红书 / 评论区交作业 🎲",
+    isEn ? "Play in your browser · Tonight's Dinner Roulette 🎲" : "今晚谁买单？截图发小红书 / 评论区交作业 🎲",
     W / 2,
     1324
   );
@@ -3890,24 +3884,6 @@ document.getElementById("q2Grid").addEventListener("click", (ev) => {
   setStep("box");
 });
 
-function requestMotionPermissionIfNeeded(silent = true) {
-  if (typeof DeviceMotionEvent === "undefined" || typeof DeviceMotionEvent.requestPermission !== "function") return;
-  if (appState.motionState !== "unknown") return;
-  DeviceMotionEvent.requestPermission()
-    .then((state) => {
-      appState.motionState = state;
-      if (state === "granted") {
-        document.getElementById("enableShakeBtn").classList.add("hidden");
-        if (!silent) showToast("📳 已开启摇一摇感应，晃动手机即可拆盒！");
-      } else if (!silent) {
-        showToast("请在系统设置中允许运动与方向权限后摇一摇~");
-      }
-    })
-    .catch(() => {
-      appState.motionState = "denied";
-    });
-}
-
 document.getElementById("boxBudgetRow").addEventListener("click", (ev) => {
   const btn = ev.target.closest(".chip");
   if (!btn) return;
@@ -3916,16 +3892,9 @@ document.getElementById("boxBudgetRow").addEventListener("click", (ev) => {
 });
 
 document.getElementById("boxTabooHint").addEventListener("click", () => switchTab("profile"));
-document.getElementById("enableShakeBtn").addEventListener("click", () => requestMotionPermissionIfNeeded(false));
 
-document.getElementById("blindBox").addEventListener("click", () => {
-  requestMotionPermissionIfNeeded(true);
-  drawBlindBox(false);
-});
-document.getElementById("drawBtn").addEventListener("click", () => {
-  requestMotionPermissionIfNeeded(true);
-  drawBlindBox(false);
-});
+document.getElementById("blindBox").addEventListener("click", () => drawBlindBox(false));
+document.getElementById("drawBtn").addEventListener("click", () => drawBlindBox(false));
 document.getElementById("redrawQuietBtn").addEventListener("click", () => {
   appState.rejectedDishes = [];
   setStep("q1");
@@ -4027,9 +3996,10 @@ document.getElementById("downloadCardBtn").addEventListener("click", () => {
   if (!appState.lastCardDataUrl) return;
   const a = document.createElement("a");
   a.href = appState.lastCardDataUrl;
-  a.download = `今晚吃啥盲盒-${(appState.lastShareDish || appState.currentDish)?.name || "结果卡"}.png`;
+  const prefix = appState.lang === "en" ? "Dinner-Roulette" : "今晚吃啥盲盒";
+  a.download = `${prefix}-${(appState.lastShareDish || appState.currentDish)?.name || "card"}.png`;
   a.click();
-  showToast("📸 高清 3:4 晒图卡已下载！");
+  showToast(appState.lang === "en" ? "📸 Date-night receipt saved!" : "📸 高清晒图卡已下载！");
 });
 
 document.getElementById("copyCaptionBtn").addEventListener("click", async () => {
@@ -4037,10 +4007,10 @@ document.getElementById("copyCaptionBtn").addEventListener("click", async () => 
   const e = appState.lastShareEgg || appState.currentEgg;
   if (!d || !e) return;
   const text = appState.lang === "en"
-    ? `Tonight's Dinner Blind Box pick: [${d.name}] ${d.emoji}\nDate Rule: ${e.text}\nWhat did your box pick tonight? Drop it below! #DateNight #CoupleGoals #DinnerIdeas`
+    ? `Tonight's Dinner Roulette picked: ${d.name} ${d.emoji}\nTable Rule: ${e.text}\nNo vetoes left — what time are we eating? 👀`
     : `今晚盲盒开出：【${d.name}】${d.emoji}\n彩蛋规则：${e.text}\n你们今晚抽到吃啥？把结果丢评论区比比谁更惨哈哈哈 #情侣日常 #今晚吃什么 #情侣盲盒`;
   await copyTextWithFallback(text);
-  showToast(appState.lang === "en" ? "📋 Caption copied!" : "📋 小红书配文已复制！");
+  showToast(appState.lang === "en" ? "📋 Copied to text your partner!" : "📋 小红书配文已复制！");
 });
 
 // 彩蛋 Tab
@@ -4338,7 +4308,8 @@ function applyLanguage() {
   const isEn = appState.lang === "en";
   document.documentElement.lang = isEn ? "en" : "zh-CN";
   document.title = t("pageTitle");
-  document.getElementById("sbTitle").textContent = isEn ? "Dinner Blind Box" : "今晚吃啥盲盒";
+  document.getElementById("sbTitle").textContent = isEn ? "Dinner Roulette" : "今晚吃啥盲盒";
+  document.getElementById("sbSub").textContent = isEn ? "Date-Night Web Game" : "在线情侣干饭小网页";
 
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.dataset.i18n;
@@ -4399,10 +4370,10 @@ function applyLanguage() {
   budgetOpts[2].textContent = budgetLabel("high");
 
   const occOpts = document.getElementById("giftOccasionSelect").options;
-  occOpts[0].textContent = isEn ? "🎆 New Year's Eve Gift Box" : "🎆 跨年专属礼盒";
+  occOpts[0].textContent = isEn ? "🎆 New Year's Eve Surprise" : "🎆 跨年专属礼盒";
   occOpts[1].textContent = isEn ? "💖 Anniversary Surprise" : "💖 纪念日惊喜";
-  occOpts[2].textContent = isEn ? "🎂 Birthday Spoil Box" : "🎂 生日宠溺盒";
-  document.getElementById("blindBox").setAttribute("aria-label", isEn ? "Shake to open blind box" : "摇一摇拆盲盒");
+  occOpts[2].textContent = isEn ? "🎂 Birthday Spoil Link" : "🎂 生日宠溺盒";
+  document.getElementById("blindBox").setAttribute("aria-label", isEn ? "Tap to reveal dinner" : "点击揭晓今晚吃啥");
 
   const eggChips = document.querySelectorAll("#eggFilterRow .chip");
   const eggChipLabels = isEn
@@ -4464,10 +4435,10 @@ function openUnlockModal(targetPack) {
   const pack = THEME_PACKS[isGift ? "anniv" : (targetPack || "tipsy")];
 
   document.getElementById("unlockTitle").textContent = isGift
-    ? (isEn ? "🎁 Unlock Custom Gift Link + VIP" : "🎁 解锁跨年/纪念日定制礼通票")
-    : (isEn ? `Unlock ${pack.nameEn}` : `解锁 ${pack.nameZh} 卡包`);
+    ? (isEn ? "🎁 Unlock Custom Surprise Link + VIP" : "🎁 解锁跨年/纪念日定制礼通票")
+    : (isEn ? `Unlock ${pack.nameEn} Deck` : `解锁 ${pack.nameZh} 卡包`);
   document.getElementById("unlockDesc").textContent = isGift
-    ? (isEn ? "Generate unlimited shareable NYE / Anniversary gift links + unlock all 3 theme packs!" : "解锁生成永久专属定制礼链接 + 全部 3 套情绪互动卡包！")
+    ? (isEn ? "Create unlimited custom fireworks surprise links to text your partner + unlock all 3 date-night decks!" : "解锁生成永久专属定制礼链接 + 全部 3 套情绪互动卡包！")
     : (isEn ? pack.descEn : pack.descZh);
 
   const previews = isEn ? pack.previewEn : pack.previewZh;
@@ -4485,7 +4456,7 @@ function openUnlockModal(targetPack) {
     : `🔓 解锁当前卡包 — ${pack.priceZh}`;
 
   document.getElementById("buyVipBundleBtn").textContent = isEn
-    ? "👑 VIP All-Access (All 3 Packs + Custom Gift Links) — $7.99"
+    ? "👑 VIP Pass (All 3 Decks + Custom Surprise Links) — $7.99"
     : "👑 VIP 全套通票（3 套卡包 + 定制跨年礼链接）— ¥19.9";
 
   document.getElementById("licenseKeyLabel").textContent = isEn
@@ -4525,9 +4496,9 @@ function renderGiftCouponsGrid() {
 
 function openGiftBuilderModal() {
   const isEn = appState.lang === "en";
-  document.getElementById("giftBuilderTitle").textContent = isEn ? "🎁 Custom Couple Gift Box" : "🎁 定制送 TA 的专属盲盒礼";
+  document.getElementById("giftBuilderTitle").textContent = isEn ? "🎁 Create a Custom Surprise Link" : "🎁 定制送 TA 的专属盲盒礼";
   document.getElementById("giftBuilderSub").textContent = isEn
-    ? "Pick their favorite dishes & love coupons, preview free with fireworks!"
+    ? "Add your love note, their favorite meals & 6 love coupons — preview free!"
     : "写下情话、挑好 TA 爱吃的菜和宠溺特权券，可先免费预览开盒效果！";
   document.getElementById("giftOccasionLabel").textContent = isEn ? "Occasion" : "礼物主题";
   document.getElementById("giftFromLabel").textContent = isEn ? "From (Your Name)" : "你的名字";
@@ -4538,8 +4509,8 @@ function openGiftBuilderModal() {
   document.getElementById("giftCouponsLabel").textContent = isEn ? "Pick Love Coupons Inside" : "勾选送给 TA 的宠溺特权券";
   document.getElementById("previewGiftBoxBtn").textContent = isEn ? "✨ Free Live Preview" : "✨ 免费预览开盒效果";
   document.getElementById("createGiftLinkBtn").textContent = appState.unlockedPacks.includes("gift")
-    ? (isEn ? "🔗 Generate Shareable Gift Link" : "🔗 立即生成专属礼物链接")
-    : (isEn ? "🔗 Generate Gift Link ($7.99 VIP)" : "🔗 生成永久礼物链接（¥19.9）");
+    ? (isEn ? "🔗 Copy Shareable Surprise Link" : "🔗 立即生成专属礼物链接")
+    : (isEn ? "🔗 Unlock & Create Surprise Link ($7.99)" : "🔗 生成永久礼物链接（¥19.9）");
   document.getElementById("giftShareUrlLabel").textContent = isEn
     ? "Shareable Gift Link Ready (No paywall for your partner!):"
     : "专属礼物链接已生成（发给 TA 打开直接领惊喜）：";
