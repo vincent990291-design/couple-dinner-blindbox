@@ -87,17 +87,37 @@ function saveDailyVeto(left) {
   safeSetItem("bb_veto_daily", JSON.stringify({ date: todayDateKey(), left }));
 }
 
+function detectInitialLang() {
+  try {
+    const qLang = new URLSearchParams(location.search).get("lang");
+    if (qLang === "en" || qLang === "zh") return qLang;
+  } catch (_) {}
+  const saved = safeGetItem("bb_lang", "");
+  if (saved === "en" || saved === "zh") return saved;
+  return (typeof navigator !== "undefined" && navigator.language && !navigator.language.toLowerCase().startsWith("zh")) ? "en" : "zh";
+}
+
+const INITIAL_LANG = detectInitialLang();
+
 const appState = {
+  lang: INITIAL_LANG,
   activeTab: "draw",
   step: "cover", // cover | q1 | q2 | box | result
   mode: "all",
   flavor: "all",
   budget: "all",
+  activePack: "free",
+  unlockedPacks: loadJSON("bb_unlocked_packs", []),
+  activeGift: null,
+  giftPreviewMode: false,
+  pendingUnlockTarget: "tipsy",
+  pendingGiftPayload: null,
+  selectedCouponIds: ["c1", "c2", "c3", "c4"].map(String),
   eggFilter: "ALL",
   musicMode: "sfx", // "bgm" | "sfx" | "mute"
   isAnimating: false,
-  playerA: safeGetItem("bb_name_a", "我"),
-  playerB: safeGetItem("bb_name_b", "对象"),
+  playerA: safeGetItem("bb_name_a", INITIAL_LANG === "en" ? "Me" : "我"),
+  playerB: safeGetItem("bb_name_b", INITIAL_LANG === "en" ? "Babe" : "对象"),
   avatarA: safeGetItem("bb_avatar_a", "🐻"),
   avatarB: safeGetItem("bb_avatar_b", "🐰"),
   avatarImgA: safeGetItem("bb_avatar_img_a", ""),
@@ -125,8 +145,61 @@ const appState = {
   motionState: "unknown"
 };
 
-function allDishes() { return [...appState.customDishes, ...DISHES]; }
-function allEggs() { return [...appState.customEggs, ...EGGS]; }
+function t(key) {
+  const dict = UI_I18N[appState.lang] || UI_I18N.zh;
+  return dict[key] !== undefined ? dict[key] : (UI_I18N.zh[key] || "");
+}
+
+function modeLabel(mode) {
+  if (appState.lang === "en") {
+    return { all: "Anything Goes", delivery: "🛵 Delivery", dineout: "🥢 Dine Out", cook: "🍳 Cook Together" }[mode] || mode;
+  }
+  return MODE_LABELS[mode] || mode;
+}
+
+function flavorLabel(flavor) {
+  if (appState.lang === "en") {
+    return { all: "Surprise Me", spicy: "🌶️ Spicy", light: "🥬 Fresh & Light", indulgent: "🍔 Comfort" }[flavor] || flavor;
+  }
+  return FLAVOR_LABELS[flavor] || flavor;
+}
+
+function budgetLabel(budget) {
+  if (appState.lang === "en") {
+    return { all: "Any Budget", low: "💸 Under $20", mid: "🍽️ $20–$50", high: "🥂 Splurge $50+" }[budget] || budget;
+  }
+  return BUDGET_LABELS[budget] || budget;
+}
+
+function tabooLabel(key) {
+  if (appState.lang === "en") {
+    return { seafood: "🦐 No Seafood", beef_mutton: "🥩 No Beef/Lamb", offal_exotic: "🐸 No Offal/Exotic" }[key] || key;
+  }
+  return (TABOO_OPTIONS.find((o) => o.key === key) || {}).label || key;
+}
+
+function allDishes() {
+  if (appState.activeGift && Array.isArray(appState.activeGift.dishes) && appState.activeGift.dishes.length) {
+    return appState.activeGift.dishes;
+  }
+  const base = appState.lang === "en" ? DISHES_EN : DISHES;
+  return [...appState.customDishes.filter((d) => !d.lang || d.lang === appState.lang), ...base];
+}
+
+function allEggs() {
+  if (appState.activeGift && Array.isArray(appState.activeGift.coupons) && appState.activeGift.coupons.length) {
+    return appState.activeGift.coupons;
+  }
+  if (appState.activePack !== "free" && THEME_PACKS[appState.activePack] && appState.unlockedPacks.includes(appState.activePack)) {
+    return THEME_PACKS[appState.activePack][appState.lang === "en" ? "eggsEn" : "eggsZh"];
+  }
+  const base = appState.lang === "en" ? EGGS_EN : EGGS;
+  return [...appState.customEggs, ...base];
+}
+
+function allRoasts() {
+  return appState.lang === "en" ? VETO_ROASTS_EN : VETO_ROASTS;
+}
 
 // Web Audio API 轻量合成音效 + 樱花八音盒轻音乐
 let audioCtx = null;
@@ -328,8 +401,10 @@ function renderCoverMeta() {
   const pairHTML = `${avatarHTML("A")} ${escapeHTML(appState.playerA)} ♥ ${avatarHTML("B")} ${escapeHTML(appState.playerB)}`;
   document.getElementById("coverCoupleBadge").innerHTML = pairHTML;
   document.getElementById("sidebarCoupleCard").innerHTML = pairHTML;
-  document.getElementById("coverDishCount").textContent = `${allDishes().length} 道必吃`;
-  document.getElementById("coverEggCount").textContent = `${allEggs().length} 条彩蛋`;
+  const dishCount = allDishes().length;
+  const eggCount = allEggs().length;
+  document.getElementById("coverDishCount").textContent = appState.lang === "en" ? `${dishCount} Dishes` : `${dishCount} 道必吃`;
+  document.getElementById("coverEggCount").textContent = appState.lang === "en" ? `${eggCount} Rules` : `${eggCount} 条彩蛋`;
 }
 
 function rotateCoverTeasers() {
@@ -337,27 +412,50 @@ function rotateCoverTeasers() {
   const d1 = dishes[Math.floor(Math.random() * dishes.length)];
   let d2 = dishes[Math.floor(Math.random() * dishes.length)];
   if (d2.id === d1.id) d2 = dishes[(dishes.indexOf(d1) + 1) % dishes.length];
-  const eggSnippets = ["💸 对象买单！", "😈 先看手机洗碗", "🫶 喂对方第一口", "🥤 饮料加料归TA", "🪨 剪刀石头布拿外卖"];
+  const eggSnippets = appState.lang === "en"
+    ? ["💸 Partner Pays!", "😈 Phone Checker Washes Dishes", "🫶 Feed 1st Bite", "🥤 Partner Picks Drink", "🪨 RPS for Delivery"]
+    : ["💸 对象买单！", "😈 先看手机洗碗", "🫶 喂对方第一口", "🥤 饮料加料归TA", "🪨 剪刀石头布拿外卖"];
   const ePick = eggSnippets[Math.floor(Math.random() * eggSnippets.length)];
 
-  const shortName = (d) => `${d.emoji} ${d.name.split(/[+（配]/)[0].trim().slice(0, 8)}？`;
+  const maxLen = appState.lang === "en" ? 16 : 8;
+  const shortName = (d) => `${d.emoji} ${d.name.split(/[+（(配]/)[0].trim().slice(0, maxLen)}?`;
   document.getElementById("teaser1").textContent = shortName(d1);
   document.getElementById("teaser2").textContent = ePick;
   document.getElementById("teaser3").textContent = shortName(d2);
 }
 
+function renderPackBars() {
+  const ids = ["free", "tipsy", "makeup", "anniv"];
+  const html = ids.map((id) => {
+    const p = THEME_PACKS[id];
+    const unlocked = id === "free" || appState.unlockedPacks.includes(id);
+    const active = appState.activePack === id && !appState.activeGift;
+    const name = appState.lang === "en" ? p.nameEn : p.nameZh;
+    const lockIcon = unlocked ? "" : " 🔒";
+    return `<button class="pack-pill ${active ? "active" : ""} ${!unlocked ? "locked" : ""}" data-pack="${id}" type="button">${escapeHTML(name + lockIcon)}</button>`;
+  }).join("");
+  document.getElementById("boxPackBar").innerHTML = html;
+  document.getElementById("eggsPackBar").innerHTML = html;
+}
+
 function getMealPeriodLabel() {
   const h = new Date().getHours();
+  if (appState.lang === "en") {
+    if (h >= 21 || h < 4) return "🌙 Late Night";
+    if (h >= 10 && h < 15) return "☀️ Lunch";
+    return "🌆 Dinner";
+  }
   if (h >= 21 || h < 4) return "🌙 深夜宵夜";
   if (h >= 10 && h < 15) return "☀️ 午间干饭";
   return "🌆 晚间约会";
 }
 
 function getFilteredPool(ignoreBudget = false) {
+  if (appState.activeGift) return allDishes();
   return allDishes().filter((d) => {
     if (appState.blackIds.includes(d.id)) return false;
     const dishTaboos = d.taboos || [];
-    if (appState.taboos.some((t) => dishTaboos.includes(t))) return false;
+    if (appState.taboos.some((tKey) => dishTaboos.includes(tKey))) return false;
     const modeOk = appState.mode === "all" || d.mode === appState.mode;
     const flavorOk = appState.flavor === "all" || d.flavor === appState.flavor;
     const budgetOk = ignoreBudget || appState.budget === "all" || (d.budget || "mid") === appState.budget;
@@ -366,24 +464,43 @@ function getFilteredPool(ignoreBudget = false) {
 }
 
 function renderBoxSummary() {
-  const pool = getFilteredPool(false);
-  const period = getMealPeriodLabel();
-  const countText = pool.length ? `${pool.length} 道可抽` : "0 道（开盒将自动放宽预算）";
-  document.getElementById("selectedSummary").textContent =
-    `${period} · ${MODE_LABELS[appState.mode]} · ${FLAVOR_LABELS[appState.flavor]} · ${countText}`;
+  renderPackBars();
+  const isGift = Boolean(appState.activeGift);
+  document.getElementById("activeGiftBanner").classList.toggle("hidden", !isGift);
+  document.getElementById("boxConstraintBar").classList.toggle("hidden", isGift);
 
-  document.querySelectorAll("#boxBudgetRow .chip").forEach((c) => {
-    c.classList.toggle("active", c.dataset.budget === appState.budget);
-  });
-
-  const hintEl = document.getElementById("boxTabooHint");
-  if (appState.taboos.length) {
-    const names = appState.taboos
-      .map((k) => (TABOO_OPTIONS.find((o) => o.key === k) || {}).label || k)
-      .join("、");
-    hintEl.innerHTML = `🚫 已避雷：${escapeHTML(names)} · <span>去修改</span>`;
+  if (isGift) {
+    document.getElementById("activeGiftBannerText").textContent = appState.lang === "en"
+      ? `🎁 Custom Gift Box for ${appState.activeGift.to}`
+      : `🎁 正在拆 ${appState.activeGift.from} 送给 ${appState.activeGift.to} 的专属礼盒`;
+    document.getElementById("exitGiftModeBtn").textContent = appState.lang === "en" ? "Exit Gift" : "退出定制";
+    document.getElementById("selectedSummary").textContent = appState.lang === "en"
+      ? `${appState.activeGift.dishes.length} Custom Dishes · ${appState.activeGift.coupons.length} Love Coupons`
+      : `专属定制 ${appState.activeGift.dishes.length} 道最爱菜 · ${appState.activeGift.coupons.length} 张宠溺券`;
   } else {
-    hintEl.innerHTML = `✨ 未设忌口 · <span>点此设置永久避雷</span>`;
+    const pool = getFilteredPool(false);
+    const period = getMealPeriodLabel();
+    const countText = pool.length
+      ? (appState.lang === "en" ? `${pool.length} Options` : `${pool.length} 道可抽`)
+      : (appState.lang === "en" ? "0 (Auto-relax budget)" : "0 道（开盒将自动放宽预算）");
+    document.getElementById("selectedSummary").textContent =
+      `${period} · ${modeLabel(appState.mode)} · ${flavorLabel(appState.flavor)} · ${countText}`;
+
+    document.querySelectorAll("#boxBudgetRow .chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.budget === appState.budget);
+    });
+
+    const hintEl = document.getElementById("boxTabooHint");
+    if (appState.taboos.length) {
+      const names = appState.taboos.map((k) => tabooLabel(k)).join(", ");
+      hintEl.innerHTML = appState.lang === "en"
+        ? `🚫 Avoiding: ${escapeHTML(names)} · <span>Edit</span>`
+        : `🚫 已避雷：${escapeHTML(names)} · <span>去修改</span>`;
+    } else {
+      hintEl.innerHTML = appState.lang === "en"
+        ? `✨ No dietary restrictions · <span>Set allergies</span>`
+        : `✨ 未设忌口 · <span>点此设置永久避雷</span>`;
+    }
   }
 
   const needsPerm = typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
@@ -431,6 +548,30 @@ function buildCoupleVerdict(dish, vetoes) {
   const a = appState.playerA;
   const b = appState.playerB;
   const hour = new Date().getHours();
+  const shortDish = dish.name.split(/[+（(配]/)[0].trim();
+  if (appState.lang === "en") {
+    if (vetoes.length >= 2) {
+      return `📜 Verdict: Both ${a} & ${b} burned their vetoes—destiny insists on "${dish.name}". No more complaining!`;
+    }
+    if (vetoes.length === 1) {
+      return `📜 Verdict: ${vetoes[0].who} vetoed "${vetoes[0].dish}" and landed on "${dish.name}". Better feed your partner the first bite!`;
+    }
+    if (appState.favIds.includes(dish.id)) {
+      return `📜 Verdict: Direct hit on your Favorites! "${shortDish}" = 100% couple synergy tonight ✨`;
+    }
+    if (hour >= 21 || hour < 4) {
+      return `📜 Verdict: Midnight calories split 50/50 between ${a} & ${b} = officially zero calories tonight!`;
+    }
+    if (dish.mode === "cook") {
+      return `📜 Verdict: Kitchen date night! One cooks "${shortDish}", the other hypes them up nonstop.`;
+    }
+    const linesEn = [
+      `📜 Verdict: ${a} & ${b} locked in "${shortDish}" on the first try — peak soulmate energy!`,
+      `📜 Verdict: Certified date-night winner. Whoever takes the last bite owes a forehead kiss 💗`,
+      `📜 Verdict: Dinner Gods spoke: grab "${shortDish}" and turn phones face-down tonight!`
+    ];
+    return linesEn[(Number(dish.id) || 0) % linesEn.length];
+  }
   if (vetoes.length >= 2) {
     return `📜 今日判词：${a}和${b}双双把反悔卡捏碎，兜兜转转还是命中注定吃「${dish.name}」，不许再挑！`;
   }
@@ -448,9 +589,9 @@ function buildCoupleVerdict(dish, vetoes) {
   }
   const lines = [
     `📜 今日判词：${a}和${b}一次开盒就锁定，属于「不用纠结、直接开炫」的绝配夜！`,
-    `📜 今日判词：今晚这顿「${dish.name.split(/[+（(配]/)[0].trim()}」氛围拉满，吃饱记得给对象一个抱抱~`,
+    `📜 今日判词：今晚这顿「${shortDish}」氛围拉满，吃饱记得给对象一个抱抱~`,
     `📜 今日判词：盲盒认证！今天谁胃口最好，谁就多吃两口最精华的肉！`,
-    `📜 今日判词：世界上最甜的事，就是和${b}一起把「${dish.name.split(/[+（(配]/)[0].trim()}」吃光光 💗`
+    `📜 今日判词：世界上最甜的事，就是和${b}一起把「${shortDish}」吃光光 💗`
   ];
   return lines[(Number(dish.id) || 0) % lines.length];
 }
@@ -509,32 +650,37 @@ function drawBlindBox(isVetoRedraw = false) {
 }
 
 function renderVetoCards() {
-  document.getElementById("vetoNameA").innerHTML = `${avatarHTML("A")} ${escapeHTML(appState.playerA)} 的反悔卡`;
-  document.getElementById("vetoNameB").innerHTML = `${avatarHTML("B")} ${escapeHTML(appState.playerB)} 的反悔卡`;
+  const suffix = appState.lang === "en" ? "'s Veto" : " 的反悔卡";
+  document.getElementById("vetoNameA").innerHTML = `${avatarHTML("A")} ${escapeHTML(appState.playerA)}${suffix}`;
+  document.getElementById("vetoNameB").innerHTML = `${avatarHTML("B")} ${escapeHTML(appState.playerB)}${suffix}`;
 
   ["A", "B"].forEach((key) => {
     const left = appState.vetoLeft[key];
     const btn = document.getElementById(`vetoBtn${key}`);
     const status = document.getElementById(`vetoStatus${key}`);
     const stamp = document.getElementById(`vetoStamp${key}`);
+    stamp.textContent = appState.lang === "en" ? "USED" : "已作废";
     if (left > 0) {
       btn.classList.remove("used");
-      status.textContent = "今日剩 1 次 · 点我换菜";
+      status.textContent = appState.lang === "en" ? "1 left today · Tap to swap" : "今日剩 1 次 · 点我换菜";
       stamp.classList.add("hidden");
     } else {
       btn.classList.add("used");
-      status.textContent = "今日额度已用完（明早恢复）";
+      status.textContent = appState.lang === "en" ? "Used today (resets tomorrow)" : "今日额度已用完（明早恢复）";
       stamp.classList.remove("hidden");
     }
   });
 
   const anyUsed = appState.vetoLeft.A === 0 || appState.vetoLeft.B === 0;
-  document.getElementById("inlineResetVetoBtn").classList.toggle("hidden", !anyUsed);
+  const resetBtn = document.getElementById("inlineResetVetoBtn");
+  resetBtn.classList.toggle("hidden", !anyUsed);
+  resetBtn.textContent = appState.lang === "en" ? "↺ Reset" : "↺ 重置";
   document.getElementById("vetoHistoryText").textContent = appState.rejectedDishes.length
-    ? `已达咩 ${appState.rejectedDishes.length} 道`
-    : "一次锁定";
-  document.getElementById("sidebarVetoPill").textContent =
-    `今日反悔：${appState.playerA} ${appState.vetoLeft.A} / ${appState.playerB} ${appState.vetoLeft.B}`;
+    ? (appState.lang === "en" ? `Vetoed ${appState.rejectedDishes.length}` : `已达咩 ${appState.rejectedDishes.length} 道`)
+    : (appState.lang === "en" ? "1st Try Lock" : "一次锁定");
+  document.getElementById("sidebarVetoPill").textContent = appState.lang === "en"
+    ? `Vetoes: ${appState.playerA} ${appState.vetoLeft.A} / ${appState.playerB} ${appState.vetoLeft.B}`
+    : `今日反悔：${appState.playerA} ${appState.vetoLeft.A} / ${appState.playerB} ${appState.vetoLeft.B}`;
 }
 
 function renderResultTasteActions() {
@@ -545,13 +691,30 @@ function renderResultTasteActions() {
   const favBtn = document.getElementById("favDishBtn");
   const blackBtn = document.getElementById("blackDishBtn");
   favBtn.classList.toggle("active-fav", isFav);
-  favBtn.textContent = isFav ? "💗 已在红榜常吃" : "💗 列入红榜常吃";
   blackBtn.classList.toggle("active-black", isBlack);
-  blackBtn.textContent = isBlack ? "💣 已拉黑（下次不抽）" : "💣 踩雷拉黑";
+
+  if (appState.lang === "en") {
+    favBtn.textContent = isFav ? "💗 In Favorites (2×)" : "💗 Add to Favorites";
+    blackBtn.textContent = isBlack ? "💣 Blacklisted" : "💣 Never Again";
+  } else {
+    favBtn.textContent = isFav ? "💗 已在红榜常吃" : "💗 列入红榜常吃";
+    blackBtn.textContent = isBlack ? "💣 已拉黑（下次不抽）" : "💣 踩雷拉黑";
+  }
 
   const coreKw = d.name.split(/[+（(配]/)[0].trim();
   const link = document.getElementById("externalSearchLink");
-  if (d.mode === "cook") {
+  if (appState.lang === "en") {
+    if (d.mode === "cook") {
+      link.textContent = "🎵 TikTok Recipe";
+      link.href = `https://www.tiktok.com/search?q=${encodeURIComponent(coreKw + " recipe")}`;
+    } else if (d.mode === "delivery") {
+      link.textContent = "🍔 Search Uber Eats";
+      link.href = `https://www.ubereats.com/search?q=${encodeURIComponent(coreKw)}`;
+    } else {
+      link.textContent = "📍 Google Maps Nearby";
+      link.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coreKw + " near me")}`;
+    }
+  } else if (d.mode === "cook") {
     link.textContent = "📕 看小红书神仙做法";
     link.href = `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(coreKw + " 做法")}`;
   } else {
@@ -565,10 +728,10 @@ function renderResultView() {
   const e = appState.currentEgg;
   if (!d || !e) return;
 
-  document.getElementById("resModeTag").textContent = MODE_LABELS[d.mode];
-  document.getElementById("resFlavorTag").textContent = FLAVOR_LABELS[d.flavor];
-  document.getElementById("resBudgetTag").textContent = BUDGET_LABELS[d.budget || "mid"];
-  document.getElementById("resDishTag").textContent = d.tag || "自定义菜品";
+  document.getElementById("resModeTag").textContent = modeLabel(d.mode);
+  document.getElementById("resFlavorTag").textContent = flavorLabel(d.flavor);
+  document.getElementById("resBudgetTag").textContent = budgetLabel(d.budget || "mid");
+  document.getElementById("resDishTag").textContent = d.tag || (appState.lang === "en" ? "Custom Pick" : "自定义菜品");
   document.getElementById("resEmoji").textContent = d.emoji;
   document.getElementById("resName").textContent = d.name;
   document.getElementById("resDesc").textContent = d.desc;
@@ -587,7 +750,9 @@ function handleVeto(playerKey) {
     saveDailyVeto(appState.vetoLeft);
     const who = playerKey === "A" ? appState.playerA : appState.playerB;
     appState.rejectedDishes.push({ who, dish: appState.currentDish.name });
-    showToast(`🙅 ${who} 用掉了今天的达咩反悔卡！正在重抽...`);
+    showToast(appState.lang === "en"
+      ? `🙅 ${who} used today's veto pass! Re-drawing...`
+      : `🙅 ${who} 用掉了今天的达咩反悔卡！正在重抽...`);
     drawBlindBox(true);
   } else {
     playTone("roast");
@@ -595,7 +760,8 @@ function handleVeto(playerKey) {
     shell.classList.remove("screen-shake");
     void shell.offsetWidth;
     shell.classList.add("screen-shake");
-    const roast = VETO_ROASTS[Math.floor(Math.random() * VETO_ROASTS.length)];
+    const roasts = allRoasts();
+    const roast = roasts[Math.floor(Math.random() * roasts.length)];
     document.getElementById("roastText").textContent = roast;
     document.getElementById("roastModal").classList.remove("hidden");
   }
@@ -613,13 +779,14 @@ function resetDailyVeto() {
 // 彩蛋库 / 日记 / 我们 分支页面渲染
 // ==========================================
 function renderEggsTab() {
+  renderPackBars();
   const customIdSet = new Set(appState.customEggs.map((x) => x.id));
   const list = allEggs().filter((e) => appState.eggFilter === "ALL" || e.rarity === appState.eggFilter);
   document.getElementById("eggListContainer").innerHTML = list.map((e) => `
     <div class="egg-item">
       <div class="egg-item-head">
         <div class="egg-item-badge">${escapeHTML(e.badge)}</div>
-        ${customIdSet.has(e.id) ? `<button class="item-del-btn" data-del-egg="${e.id}" type="button" aria-label="删除专属彩蛋">✕</button>` : ""}
+        ${customIdSet.has(e.id) ? `<button class="item-del-btn" data-del-egg="${e.id}" type="button" aria-label="Delete rule">✕</button>` : ""}
       </div>
       <div class="egg-item-text">${escapeHTML(e.text)}</div>
     </div>
@@ -629,27 +796,32 @@ function renderEggsTab() {
 function renderDiaryTab() {
   const el = document.getElementById("diaryListContainer");
   if (!appState.diary.length) {
-    el.innerHTML = `
-      <div class="diary-empty">
-        <div>🍓 还没有干饭记录，快去拆今晚第一盒，或点右上角「＋ 记一顿」手动打卡吧！</div>
-        <button class="cta-secondary" style="padding:9px 18px;border-radius:99px;" onclick="switchTab('draw')">🎀 去拆今晚第一盒</button>
-      </div>`;
+    el.innerHTML = appState.lang === "en"
+      ? `<div class="diary-empty">
+          <div>🍓 No dinner memories yet — unbox tonight's meal or tap "+ Log Meal" above!</div>
+          <button class="cta-secondary" style="padding:9px 18px;border-radius:99px;" onclick="switchTab('draw')">🎀 Unbox Tonight's Dinner</button>
+        </div>`
+      : `<div class="diary-empty">
+          <div>🍓 还没有干饭记录，快去拆今晚第一盒，或点右上角「＋ 记一顿」手动打卡吧！</div>
+          <button class="cta-secondary" style="padding:9px 18px;border-radius:99px;" onclick="switchTab('draw')">🎀 去拆今晚第一盒</button>
+        </div>`;
     return;
   }
+  const shareLabel = appState.lang === "en" ? "📸 Re-export 3:4 Card" : "📸 重出 3:4 晒图卡";
   el.innerHTML = appState.diary.map((item, idx) => `
     <div class="diary-item">
       <div class="diary-top">
         <span>${escapeHTML(item.dateStr)}</span>
         <div class="diary-top-right">
           <span>${escapeHTML(item.egg.badge)}</span>
-          <button class="item-del-btn" data-del-diary="${item.id}" type="button" aria-label="删除干饭记录">🗑️</button>
+          <button class="item-del-btn" data-del-diary="${item.id}" type="button" aria-label="Delete diary entry">🗑️</button>
         </div>
       </div>
       <div class="diary-dish">${escapeHTML(item.dish.emoji)} ${escapeHTML(item.dish.name)}</div>
       <div class="diary-egg">${escapeHTML(item.egg.text)}</div>
-      ${item.photo ? `<img src="${item.photo}" class="diary-card-photo" alt="干饭照片" />` : ""}
+      ${item.photo ? `<img src="${item.photo}" class="diary-card-photo" alt="Meal photo" />` : ""}
       <button class="cta-secondary" style="width:100%;padding:8px;font-size:12px;margin-top:8px;" data-share-diary="${idx}" type="button">
-        📸 重出 3:4 晒图卡
+        ${shareLabel}
       </button>
     </div>
   `).join("");
@@ -670,6 +842,8 @@ function renderMenuModal() {
     const searchOk = !q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || (d.tag || "").toLowerCase().includes(q);
     return filterOk && searchOk;
   });
+  const pickTxt = appState.lang === "en" ? "Pick This" : "就吃它";
+  const unblackTxt = appState.lang === "en" ? "Unblock" : "移出黑榜";
   document.getElementById("menuListContainer").innerHTML = filtered.length
     ? filtered.map((d) => {
       const isFav = appState.favIds.includes(d.id);
@@ -683,13 +857,13 @@ function renderMenuModal() {
           <div class="menu-item-desc">${escapeHTML(d.desc)}</div>
         </div>
         <div class="menu-item-actions">
-          ${isBlack ? `<button class="item-del-btn" data-unblack-dish="${d.id}" type="button">移出黑榜</button>` : ""}
-          ${customIdSet.has(d.id) ? `<button class="item-del-btn" data-del-dish="${d.id}" type="button" aria-label="删除自定义菜品">✕</button>` : ""}
-          <button class="menu-pick-btn" data-pick-dish="${d.id}" type="button">就吃它</button>
+          ${isBlack ? `<button class="item-del-btn" data-unblack-dish="${d.id}" type="button">${unblackTxt}</button>` : ""}
+          ${customIdSet.has(d.id) ? `<button class="item-del-btn" data-del-dish="${d.id}" type="button" aria-label="Delete custom dish">✕</button>` : ""}
+          <button class="menu-pick-btn" data-pick-dish="${d.id}" type="button">${pickTxt}</button>
         </div>
       </div>`;
     }).join("")
-    : `<div class="diary-empty">没有找到匹配的菜，试试别的关键词~</div>`;
+    : `<div class="diary-empty">${appState.lang === "en" ? "No matching dishes found — try another keyword~" : "没有找到匹配的菜，试试别的关键词~"}</div>`;
 }
 
 function pickSpecificDish(dishId) {
@@ -758,22 +932,23 @@ function renderProfileAvatars() {
 }
 
 function renderProfileTaboos() {
-  document.getElementById("profileTabooRow").innerHTML = TABOO_OPTIONS.map((t) => {
-    const active = appState.taboos.includes(t.key);
-    return `<button class="taboo-chip ${active ? "active" : ""}" data-taboo="${t.key}" type="button">${escapeHTML(t.label)}</button>`;
+  document.getElementById("profileTabooRow").innerHTML = TABOO_OPTIONS.map((tOpt) => {
+    const active = appState.taboos.includes(tOpt.key);
+    return `<button class="taboo-chip ${active ? "active" : ""}" data-taboo="${tOpt.key}" type="button">${escapeHTML(tabooLabel(tOpt.key))}</button>`;
   }).join("");
 }
 
 function renderCustomDishManageList() {
   const el = document.getElementById("customDishManageList");
-  if (!appState.customDishes.length) {
+  const visibleDishes = appState.customDishes.filter((d) => !d.lang || d.lang === appState.lang);
+  if (!visibleDishes.length) {
     el.innerHTML = "";
     return;
   }
-  el.innerHTML = appState.customDishes.map((d) => `
+  el.innerHTML = visibleDishes.map((d) => `
     <div class="custom-dish-pill">
-      <span>${escapeHTML(d.emoji)} ${escapeHTML(d.name)} · ${escapeHTML(BUDGET_LABELS[d.budget || "mid"])}</span>
-      <button class="item-del-btn" data-del-custom-dish="${d.id}" type="button" aria-label="删除自定义菜品">✕</button>
+      <span>${escapeHTML(d.emoji)} ${escapeHTML(d.name)} · ${escapeHTML(budgetLabel(d.budget || "mid"))}</span>
+      <button class="item-del-btn" data-del-custom-dish="${d.id}" type="button" aria-label="Delete custom dish">✕</button>
     </div>
   `).join("");
 }
@@ -924,16 +1099,17 @@ async function generateShareCard(dishOverride = null, eggOverride = null, vetoes
   ctx.fill();
   ctx.restore();
 
+  const isEn = appState.lang === "en";
   const now = new Date();
   const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
   ctx.fillStyle = "#946D7C";
   ctx.font = "700 26px -apple-system, 'PingFang SC', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`🍓 今晚吃啥呀 · ${dateStr}`, W / 2, 168);
+  ctx.fillText(isEn ? `🍓 Tonight's Mystery · ${dateStr}` : `🍓 今晚吃啥呀 · ${dateStr}`, W / 2, 168);
 
   ctx.fillStyle = "#E85D88";
   ctx.font = "800 42px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("今晚就吃这个！", W / 2, 228);
+  ctx.fillText(isEn ? "Tonight We're Eating!" : "今晚就吃这个！", W / 2, 228);
 
   let titleStartY = 472;
   if (mealImg) {
@@ -974,7 +1150,7 @@ async function generateShareCard(dishOverride = null, eggOverride = null, vetoes
   ctx.font = "600 28px -apple-system, 'PingFang SC', sans-serif";
   nextY = wrapText(ctx, d.desc, W / 2, nextY + 6, W - 240, 40);
 
-  const pillText = `${MODE_LABELS[d.mode]}  ·  ${FLAVOR_LABELS[d.flavor]}  ·  ${BUDGET_LABELS[d.budget || "mid"]}`;
+  const pillText = `${modeLabel(d.mode)}  ·  ${flavorLabel(d.flavor)}  ·  ${budgetLabel(d.budget || "mid")}`;
   ctx.font = "700 22px -apple-system, 'PingFang SC', sans-serif";
   const pillW = Math.min(W - 180, Math.max(460, ctx.measureText(pillText).width + 64));
   const pillY = nextY + 8;
@@ -1036,8 +1212,10 @@ async function generateShareCard(dishOverride = null, eggOverride = null, vetoes
   ctx.fillStyle = "#946D7C";
   ctx.font = "600 23px -apple-system, 'PingFang SC', sans-serif";
   const vetoMsg = vetoes.length
-    ? "达咩战绩：" + vetoes.map((r) => `${r.who}嫌弃了「${r.dish}」`).join(" / ")
-    : "一次开盒就心动 · 天作之合不反悔 ✨";
+    ? (isEn
+      ? "Veto Log: " + vetoes.map((r) => `${r.who} passed on "${r.dish}"`).join(" / ")
+      : "达咩战绩：" + vetoes.map((r) => `${r.who}嫌弃了「${r.dish}」`).join(" / "))
+    : (isEn ? "1st Try Match · Zero Regrets ✨" : "一次开盒就心动 · 天作之合不反悔 ✨");
   wrapText(ctx, vetoMsg, 116, afterVerdictY + 8, W - 460, 34);
 
   const stampY = Math.min(1196, divY + 372);
@@ -1082,13 +1260,17 @@ async function generateShareCard(dishOverride = null, eggOverride = null, vetoes
   }
   ctx.fillText(pairText, 0, imgA || imgB ? 16 : -6);
   ctx.font = "700 19px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("盖章锁死", 0, imgA || imgB ? 48 : 30);
+  ctx.fillText(isEn ? "LOCKED IN" : "盖章锁死", 0, imgA || imgB ? 48 : 30);
   ctx.restore();
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#C9426E";
   ctx.font = "700 25px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("今晚谁买单？截图发小红书 / 评论区交作业 🎲", W / 2, 1324);
+  ctx.fillText(
+    isEn ? "Who's paying tonight? Share to IG / TikTok 🎲" : "今晚谁买单？截图发小红书 / 评论区交作业 🎲",
+    W / 2,
+    1324
+  );
 
   appState.lastShareDish = d;
   appState.lastShareEgg = e;
@@ -1250,7 +1432,9 @@ document.getElementById("copyDishOrderBtn").addEventListener("click", async () =
   if (!d) return;
   const coreKw = d.name.split(/[+（(配]/)[0].trim();
   await copyTextWithFallback(coreKw);
-  showToast(`📋 已复制「${coreKw}」，打开美团/饿了么粘贴就能点啦！`);
+  showToast(appState.lang === "en"
+    ? `📋 Copied "${coreKw}"! Paste it in Uber Eats or DoorDash`
+    : `📋 已复制「${coreKw}」，打开美团/饿了么粘贴就能点啦！`);
 });
 
 document.getElementById("vetoBtnA").addEventListener("click", () => handleVeto("A"));
@@ -1300,9 +1484,11 @@ document.getElementById("copyCaptionBtn").addEventListener("click", async () => 
   const d = appState.lastShareDish || appState.currentDish;
   const e = appState.lastShareEgg || appState.currentEgg;
   if (!d || !e) return;
-  const text = `今晚盲盒开出：【${d.name}】${d.emoji}\n彩蛋规则：${e.text}\n你们今晚抽到吃啥？把结果丢评论区比比谁更惨哈哈哈 #情侣日常 #今晚吃什么 #情侣盲盒`;
+  const text = appState.lang === "en"
+    ? `Tonight's Dinner Blind Box pick: [${d.name}] ${d.emoji}\nDate Rule: ${e.text}\nWhat did your box pick tonight? Drop it below! #DateNight #CoupleGoals #DinnerIdeas`
+    : `今晚盲盒开出：【${d.name}】${d.emoji}\n彩蛋规则：${e.text}\n你们今晚抽到吃啥？把结果丢评论区比比谁更惨哈哈哈 #情侣日常 #今晚吃什么 #情侣盲盒`;
   await copyTextWithFallback(text);
-  showToast("📋 小红书配文已复制！");
+  showToast(appState.lang === "en" ? "📋 Caption copied!" : "📋 小红书配文已复制！");
 });
 
 // 彩蛋 Tab
@@ -1425,14 +1611,17 @@ document.getElementById("addCustomDishBtn").addEventListener("click", () => {
   const budget = document.getElementById("customDishBudget").value;
   appState.customDishes.unshift({
     id: Date.now(),
+    lang: appState.lang,
     name,
-    desc: `${appState.playerA} & ${appState.playerB} 一起加进盲盒的心头好 💗`,
+    desc: appState.lang === "en"
+      ? `${appState.playerA} & ${appState.playerB}'s custom favorite 💗`
+      : `${appState.playerA} & ${appState.playerB} 一起加进盲盒的心头好 💗`,
     mode,
     flavor,
     budget,
     taboos: [],
     emoji: "🍲",
-    tag: "自定义菜品"
+    tag: appState.lang === "en" ? "Custom Pick" : "自定义菜品"
   });
   safeSetItem("bb_custom_dishes", JSON.stringify(appState.customDishes));
   nameInput.value = "";
@@ -1590,11 +1779,437 @@ if (typeof location !== "undefined" && location.protocol.startsWith("http") && "
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 
-// 初始化封面
-renderCoverMeta();
-rotateCoverTeasers();
-renderVetoCards();
-renderMusicButtons();
+// ==========================================
+// 双语切换 + 主题卡包解锁 + 跨年/纪念日定制礼逻辑
+// ==========================================
+function applyLanguage() {
+  const isEn = appState.lang === "en";
+  document.documentElement.lang = isEn ? "en" : "zh-CN";
+  document.title = t("pageTitle");
+  document.getElementById("sbTitle").textContent = isEn ? "Dinner Blind Box" : "今晚吃啥盲盒";
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (key) el.textContent = t(key);
+  });
+
+  const q1Map = {
+    delivery: isEn ? ["Delivery", "Cozy at home"] : ["窝家点外卖", "躺着追剧拆美食"],
+    dineout: isEn ? ["Dine Out", "Date-night out"] : ["牵手出去吃", "出门约会逛吃逛吃"],
+    cook: isEn ? ["Cook Together", "Kitchen date vibe"] : ["一起自己做", "厨房烟火气最甜"],
+    all: isEn ? ["Anything Goes", "Full surprise pool"] : ["都可以听你的", "全池子随机惊喜"]
+  };
+  document.getElementById("q1OptDeliveryName").textContent = q1Map.delivery[0];
+  document.getElementById("q1OptDeliveryHint").textContent = q1Map.delivery[1];
+  document.getElementById("q1OptDineoutName").textContent = q1Map.dineout[0];
+  document.getElementById("q1OptDineoutHint").textContent = q1Map.dineout[1];
+  document.getElementById("q1OptCookName").textContent = q1Map.cook[0];
+  document.getElementById("q1OptCookHint").textContent = q1Map.cook[1];
+  document.getElementById("q1OptAllName").textContent = q1Map.all[0];
+  document.getElementById("q1OptAllHint").textContent = q1Map.all[1];
+
+  const q2Map = {
+    spicy: isEn ? ["Spicy & Bold", "Fiery flavor kick"] : ["过瘾香辣", "红油火锅重口暴击"],
+    light: isEn ? ["Fresh & Light", "Clean & cozy"] : ["温柔清淡", "暖胃鲜甜零负担"],
+    indulgent: isEn ? ["Comfort Splurge", "Cheese, steak & carbs"] : ["快乐放纵餐", "芝士烤肉碳水狂欢"],
+    all: isEn ? ["Surprise Me", "Let fate decide"] : ["随便交给命运", "拆到啥就吃啥"]
+  };
+  document.getElementById("q2OptSpicyName").textContent = q2Map.spicy[0];
+  document.getElementById("q2OptSpicyHint").textContent = q2Map.spicy[1];
+  document.getElementById("q2OptLightName").textContent = q2Map.light[0];
+  document.getElementById("q2OptLightHint").textContent = q2Map.light[1];
+  document.getElementById("q2OptIndulgentName").textContent = q2Map.indulgent[0];
+  document.getElementById("q2OptIndulgentHint").textContent = q2Map.indulgent[1];
+  document.getElementById("q2OptAllName").textContent = q2Map.all[0];
+  document.getElementById("q2OptAllHint").textContent = q2Map.all[1];
+
+  const bBtns = document.querySelectorAll("#boxBudgetRow .chip");
+  const bKeys = ["all", "low", "mid", "high"];
+  bBtns.forEach((b, i) => { b.textContent = budgetLabel(bKeys[i]); });
+
+  document.getElementById("customEggInput").placeholder = t("addEggPlaceholder");
+  document.getElementById("customDishName").placeholder = t("addDishPlaceholder");
+  document.getElementById("menuSearchInput").placeholder = t("menuSearchPlaceholder");
+
+  const modeOpts = document.getElementById("customDishMode").options;
+  modeOpts[0].textContent = modeLabel("delivery");
+  modeOpts[1].textContent = modeLabel("dineout");
+  modeOpts[2].textContent = modeLabel("cook");
+
+  const flavorOpts = document.getElementById("customDishFlavor").options;
+  flavorOpts[0].textContent = flavorLabel("spicy");
+  flavorOpts[1].textContent = flavorLabel("light");
+  flavorOpts[2].textContent = flavorLabel("indulgent");
+
+  const budgetOpts = document.getElementById("customDishBudget").options;
+  budgetOpts[0].textContent = budgetLabel("low");
+  budgetOpts[1].textContent = budgetLabel("mid");
+  budgetOpts[2].textContent = budgetLabel("high");
+
+  const eggChips = document.querySelectorAll("#eggFilterRow .chip");
+  const eggChipLabels = isEn
+    ? ["All", "✨ SSR Spoil", "😈 Chaos", "🎟️ Date"]
+    : ["全部", "✨ SSR 霸总", "😈 整活", "🎟️ 互动"];
+  eggChips.forEach((c, i) => { if (eggChipLabels[i]) c.textContent = eggChipLabels[i]; });
+
+  const menuChips = document.querySelectorAll("#menuFilterRow .chip");
+  const menuChipLabels = isEn
+    ? ["All", "🛵 Delivery", "🥢 Dine Out", "🍳 Cook", "🌶️ Spicy", "🥬 Light", "🍔 Comfort", "💗 Favs", "💣 Blocked"]
+    : ["全部", "🛵 外卖", "🥢 出去吃", "🍳 自己做", "🌶️ 辣", "🥬 清淡", "🍔 放纵", "💗 红榜", "💣 黑榜"];
+  menuChips.forEach((c, i) => { if (menuChipLabels[i]) c.textContent = menuChipLabels[i]; });
+
+  document.getElementById("uploadAvatarLabelA").childNodes[0].textContent = isEn ? "📷 Photo " : "📷 传头像 ";
+  document.getElementById("uploadAvatarLabelB").childNodes[0].textContent = isEn ? "📷 Photo " : "📷 传头像 ";
+  document.getElementById("quickEggText").textContent = isEn
+    ? "Tap below to draw a random couple rule card~"
+    : "点下面按钮，单抽一条今晚的情侣彩蛋规则~";
+
+  renderCoverMeta();
+  rotateCoverTeasers();
+  renderPackBars();
+  renderVetoCards();
+  renderMusicButtons();
+  if (appState.step === "box") renderBoxSummary();
+  if (appState.step === "result" && appState.currentDish) renderResultView();
+  if (appState.activeTab === "eggs") renderEggsTab();
+  if (appState.activeTab === "diary") renderDiaryTab();
+  if (appState.activeTab === "profile") renderProfileTab();
+}
+
+function toggleLanguage() {
+  const prev = appState.lang;
+  appState.lang = prev === "en" ? "zh" : "en";
+  safeSetItem("bb_lang", appState.lang);
+  if (appState.lang === "en") {
+    if (appState.playerA === "我") appState.playerA = "Me";
+    if (appState.playerB === "对象") appState.playerB = "Babe";
+  } else {
+    if (appState.playerA === "Me") appState.playerA = "我";
+    if (appState.playerB === "Babe") appState.playerB = "对象";
+  }
+  appState.seenDishIds.clear();
+  applyLanguage();
+  showToast(appState.lang === "en" ? "🌐 Switched to English (Global Mode)" : "🌐 已切换为简体中文");
+}
+
+function openUnlockModal(targetPack) {
+  appState.pendingUnlockTarget = targetPack || "tipsy";
+  const isEn = appState.lang === "en";
+  const isGift = targetPack === "gift";
+  const pack = THEME_PACKS[isGift ? "anniv" : (targetPack || "tipsy")];
+
+  document.getElementById("unlockTitle").textContent = isGift
+    ? (isEn ? "🎁 Unlock Custom Gift Link + VIP" : "🎁 解锁跨年/纪念日定制礼通票")
+    : (isEn ? `Unlock ${pack.nameEn}` : `解锁 ${pack.nameZh} 卡包`);
+  document.getElementById("unlockDesc").textContent = isGift
+    ? (isEn ? "Generate unlimited shareable NYE / Anniversary gift links + unlock all 3 theme packs!" : "解锁生成永久专属定制礼链接 + 全部 3 套情绪互动卡包！")
+    : (isEn ? pack.descEn : pack.descZh);
+
+  const previews = isEn ? pack.previewEn : pack.previewZh;
+  document.getElementById("unlockPreviewList").innerHTML = previews.map((c) => `
+    <div class="teaser-preview-card">
+      <strong>${escapeHTML(c.badge)} (${isEn ? "Free Preview" : "免费试看"})</strong>
+      <span>${escapeHTML(c.text)}</span>
+    </div>
+  `).join("");
+
+  const singleBtn = document.getElementById("buySinglePackBtn");
+  singleBtn.classList.toggle("hidden", isGift);
+  singleBtn.textContent = isEn
+    ? `🔓 Unlock ${pack.nameEn} — ${pack.priceEn}`
+    : `🔓 解锁当前卡包 — ${pack.priceZh}`;
+
+  document.getElementById("buyVipBundleBtn").textContent = isEn
+    ? "👑 VIP All-Access (All 3 Packs + Custom Gift Links) — $7.99"
+    : "👑 VIP 全套通票（3 套卡包 + 定制跨年礼链接）— ¥19.9";
+
+  document.getElementById("licenseKeyLabel").textContent = isEn
+    ? "Have a License Key? (Demo: VIP-2027-LOVE)"
+    : "已有兑换码 / License Key？（体验演示码：VIP-2027-LOVE）";
+  document.getElementById("redeemKeyBtn").textContent = isEn ? "Activate" : "激活";
+  document.getElementById("licenseKeyInput").value = "";
+  document.getElementById("unlockModal").classList.remove("hidden");
+}
+
+function handlePackClick(ev) {
+  const btn = ev.target.closest(".pack-pill");
+  if (!btn) return;
+  const packId = btn.dataset.pack;
+  if (packId === "free" || appState.unlockedPacks.includes(packId)) {
+    appState.activeGift = null;
+    appState.activePack = packId;
+    renderPackBars();
+    if (appState.step === "box") renderBoxSummary();
+    if (appState.activeTab === "eggs") renderEggsTab();
+    renderCoverMeta();
+    const p = THEME_PACKS[packId];
+    showToast(appState.lang === "en" ? `✨ Switched to ${p.nameEn}` : `✨ 已切换为「${p.nameZh}」`);
+  } else {
+    openUnlockModal(packId);
+  }
+}
+
+function renderGiftCouponsGrid() {
+  const isEn = appState.lang === "en";
+  document.getElementById("giftCouponsGrid").innerHTML = GIFT_COUPON_PRESETS.map((c) => {
+    const idStr = String(c.id);
+    const selected = appState.selectedCouponIds.includes(idStr);
+    return `<button class="coupon-check-item ${selected ? "selected" : ""}" data-coupon-id="${escapeHTML(idStr)}" type="button">${escapeHTML(isEn ? c.badgeEn : c.badgeZh)}</button>`;
+  }).join("");
+}
+
+function openGiftBuilderModal() {
+  const isEn = appState.lang === "en";
+  document.getElementById("giftBuilderTitle").textContent = isEn ? "🎁 Custom Couple Gift Box" : "🎁 定制送 TA 的专属盲盒礼";
+  document.getElementById("giftBuilderSub").textContent = isEn
+    ? "Pick their favorite dishes & love coupons, preview free with fireworks!"
+    : "写下情话、挑好 TA 爱吃的菜和宠溺特权券，可先免费预览开盒效果！";
+  document.getElementById("giftOccasionLabel").textContent = isEn ? "Occasion" : "礼物主题";
+  document.getElementById("giftFromLabel").textContent = isEn ? "From (Your Name)" : "你的名字";
+  document.getElementById("giftToLabel").textContent = isEn ? "To (Partner's Name)" : "TA 的名字";
+  document.getElementById("giftDaysLabel").textContent = isEn ? "Milestone Tag" : "纪念标签";
+  document.getElementById("giftNoteLabel").textContent = isEn ? "Love Note" : "开盒情话寄语";
+  document.getElementById("giftDishesLabel").textContent = isEn ? "Partner's Favorite Dishes (comma-separated)" : "TA 最爱吃的菜（逗号分隔）";
+  document.getElementById("giftCouponsLabel").textContent = isEn ? "Pick Love Coupons Inside" : "勾选送给 TA 的宠溺特权券";
+  document.getElementById("previewGiftBoxBtn").textContent = isEn ? "✨ Free Live Preview" : "✨ 免费预览开盒效果";
+  document.getElementById("createGiftLinkBtn").textContent = appState.unlockedPacks.includes("gift")
+    ? (isEn ? "🔗 Generate Shareable Gift Link" : "🔗 立即生成专属礼物链接")
+    : (isEn ? "🔗 Generate Gift Link ($7.99 VIP)" : "🔗 生成永久礼物链接（¥19.9）");
+  document.getElementById("giftShareUrlLabel").textContent = isEn
+    ? "Shareable Gift Link Ready (No paywall for your partner!):"
+    : "专属礼物链接已生成（发给 TA 打开直接领惊喜）：";
+  document.getElementById("copyGiftUrlBtn").textContent = isEn ? "Copy" : "复制";
+
+  if (!document.getElementById("giftFromInput").value) {
+    document.getElementById("giftFromInput").value = appState.playerA;
+  }
+  if (!document.getElementById("giftToInput").value) {
+    document.getElementById("giftToInput").value = appState.playerB;
+  }
+  if (!document.getElementById("giftDaysInput").value) {
+    document.getElementById("giftDaysInput").value = isEn ? "NYE 2027 · Day 365" : "2027 跨年限定 · 第 365 天";
+  }
+  if (!document.getElementById("giftNoteInput").value) {
+    document.getElementById("giftNoteInput").value = isEn
+      ? "Every meal with you is my favorite date. Happy New Year, let's unbox tonight's dinner!"
+      : "新的一年也要和你一起好好吃饭、慢慢变老，先拆开你的跨年专属盲盒吧 💗";
+  }
+  if (!document.getElementById("giftDishesInput").value) {
+    document.getElementById("giftDishesInput").value = isEn
+      ? "Dry-Aged Ribeye Steak, Omakase Sushi, Truffle Pasta, Birria Tacos"
+      : "M9和牛寿喜锅, 重庆九宫格老火锅, 焦糖布丁, 小龙虾配冰可乐";
+  }
+  renderGiftCouponsGrid();
+  document.getElementById("giftLinkResultWrap").classList.add("hidden");
+  document.getElementById("giftBuilderModal").classList.remove("hidden");
+}
+
+function collectGiftPayloadFromForm() {
+  const isEn = appState.lang === "en";
+  const occ = document.getElementById("giftOccasionSelect").value;
+  const from = document.getElementById("giftFromInput").value.trim() || appState.playerA;
+  const to = document.getElementById("giftToInput").value.trim() || appState.playerB;
+  const days = document.getElementById("giftDaysInput").value.trim() || (isEn ? "2027 Special" : "2027 跨年限定");
+  const note = document.getElementById("giftNoteInput").value.trim() || (isEn ? "Made just for you 💗" : "专属于你的新年惊喜 💗");
+  const rawDishes = document.getElementById("giftDishesInput").value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+  const dishNames = rawDishes.length ? rawDishes : (isEn ? ["Steak Night", "Sushi Date"] : ["和牛寿喜锅", "重庆老火锅"]);
+  const dishes = dishNames.map((name, idx) => ({
+    id: 9000 + idx,
+    name,
+    desc: isEn ? `Hand-picked for ${to} by ${from} 💗` : `${from} 亲手放进盲盒里送给 ${to} 的专属最爱 💗`,
+    mode: "dineout",
+    flavor: "indulgent",
+    budget: "high",
+    taboos: [],
+    emoji: ["🍲", "🥩", "🍣", "🍰"][idx % 4],
+    tag: isEn ? "Gift Pick" : "专属定制"
+  }));
+  const chosenPresets = GIFT_COUPON_PRESETS.filter((c) => appState.selectedCouponIds.includes(String(c.id)));
+  const finalPresets = chosenPresets.length ? chosenPresets : [GIFT_COUPON_PRESETS[0], GIFT_COUPON_PRESETS[1]];
+  const coupons = finalPresets.map((c, idx) => ({
+    id: 9500 + idx,
+    badge: isEn ? c.badgeEn : c.badgeZh,
+    text: isEn ? c.textEn : c.textZh,
+    rarity: "SSR"
+  }));
+  return { v: 1, lang: appState.lang, occ, from, to, days, note, dishes, coupons };
+}
+
+function openGiftLandingOverlay(giftObj, isPreview) {
+  appState.pendingGiftPayload = giftObj;
+  appState.giftPreviewMode = isPreview;
+  const isEn = (giftObj.lang || appState.lang) === "en";
+  const occBadge = {
+    nye: isEn ? "🎆 2027 New Year's Eve Gift Box" : "🎆 2027 跨年限定礼盒",
+    anniv: isEn ? "💖 Anniversary Surprise Box" : "💖 纪念日高甜盲盒",
+    bday: isEn ? "🎂 Birthday Spoil Box" : "🎂 生日专属宠溺盒"
+  }[giftObj.occ] || (isEn ? "🎁 Custom Couple Box" : "🎁 情侣专属定制礼");
+
+  document.getElementById("giftPreviewNotice").classList.toggle("hidden", !isPreview);
+  document.getElementById("giftPreviewBannerText").textContent = isEn ? "👀 Free Live Preview" : "👀 免费预览模式";
+  document.getElementById("unlockFromPreviewBtn").textContent = isEn ? "Get Gift Link" : "去生成链接";
+  document.getElementById("exitPreviewBtn").textContent = isEn ? "Back to Edit" : "返回编辑";
+  document.getElementById("giftLandingBadge").textContent = occBadge;
+  document.getElementById("giftLandingTitle").textContent = isEn ? `For ${giftObj.to} 💗` : `致亲爱的 ${giftObj.to} 💗`;
+  document.getElementById("giftLandingNote").textContent = giftObj.note;
+  document.getElementById("giftLandingMeta").textContent = `From ${giftObj.from} · ${giftObj.days}`;
+  document.getElementById("unboxGiftNowBtn").textContent = isEn
+    ? "🎀 Unbox Your Custom Surprise →"
+    : "🎀 拆开专属于你的宠溺盲盒 →";
+  document.getElementById("giftLandingOverlay").classList.remove("hidden");
+  fireConfetti();
+}
+
+function generateAndShowGiftUrl(payload) {
+  const encoded = encodeGiftPayload(payload);
+  const url = `${location.origin}${location.pathname}?lang=${payload.lang}&gift=${encoded}`;
+  document.getElementById("giftShareUrlInput").value = url;
+  document.getElementById("giftLinkResultWrap").classList.remove("hidden");
+  copyTextWithFallback(url);
+  fireConfetti();
+  showToast(appState.lang === "en" ? "🔗 Gift link generated & copied!" : "🔗 专属礼物链接已生成并复制！");
+}
+
+document.getElementById("langToggleBtn").addEventListener("click", toggleLanguage);
+document.getElementById("sidebarLangBtn").addEventListener("click", toggleLanguage);
+document.getElementById("coverGiftBtn").addEventListener("click", openGiftBuilderModal);
+document.getElementById("sidebarGiftBtn").addEventListener("click", openGiftBuilderModal);
+document.getElementById("boxPackBar").addEventListener("click", handlePackClick);
+document.getElementById("eggsPackBar").addEventListener("click", handlePackClick);
+document.getElementById("exitGiftModeBtn").addEventListener("click", () => {
+  appState.activeGift = null;
+  renderBoxSummary();
+  showToast(appState.lang === "en" ? "Returned to standard pool" : "已退出定制礼物模式");
+});
+
+document.getElementById("closeUnlockBtn").addEventListener("click", () => {
+  document.getElementById("unlockModal").classList.add("hidden");
+});
+document.getElementById("buySinglePackBtn").addEventListener("click", () => {
+  const url = appState.lang === "en" ? MONETIZE_CONFIG.checkoutUrlPackEn : MONETIZE_CONFIG.checkoutUrlPackZh;
+  if (url) {
+    window.open(url, "_blank", "noopener");
+  } else {
+    document.getElementById("licenseKeyInput").focus();
+    showToast(appState.lang === "en"
+      ? "Enter your License Key below (Demo: PACK-2027-DATE)"
+      : "请在下方输入兑换码激活（体验码：PACK-2027-DATE）");
+  }
+});
+document.getElementById("buyVipBundleBtn").addEventListener("click", () => {
+  const url = appState.lang === "en" ? MONETIZE_CONFIG.checkoutUrlVipEn : MONETIZE_CONFIG.checkoutUrlVipZh;
+  if (url) {
+    window.open(url, "_blank", "noopener");
+  } else {
+    document.getElementById("licenseKeyInput").focus();
+    showToast(appState.lang === "en"
+      ? "Enter your VIP Key below (Demo: VIP-2027-LOVE)"
+      : "请在下方输入 VIP 兑换码激活（体验码：VIP-2027-LOVE）");
+  }
+});
+document.getElementById("redeemKeyBtn").addEventListener("click", () => {
+  const raw = document.getElementById("licenseKeyInput").value;
+  const unlocked = verifyLicenseCode(raw, appState.pendingUnlockTarget);
+  if (!unlocked) {
+    showToast(appState.lang === "en" ? "❌ Invalid License Key" : "❌ 兑换码无效，请核对后重试");
+    return;
+  }
+  const merged = Array.from(new Set([...appState.unlockedPacks, ...unlocked]));
+  appState.unlockedPacks = merged;
+  safeSetItem("bb_unlocked_packs", JSON.stringify(merged));
+  document.getElementById("unlockModal").classList.add("hidden");
+  playTone("pop");
+  fireConfetti();
+
+  if (appState.pendingUnlockTarget === "gift" && merged.includes("gift")) {
+    openGiftBuilderModal();
+    generateAndShowGiftUrl(collectGiftPayloadFromForm());
+  } else {
+    appState.activePack = unlocked[0];
+    renderPackBars();
+    if (appState.step === "box") renderBoxSummary();
+    if (appState.activeTab === "eggs") renderEggsTab();
+    renderCoverMeta();
+    showToast(appState.lang === "en" ? "🎉 Unlocked! Enjoy your new pack!" : "🎉 激活成功！已为你解锁主题卡包");
+  }
+});
+
+document.getElementById("closeGiftBuilderBtn").addEventListener("click", () => {
+  document.getElementById("giftBuilderModal").classList.add("hidden");
+});
+document.getElementById("giftCouponsGrid").addEventListener("click", (ev) => {
+  const btn = ev.target.closest("[data-coupon-id]");
+  if (!btn) return;
+  const id = btn.dataset.couponId;
+  if (appState.selectedCouponIds.includes(id)) {
+    appState.selectedCouponIds = appState.selectedCouponIds.filter((x) => x !== id);
+  } else {
+    appState.selectedCouponIds.push(id);
+  }
+  renderGiftCouponsGrid();
+});
+document.getElementById("previewGiftBoxBtn").addEventListener("click", () => {
+  const payload = collectGiftPayloadFromForm();
+  document.getElementById("giftBuilderModal").classList.add("hidden");
+  openGiftLandingOverlay(payload, true);
+});
+document.getElementById("createGiftLinkBtn").addEventListener("click", () => {
+  const payload = collectGiftPayloadFromForm();
+  if (appState.unlockedPacks.includes("gift")) {
+    generateAndShowGiftUrl(payload);
+  } else {
+    document.getElementById("giftBuilderModal").classList.add("hidden");
+    openUnlockModal("gift");
+  }
+});
+document.getElementById("copyGiftUrlBtn").addEventListener("click", async () => {
+  const url = document.getElementById("giftShareUrlInput").value;
+  if (!url) return;
+  await copyTextWithFallback(url);
+  showToast(appState.lang === "en" ? "📋 Gift link copied!" : "📋 专属礼物链接已复制！");
+});
+document.getElementById("exitPreviewBtn").addEventListener("click", () => {
+  document.getElementById("giftLandingOverlay").classList.add("hidden");
+  document.getElementById("giftBuilderModal").classList.remove("hidden");
+});
+document.getElementById("unlockFromPreviewBtn").addEventListener("click", () => {
+  document.getElementById("giftLandingOverlay").classList.add("hidden");
+  if (appState.unlockedPacks.includes("gift")) {
+    openGiftBuilderModal();
+    generateAndShowGiftUrl(appState.pendingGiftPayload || collectGiftPayloadFromForm());
+  } else {
+    openUnlockModal("gift");
+  }
+});
+document.getElementById("unboxGiftNowBtn").addEventListener("click", () => {
+  const gift = appState.pendingGiftPayload;
+  if (!gift) return;
+  appState.activeGift = gift;
+  appState.playerA = gift.from;
+  appState.playerB = gift.to;
+  appState.seenDishIds.clear();
+  document.getElementById("giftLandingOverlay").classList.add("hidden");
+  switchTab("draw");
+  setStep("box");
+  renderCoverMeta();
+  renderVetoCards();
+});
+
+// 初始化语言、封面与礼物链接检测
+applyLanguage();
+try {
+  const giftParam = new URLSearchParams(location.search).get("gift");
+  if (giftParam) {
+    const decoded = decodeGiftPayload(giftParam);
+    if (decoded) {
+      if (decoded.lang === "en" || decoded.lang === "zh") {
+        appState.lang = decoded.lang;
+        applyLanguage();
+      }
+      openGiftLandingOverlay(decoded, false);
+    }
+  }
+} catch (_) {}
 
 document.getElementById("coverCoupleBadge").addEventListener("click", () => switchTab("profile"));
 document.getElementById("sidebarCoupleCard").addEventListener("click", () => switchTab("profile"));

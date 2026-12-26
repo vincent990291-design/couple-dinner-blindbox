@@ -1,4 +1,4 @@
-const CACHE_NAME = "blindbox-pwa-v4";
+const CACHE_NAME = "blindbox-pwa-v5";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

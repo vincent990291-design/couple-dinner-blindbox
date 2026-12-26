@@ -973,6 +973,166 @@ body {
 .diary-top-right { display: flex; align-items: center; gap: 6px; }
 .menu-item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
+.top-bar-right { display: flex; align-items: center; gap: 6px; }
+.lang-pill-btn {
+  border: 1px solid rgba(232, 93, 136, 0.24);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  color: var(--pink-dark);
+  border-radius: 99px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(232, 93, 136, 0.12);
+}
+
+.gift-entry-pill {
+  width: 100%;
+  border: 1px solid rgba(216, 168, 108, 0.6);
+  background: linear-gradient(135deg, #FFF7E6 0%, #FFE8F1 100%);
+  color: #9A4A2D;
+  border-radius: 14px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(216, 168, 108, 0.16);
+}
+
+.sb-gift-btn {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid rgba(216, 168, 108, 0.65);
+  background: linear-gradient(135deg, #FFF7E6 0%, #FFE8F1 100%);
+  color: #9A4A2D;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pack-bar {
+  display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; justify-content: center; flex-wrap: wrap;
+}
+.pack-pill {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pack-pill.active {
+  background: linear-gradient(135deg, #FF7CA8 0%, #E85D88 100%);
+  color: #fff;
+  border-color: transparent;
+}
+.pack-pill.locked {
+  background: rgba(255, 247, 232, 0.9);
+  border-color: rgba(216, 168, 108, 0.55);
+  color: #8C4E27;
+}
+
+.active-gift-banner {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #FFF5DB 0%, #FFE3EE 100%);
+  border: 1px solid rgba(216, 168, 108, 0.55);
+  border-radius: 14px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #8A3F25;
+}
+
+.gift-modal-card { max-height: 90dvh; overflow-y: auto; }
+.teaser-preview-box {
+  display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
+}
+.teaser-preview-card {
+  background: linear-gradient(135deg, #FFF7E8 0%, #FFEAF2 100%);
+  border: 1px solid rgba(216, 168, 108, 0.45);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.teaser-preview-card strong {
+  display: block; font-size: 11px; color: var(--pink-dark); margin-bottom: 3px;
+}
+
+.pricing-tiers { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.pricing-tier-btn {
+  width: 100%; border: 1.5px solid var(--pink); background: var(--pink-soft); color: var(--pink-dark);
+  border-radius: 14px; padding: 11px 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.pricing-tier-btn.vip {
+  background: linear-gradient(135deg, #FF7CA8 0%, #E85D88 60%, #D94877 100%);
+  color: #fff; border-color: transparent; box-shadow: 0 8px 18px rgba(232, 93, 136, 0.28);
+}
+
+.license-section {
+  border-top: 1px dashed var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 6px;
+}
+.license-section label { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); }
+
+textarea {
+  border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
+  font-size: 13px; background: var(--bg); color: var(--ink); font-family: inherit; resize: vertical;
+}
+
+.coupon-check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.coupon-check-item {
+  border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+  border-radius: 12px; padding: 7px 8px; font-size: 11.5px; font-weight: 700;
+  cursor: pointer; text-align: left;
+}
+.coupon-check-item.selected {
+  background: var(--pink-soft); border-color: var(--pink); color: var(--pink-dark);
+}
+
+.gift-link-result {
+  margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.gift-link-result label { font-size: 11.5px; font-weight: 700; color: var(--pink-dark); }
+
+.gift-landing-overlay {
+  position: fixed; inset: 0; z-index: 55;
+  background: radial-gradient(circle at 50% 25%, rgba(255, 133, 171, 0.36) 0%, rgba(44, 18, 30, 0.94) 72%);
+  backdrop-filter: blur(8px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+}
+.gift-preview-bar {
+  position: fixed; top: 14px; left: 16px; right: 16px; max-width: 440px; margin: 0 auto;
+  background: rgba(255, 255, 255, 0.94); border-radius: 99px; padding: 7px 14px;
+  display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: var(--pink-dark);
+}
+.gift-landing-card {
+  width: 100%; max-width: 380px;
+  background: linear-gradient(165deg, #FFFDFE 0%, #FFF0F6 100%);
+  border: 2px solid rgba(255, 212, 229, 0.9);
+  border-radius: 30px; padding: 28px 22px; text-align: center;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.38);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.gift-landing-badge {
+  align-self: center; background: linear-gradient(135deg, #E85D88, #D89458);
+  color: #fff; font-size: 11.5px; font-weight: 800; padding: 5px 14px; border-radius: 99px;
+}
+.gift-landing-title { margin: 0; font-size: 26px; font-weight: 900; color: var(--ink); }
+.gift-landing-note {
+  margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink);
+  background: rgba(255, 255, 255, 0.86); border: 1px dashed rgba(232, 93, 136, 0.3);
+  border-radius: 16px; padding: 14px; font-weight: 600;
+}
+.gift-landing-meta { font-size: 12px; font-weight: 800; color: var(--pink-dark); }
+
 @media (min-width: 768px) {
   .phone-shell {
     padding-top: 0;
@@ -1087,7 +1247,7 @@ body {
       <div class="sb-brand">
         <div class="sb-logo">🍓</div>
         <div>
-          <div class="sb-title">今晚吃啥盲盒</div>
+          <div class="sb-title" id="sbTitle">今晚吃啥盲盒</div>
           <div class="sb-sub">Couple Dinner PWA</div>
         </div>
       </div>
@@ -1095,15 +1255,17 @@ body {
       <button class="sb-couple-card" id="sidebarCoupleCard" title="点击修改昵称和头像">🐻 我 ♥ 🐰 对象</button>
 
       <nav class="sb-nav" id="desktopNav">
-        <button class="sidebar-tab active" data-tab="draw"><span>🎀</span><span>拆盲盒</span></button>
-        <button class="sidebar-tab" data-tab="eggs"><span>🎟️</span><span>买单彩蛋</span></button>
-        <button class="sidebar-tab" data-tab="diary"><span>📖</span><span>干饭日记</span></button>
-        <button class="sidebar-tab" data-tab="profile"><span>💗</span><span>情侣设置</span></button>
+        <button class="sidebar-tab active" data-tab="draw"><span>🎀</span><span data-i18n="navDraw">拆盲盒</span></button>
+        <button class="sidebar-tab" data-tab="eggs"><span>🎟️</span><span data-i18n="navEggs">买单彩蛋</span></button>
+        <button class="sidebar-tab" data-tab="diary"><span>📖</span><span data-i18n="navDiary">干饭日记</span></button>
+        <button class="sidebar-tab" data-tab="profile"><span>💗</span><span data-i18n="navProfile">情侣设置</span></button>
       </nav>
 
       <div class="sb-footer">
         <div class="sb-veto-pill" id="sidebarVetoPill">今日反悔：1 / 1</div>
+        <button class="sb-gift-btn" id="sidebarGiftBtn" type="button" data-i18n="sidebarGiftBtn">🎁 定制跨年/纪念日盲盒</button>
         <button class="sb-music-btn" id="sidebarMusicBtn">🔊 仅音效（点开轻音乐）</button>
+        <button class="sb-music-btn" id="sidebarLangBtn" type="button" data-i18n="sidebarLangBtn">🌐 English / 中文</button>
       </div>
     </aside>
 
@@ -1122,7 +1284,10 @@ body {
           <div class="anime-cover-content">
             <div class="poster-top-bar">
               <button class="couple-pill" id="coverCoupleBadge" title="点击去修改昵称">🐻 我 ♥ 🐰 对象</button>
-              <button class="music-fab" id="musicToggleBtn" title="轻音乐与音效开关" aria-label="轻音乐与音效开关"><span class="music-fab-icon" id="musicFabIcon">🔊</span></button>
+              <div class="top-bar-right">
+                <button class="lang-pill-btn" id="langToggleBtn" type="button" aria-label="Switch Language" data-i18n="langBtn">🌐 EN</button>
+                <button class="music-fab" id="musicToggleBtn" title="轻音乐与音效开关" aria-label="轻音乐与音效开关"><span class="music-fab-icon" id="musicFabIcon">🔊</span></button>
+              </div>
             </div>
 
             <div class="anime-teaser-layer">
@@ -1133,32 +1298,33 @@ body {
 
             <div class="anime-bottom-dock">
               <div class="cover-text">
-                <div class="cover-eyebrow">Tonight's Couple Mystery</div>
-                <h1 class="cover-title">今晚吃什么<span class="title-mark">盲盒</span></h1>
-                <p class="cover-sub">别再问“随便”了 · 3 秒开盒顺便定谁买单</p>
+                <div class="cover-eyebrow" data-i18n="coverEyebrow">Tonight's Couple Mystery</div>
+                <h1 class="cover-title"><span data-i18n="coverTitlePre">今晚吃什么</span><span class="title-mark" data-i18n="coverTitleMark">盲盒</span></h1>
+                <p class="cover-sub" data-i18n="coverSub">别再问“随便”了 · 3 秒开盒顺便定谁买单</p>
               </div>
 
               <div class="cover-charms">
                 <button class="charm-card charm-btn" id="openMenuBtn">
                   <span class="charm-icon">🍲</span>
                   <span class="charm-val" id="coverDishCount">72 道必吃</span>
-                  <span class="charm-desc">点我看全部菜单 ›</span>
+                  <span class="charm-desc" data-i18n="charmDishDesc">点我看全部菜单 ›</span>
                 </button>
                 <button class="charm-card charm-btn" id="openEggsFromCoverBtn">
                   <span class="charm-icon">🎟️</span>
                   <span class="charm-val" id="coverEggCount">32 条彩蛋</span>
-                  <span class="charm-desc">点我看买单规则 ›</span>
+                  <span class="charm-desc" data-i18n="charmEggDesc">点我看买单规则 ›</span>
                 </button>
                 <button class="charm-card charm-btn" id="vetoRuleInfoBtn">
                   <span class="charm-icon">🙅</span>
-                  <span class="charm-val">每天 1 次反悔</span>
-                  <span class="charm-desc">再挑喝西北风</span>
+                  <span class="charm-val" data-i18n="charmVetoVal">每天 1 次反悔</span>
+                  <span class="charm-desc" data-i18n="charmVetoDesc">再挑喝西北风</span>
                 </button>
               </div>
 
               <div class="cover-actions">
-                <button class="cta-primary cta-shimmer" id="startQuizBtn">🎀 开启今晚盲盒 →</button>
-                <button class="link-btn" id="quickSkipBtn">不想做选择？直接手气盲抽 →</button>
+                <button class="cta-primary cta-shimmer" id="startQuizBtn" data-i18n="startQuizBtn">🎀 开启今晚盲盒 →</button>
+                <button class="gift-entry-pill" id="coverGiftBtn" type="button" data-i18n="coverGiftBtn">🎁 定制送 TA 的跨年/纪念日专属盲盒 ✨</button>
+                <button class="link-btn" id="quickSkipBtn" data-i18n="quickSkipBtn">不想做选择？直接手气盲抽 →</button>
               </div>
             </div>
           </div>
@@ -1167,34 +1333,34 @@ body {
         <!-- Step 1: 第 1 题（方式） -->
         <div class="step-pane hidden" id="stepQ1">
           <div class="step-nav">
-            <button class="back-pill" id="backToCoverBtn">← 返回</button>
-            <span class="progress-pill">第 1 / 3 步</span>
+            <button class="back-pill" id="backToCoverBtn" data-i18n="backBtn">← 返回</button>
+            <span class="progress-pill" data-i18n="step1Progress">第 1 / 3 步</span>
           </div>
           <div class="question-head">
-            <div class="q-eyebrow">STEP 01 · 干饭方式</div>
-            <h2 class="q-title">今晚想怎么吃这顿饭呀？</h2>
-            <p class="q-sub">选一个最舒服的方式，点卡片就进入下一题~</p>
+            <div class="q-eyebrow" data-i18n="q1Eyebrow">STEP 01 · 干饭方式</div>
+            <h2 class="q-title" data-i18n="q1Title">今晚想怎么吃这顿饭呀？</h2>
+            <p class="q-sub" data-i18n="q1Sub">选一个最舒服的方式，点卡片就进入下一题~</p>
           </div>
           <div class="choice-grid" id="q1Grid">
             <button class="choice-card" data-mode="delivery">
               <span class="choice-emoji">🛵</span>
-              <span class="choice-name">窝家点外卖</span>
-              <span class="choice-hint">躺着追剧拆美食</span>
+              <span class="choice-name" id="q1OptDeliveryName">窝家点外卖</span>
+              <span class="choice-hint" id="q1OptDeliveryHint">躺着追剧拆美食</span>
             </button>
             <button class="choice-card" data-mode="dineout">
               <span class="choice-emoji">🥢</span>
-              <span class="choice-name">牵手出去吃</span>
-              <span class="choice-hint">出门约会逛吃逛吃</span>
+              <span class="choice-name" id="q1OptDineoutName">牵手出去吃</span>
+              <span class="choice-hint" id="q1OptDineoutHint">出门约会逛吃逛吃</span>
             </button>
             <button class="choice-card" data-mode="cook">
               <span class="choice-emoji">🍳</span>
-              <span class="choice-name">一起自己做</span>
-              <span class="choice-hint">厨房烟火气最甜</span>
+              <span class="choice-name" id="q1OptCookName">一起自己做</span>
+              <span class="choice-hint" id="q1OptCookHint">厨房烟火气最甜</span>
             </button>
             <button class="choice-card" data-mode="all">
               <span class="choice-emoji">✨</span>
-              <span class="choice-name">都可以听你的</span>
-              <span class="choice-hint">全池子随机惊喜</span>
+              <span class="choice-name" id="q1OptAllName">都可以听你的</span>
+              <span class="choice-hint" id="q1OptAllHint">全池子随机惊喜</span>
             </button>
           </div>
         </div>
@@ -1202,34 +1368,34 @@ body {
         <!-- Step 2: 第 2 题（口味） -->
         <div class="step-pane hidden" id="stepQ2">
           <div class="step-nav">
-            <button class="back-pill" id="backToQ1Btn">← 上一题</button>
-            <span class="progress-pill">第 2 / 3 步</span>
+            <button class="back-pill" id="backToQ1Btn" data-i18n="prevBtn">← 上一题</button>
+            <span class="progress-pill" data-i18n="step2Progress">第 2 / 3 步</span>
           </div>
           <div class="question-head">
-            <div class="q-eyebrow">STEP 02 · 今日嘴馋</div>
-            <h2 class="q-title">今天嘴巴最馋哪一口？</h2>
-            <p class="q-sub">选完立刻锁定你的专属盲盒池 🎀</p>
+            <div class="q-eyebrow" data-i18n="q2Eyebrow">STEP 02 · 今日嘴馋</div>
+            <h2 class="q-title" data-i18n="q2Title">今天嘴巴最馋哪一口？</h2>
+            <p class="q-sub" data-i18n="q2Sub">选完立刻锁定你的专属盲盒池 🎀</p>
           </div>
           <div class="choice-grid" id="q2Grid">
             <button class="choice-card" data-flavor="spicy">
               <span class="choice-emoji">🌶️</span>
-              <span class="choice-name">过瘾香辣</span>
-              <span class="choice-hint">红油火锅重口暴击</span>
+              <span class="choice-name" id="q2OptSpicyName">过瘾香辣</span>
+              <span class="choice-hint" id="q2OptSpicyHint">红油火锅重口暴击</span>
             </button>
             <button class="choice-card" data-flavor="light">
               <span class="choice-emoji">🥬</span>
-              <span class="choice-name">温柔清淡</span>
-              <span class="choice-hint">暖胃鲜甜零负担</span>
+              <span class="choice-name" id="q2OptLightName">温柔清淡</span>
+              <span class="choice-hint" id="q2OptLightHint">暖胃鲜甜零负担</span>
             </button>
             <button class="choice-card" data-flavor="indulgent">
               <span class="choice-emoji">🍔</span>
-              <span class="choice-name">快乐放纵餐</span>
-              <span class="choice-hint">芝士烤肉碳水狂欢</span>
+              <span class="choice-name" id="q2OptIndulgentName">快乐放纵餐</span>
+              <span class="choice-hint" id="q2OptIndulgentHint">芝士烤肉碳水狂欢</span>
             </button>
             <button class="choice-card" data-flavor="all">
               <span class="choice-emoji">🎲</span>
-              <span class="choice-name">随便交给命运</span>
-              <span class="choice-hint">拆到啥就吃啥</span>
+              <span class="choice-name" id="q2OptAllName">随便交给命运</span>
+              <span class="choice-hint" id="q2OptAllHint">拆到啥就吃啥</span>
             </button>
           </div>
         </div>
@@ -1237,11 +1403,16 @@ body {
         <!-- Step 3: 超大动态盲盒 -->
         <div class="step-pane hidden" id="stepBox">
           <div class="step-nav">
-            <button class="back-pill" id="backToQ2Btn">← 改条件</button>
-            <span class="progress-pill">第 3 / 3 步</span>
+            <button class="back-pill" id="backToQ2Btn" data-i18n="editCondBtn">← 改条件</button>
+            <span class="progress-pill" data-i18n="step3Progress">第 3 / 3 步</span>
           </div>
+          <div class="active-gift-banner hidden" id="activeGiftBanner">
+            <span id="activeGiftBannerText">🎁 定制宠溺盲盒模式</span>
+            <button class="mini-reset-link" id="exitGiftModeBtn" type="button">退出定制</button>
+          </div>
+          <div class="pack-bar" id="boxPackBar" role="group" aria-label="Theme Packs"></div>
           <div class="selected-summary" id="selectedSummary">🛵 外卖 · 🌶️ 过瘾香辣 · 8 道候选</div>
-          <div class="box-constraint-bar">
+          <div class="box-constraint-bar" id="boxConstraintBar">
             <div class="budget-pills" id="boxBudgetRow" role="group" aria-label="本局预算筛选">
               <button class="chip active" data-budget="all">不限预算</button>
               <button class="chip" data-budget="low">💸 ≤40</button>
@@ -1276,17 +1447,17 @@ body {
                 </div>
               </div>
             </div>
-            <p class="hint-text" id="shakeHintText">点一下盒子或按钮开盒（手机支持摇一摇）</p>
-            <button class="mini-reset-link hidden" id="enableShakeBtn" type="button">📳 开启 iPhone 摇一摇感应</button>
-            <button class="cta-primary" id="drawBtn">🎀 摇一摇拆盲盒</button>
+            <p class="hint-text" id="shakeHintText" data-i18n="shakeHint">点一下盒子或按钮开盒（手机支持摇一摇）</p>
+            <button class="mini-reset-link hidden" id="enableShakeBtn" type="button" data-i18n="enableShakeBtn">📳 开启 iPhone 摇一摇感应</button>
+            <button class="cta-primary" id="drawBtn" data-i18n="drawBtn">🎀 摇一摇拆盲盒</button>
           </div>
         </div>
 
         <!-- Step 4: 双料结果 + 达咩反悔卡 + 3:4 晒图 -->
         <div class="step-pane hidden" id="stepResult">
           <div class="step-nav">
-            <button class="back-pill" id="backToCoverFromResBtn">🏠 回封面</button>
-            <span class="progress-pill">✨ 今日盲盒已开启</span>
+            <button class="back-pill" id="backToCoverFromResBtn" data-i18n="homeCoverBtn">🏠 回封面</button>
+            <span class="progress-pill" data-i18n="resProgress">✨ 今日盲盒已开启</span>
           </div>
 
           <div class="result-layout">
@@ -1305,7 +1476,7 @@ body {
                   <p class="dish-desc" id="resDesc">鸭血毛肚配红油花椒，再嗦一口冰粉解辣绝了</p>
                 </div>
 
-                <div class="ticket-divider"><span>· 趣味彩蛋签 ·</span></div>
+                <div class="ticket-divider"><span data-i18n="ticketDiv">· 趣味彩蛋签 ·</span></div>
 
                 <div class="egg-box">
                   <div class="egg-rarity" id="resEggBadge">✨ SSR 霸总签</div>
@@ -1319,7 +1490,7 @@ body {
                   <button class="taste-btn" id="blackDishBtn" type="button">💣 踩雷拉黑</button>
                 </div>
                 <div class="order-jump-row">
-                  <button class="order-jump-btn" id="copyDishOrderBtn" type="button">🛵 复制菜名点外卖</button>
+                  <button class="order-jump-btn" id="copyDishOrderBtn" type="button" data-i18n="copyOrderBtn">🛵 复制菜名点外卖</button>
                   <a class="order-jump-btn" id="externalSearchLink" href="#" target="_blank" rel="noopener">📍 搜附近餐厅</a>
                 </div>
               </article>
@@ -1328,7 +1499,7 @@ body {
             <div class="result-col-right">
               <section class="veto-section">
                 <div class="veto-header">
-                  <span>🙅 达咩反悔权（每人每天限 1 次）</span>
+                  <span data-i18n="vetoTitle">🙅 达咩反悔权（每人每天限 1 次）</span>
                   <div class="veto-header-right">
                     <span class="veto-history" id="vetoHistoryText">一次锁定</span>
                     <button class="mini-reset-link hidden" id="inlineResetVetoBtn">↺ 重置</button>
@@ -1349,8 +1520,8 @@ body {
               </section>
 
               <div class="result-actions">
-                <button class="cta-primary" id="shareCardBtn">📸 生成 3:4 晒图卡</button>
-                <button class="cta-secondary" id="redrawQuietBtn">🔄 再来一局</button>
+                <button class="cta-primary" id="shareCardBtn" data-i18n="shareCardBtn">📸 生成 3:4 晒图卡</button>
+                <button class="cta-secondary" id="redrawQuietBtn" data-i18n="redrawBtn">🔄 再来一局</button>
               </div>
             </div>
           </div>
@@ -1360,23 +1531,25 @@ body {
       <!-- ================= TAB 2: 彩蛋（单抽买单签 + 自定义规则 + 彩蛋库） ================= -->
       <section class="tab-view hidden" id="tabEggs">
         <div class="page-head">
-          <h2>🎟️ 买单 & 整活彩蛋签</h2>
-          <p>不知道谁洗碗、谁下楼拿外卖？直接抽一张！</p>
+          <h2 data-i18n="eggsHeadTitle">🎟️ 买单 & 整活彩蛋签</h2>
+          <p data-i18n="eggsHeadSub">不知道谁洗碗、谁下楼拿外卖？切换卡包直接抽一张！</p>
         </div>
+
+        <div class="pack-bar" id="eggsPackBar" role="group" aria-label="Theme Packs"></div>
 
         <div class="card mini-egg-drawer">
           <div class="egg-box" id="quickEggBox">
             <div class="egg-rarity" id="quickEggBadge">✨ SSR 霸总签</div>
             <p class="egg-text" id="quickEggText">点下面按钮，单抽一条今晚的情侣彩蛋规则~</p>
           </div>
-          <button class="cta-primary" id="drawSingleEggBtn" style="margin-top:10px;">🎲 单抽一条彩蛋签</button>
+          <button class="cta-primary" id="drawSingleEggBtn" style="margin-top:10px;" data-i18n="drawSingleEggBtn">🎲 单抽一条彩蛋签</button>
         </div>
 
         <div class="card">
-          <div class="card-title">➕ 添加你们的专属彩蛋</div>
+          <div class="card-title" data-i18n="addEggTitle">➕ 添加你们的专属彩蛋</div>
           <div class="inline-form">
             <input type="text" id="customEggInput" maxlength="48" placeholder="例如：输的人给对方捏肩 10 分钟" aria-label="添加专属彩蛋" />
-            <button class="mini-primary-btn" id="addCustomEggBtn">添加</button>
+            <button class="mini-primary-btn" id="addCustomEggBtn" data-i18n="addEggBtn">添加</button>
           </div>
         </div>
 
@@ -1394,29 +1567,29 @@ body {
       <section class="tab-view hidden" id="tabDiary">
         <div class="page-head page-head-row">
           <div>
-            <h2>📖 我们的干饭日记</h2>
-            <p>记录每次拆盒与打卡的心动，随时重出 3:4 晒图卡</p>
+            <h2 data-i18n="diaryHeadTitle">📖 我们的干饭日记</h2>
+            <p data-i18n="diaryHeadSub">记录每次拆盒与打卡的心动，随时重出 3:4 晒图卡</p>
           </div>
-          <button class="add-pill-btn" id="openAddDiaryBtn">＋ 记一顿</button>
+          <button class="add-pill-btn" id="openAddDiaryBtn" data-i18n="openAddDiaryBtn">＋ 记一顿</button>
         </div>
         <div class="diary-list" id="diaryListContainer"></div>
       </section>
 
-      <!-- ================= TAB 4: 我们（情侣昵称与真人头像 + 加菜） ================= -->
+      <!-- ================= TAB 4: 我们（情侣昵称与真人头像 + 忌口 + 加菜） ================= -->
       <section class="tab-view hidden" id="tabProfile">
         <div class="page-head">
-          <h2>💗 情侣空间设置</h2>
-          <p>支持上传真人头像，会直接印在封面与 3:4 戳章上</p>
+          <h2 data-i18n="profileHeadTitle">💗 情侣空间设置</h2>
+          <p data-i18n="profileHeadSub">支持上传真人头像，会直接印在封面与 3:4 戳章上</p>
         </div>
 
         <div class="card">
-          <div class="card-title">👩‍❤️‍👨 情侣昵称与头像</div>
+          <div class="card-title" data-i18n="profileCardTitle">👩‍❤️‍👨 情侣昵称与头像</div>
           <div class="input-group">
-            <label for="inputNameA">玩家 A 昵称与头像</label>
+            <label for="inputNameA" data-i18n="labelPlayerA">玩家 A 昵称与头像</label>
             <div class="profile-edit-row">
               <div class="avatar-preview" id="avatarPreviewA">🐻</div>
               <input type="text" id="inputNameA" maxlength="10" placeholder="例如：我 / 宝宝" style="flex:1;" />
-              <label class="upload-avatar-btn">
+              <label class="upload-avatar-btn" id="uploadAvatarLabelA">
                 📷 传头像
                 <input type="file" id="uploadAvatarA" accept="image/*" style="display:none" />
               </label>
@@ -1424,28 +1597,28 @@ body {
             <div class="avatar-row" id="avatarRowA"></div>
           </div>
           <div class="input-group">
-            <label for="inputNameB">玩家 B 昵称与头像</label>
+            <label for="inputNameB" data-i18n="labelPlayerB">玩家 B 昵称与头像</label>
             <div class="profile-edit-row">
               <div class="avatar-preview" id="avatarPreviewB">🐰</div>
               <input type="text" id="inputNameB" maxlength="10" placeholder="例如：对象 / 猪猪" style="flex:1;" />
-              <label class="upload-avatar-btn">
+              <label class="upload-avatar-btn" id="uploadAvatarLabelB">
                 📷 传头像
                 <input type="file" id="uploadAvatarB" accept="image/*" style="display:none" />
               </label>
             </div>
             <div class="avatar-row" id="avatarRowB"></div>
           </div>
-          <button class="cta-primary" id="saveProfileBtn">保存情侣名片</button>
+          <button class="cta-primary" id="saveProfileBtn" data-i18n="saveProfileBtn">保存情侣名片</button>
         </div>
 
         <div class="card">
-          <div class="card-title">🚫 我们的永久忌口档案</div>
-          <p class="card-sub-hint">勾上后盲盒会自动避雷，再也不会抽到不吃的菜</p>
+          <div class="card-title" data-i18n="tabooCardTitle">🚫 我们的永久忌口档案</div>
+          <p class="card-sub-hint" data-i18n="tabooCardSub">勾上后盲盒会自动避雷，再也不会抽到不吃的菜</p>
           <div class="taboo-chip-row" id="profileTabooRow"></div>
         </div>
 
         <div class="card">
-          <div class="card-title">🍲 往盲盒里加菜</div>
+          <div class="card-title" data-i18n="addDishTitle">🍲 往盲盒里加菜</div>
           <div class="input-group">
             <input type="text" id="customDishName" maxlength="24" placeholder="想吃的菜或店名，如：楼下脆皮烤鸭" aria-label="自定义菜名" />
           </div>
@@ -1466,7 +1639,7 @@ body {
               <option value="high">🥂 100+</option>
             </select>
           </div>
-          <button class="cta-secondary" id="addCustomDishBtn" style="width:100%;margin-top:8px;">加入盲盒池</button>
+          <button class="cta-secondary" id="addCustomDishBtn" style="width:100%;margin-top:8px;" data-i18n="addDishBtn">加入盲盒池</button>
           <div class="custom-dish-manage" id="customDishManageList"></div>
         </div>
       </section>
@@ -1476,19 +1649,19 @@ body {
     <nav class="bottom-tabs" id="bottomTabs">
       <button class="bottom-tab active" data-tab="draw">
         <span class="bt-icon">🎀</span>
-        <span class="bt-label">拆盒</span>
+        <span class="bt-label" data-i18n="btDraw">拆盒</span>
       </button>
       <button class="bottom-tab" data-tab="eggs">
         <span class="bt-icon">🎟️</span>
-        <span class="bt-label">彩蛋</span>
+        <span class="bt-label" data-i18n="btEggs">彩蛋</span>
       </button>
       <button class="bottom-tab" data-tab="diary">
         <span class="bt-icon">📖</span>
-        <span class="bt-label">日记</span>
+        <span class="bt-label" data-i18n="btDiary">日记</span>
       </button>
       <button class="bottom-tab" data-tab="profile">
         <span class="bt-icon">💗</span>
-        <span class="bt-label">我们</span>
+        <span class="bt-label" data-i18n="btProfile">我们</span>
       </button>
     </nav>
     </div>
@@ -1498,10 +1671,10 @@ body {
   <div class="modal-backdrop hidden" id="roastModal">
     <div class="modal-card roast-card">
       <div class="roast-emoji">😤💨</div>
-      <h3 class="roast-title">反悔权已用完！</h3>
+      <h3 class="roast-title" data-i18n="roastTitle">反悔权已用完！</h3>
       <p class="roast-text" id="roastText">再挑今晚就喝西北风！</p>
-      <button class="cta-primary" id="closeRoastBtn">好吧我乖乖吃 😭</button>
-      <button class="link-btn" id="roastResetVetoBtn" style="margin-top:8px;">🥺 撒娇求对象再给 1 次（重置今日反悔卡）</button>
+      <button class="cta-primary" id="closeRoastBtn" data-i18n="closeRoastBtn">好吧我乖乖吃 😭</button>
+      <button class="link-btn" id="roastResetVetoBtn" style="margin-top:8px;" data-i18n="roastResetBtn">🥺 撒娇求对象再给 1 次（重置今日反悔卡）</button>
     </div>
   </div>
 
@@ -1559,18 +1732,115 @@ body {
   <div class="modal-backdrop hidden" id="shareModal">
     <div class="modal-card share-modal-card">
       <div class="share-modal-head">
-        <h3>✨ 3:4 晒图结果卡已生成</h3>
-        <button class="close-x-btn" id="closeShareBtn">✕</button>
+        <h3 data-i18n="shareTitle">✨ 3:4 晒图结果卡已生成</h3>
+        <button class="close-x-btn" id="closeShareBtn" aria-label="Close">✕</button>
       </div>
-      <p class="share-tip">iPhone 可长按图片存相册，或点下方按钮下载/复制配文发小红书~</p>
+      <p class="share-tip" data-i18n="shareTip">iPhone 可长按图片存相册，或点下方按钮下载/复制配文发小红书~</p>
       <div class="share-preview-wrap">
         <img id="sharePreviewImg" alt="今晚吃啥盲盒 3:4 晒图结果卡" />
       </div>
       <div class="share-modal-actions">
-        <button class="cta-primary hidden" id="systemShareCardBtn" type="button">📲 系统分享 / 存手机相册</button>
-        <button class="cta-primary" id="downloadCardBtn">⬇️ 下载高清 3:4 卡片</button>
-        <button class="cta-secondary" id="copyCaptionBtn" style="width:100%;">📋 复制小红书配文</button>
+        <button class="cta-primary hidden" id="systemShareCardBtn" type="button" data-i18n="systemShareBtn">📲 系统分享 / 存手机相册</button>
+        <button class="cta-primary" id="downloadCardBtn" data-i18n="downloadCardBtn">⬇️ 下载高清 3:4 卡片</button>
+        <button class="cta-secondary" id="copyCaptionBtn" style="width:100%;" data-i18n="copyCaptionBtn">📋 复制小红书配文</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 主题卡包 / VIP 激活弹窗 ($3.99 / $7.99) -->
+  <div class="modal-backdrop hidden" id="unlockModal">
+    <div class="modal-card gift-modal-card">
+      <div class="share-modal-head">
+        <h3 id="unlockTitle">🍷 解锁微醺升温卡包</h3>
+        <button class="close-x-btn" id="closeUnlockBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="share-tip" id="unlockDesc">10 张周末微醺暧昧真心话与升温互动签</p>
+      <div class="teaser-preview-box" id="unlockPreviewList"></div>
+      <div class="pricing-tiers">
+        <button class="pricing-tier-btn" id="buySinglePackBtn" type="button">🔓 解锁当前主题包 — ¥9.9</button>
+        <button class="pricing-tier-btn vip" id="buyVipBundleBtn" type="button">👑 VIP 全套通票（3 套卡包 + 定制跨年礼链接）— ¥19.9</button>
+      </div>
+      <div class="license-section">
+        <label for="licenseKeyInput" id="licenseKeyLabel">已有兑换码 / License Key？</label>
+        <div class="inline-form">
+          <input type="text" id="licenseKeyInput" placeholder="VIP-XXXX-XXXX" autocomplete="off" />
+          <button class="mini-primary-btn" id="redeemKeyBtn" type="button">激活</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 跨年 / 纪念日送 TA 专属盲盒生成器 ($7.99 / ¥19.9) -->
+  <div class="modal-backdrop hidden" id="giftBuilderModal">
+    <div class="modal-card gift-modal-card">
+      <div class="share-modal-head" style="margin-bottom:8px;">
+        <h3 id="giftBuilderTitle">🎁 定制送 TA 的专属盲盒礼</h3>
+        <button class="close-x-btn" id="closeGiftBuilderBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="share-tip" id="giftBuilderSub">写下情话、挑好 TA 爱吃的菜和宠溺特权券，可先免费预览开盒效果！</p>
+      <div class="input-group">
+        <label for="giftOccasionSelect" id="giftOccasionLabel">礼物主题</label>
+        <select id="giftOccasionSelect">
+          <option value="nye">🎆 跨年专属礼 / New Year's Eve</option>
+          <option value="anniv">💖 纪念日惊喜 / Anniversary</option>
+          <option value="bday">🎂 生日宠溺盒 / Birthday</option>
+        </select>
+      </div>
+      <div class="row-2" style="margin-bottom:10px;">
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="giftFromInput" id="giftFromLabel">你的名字</label>
+          <input type="text" id="giftFromInput" maxlength="14" placeholder="Alex" />
+        </div>
+        <div class="input-group" style="margin-bottom:0;">
+          <label for="giftToInput" id="giftToLabel">TA 的名字</label>
+          <input type="text" id="giftToInput" maxlength="14" placeholder="Mia" />
+        </div>
+      </div>
+      <div class="input-group">
+        <label for="giftDaysInput" id="giftDaysLabel">纪念标签（如：在一起 365 天 / 2027 跨年）</label>
+        <input type="text" id="giftDaysInput" maxlength="24" placeholder="2027 跨年限定 · 第 365 天" />
+      </div>
+      <div class="input-group">
+        <label for="giftNoteInput" id="giftNoteLabel">开盒情话寄语</label>
+        <textarea id="giftNoteInput" rows="2" maxlength="110" placeholder="写一句只有你们懂的话..."></textarea>
+      </div>
+      <div class="input-group">
+        <label for="giftDishesInput" id="giftDishesLabel">TA 最爱吃的菜（逗号分隔）</label>
+        <input type="text" id="giftDishesInput" maxlength="120" placeholder="M9和牛寿喜锅, 重庆老火锅, 焦糖布丁" />
+      </div>
+      <div class="input-group">
+        <div class="input-label" id="giftCouponsLabel">勾选送给 TA 的宠溺特权券</div>
+        <div class="coupon-check-grid" id="giftCouponsGrid"></div>
+      </div>
+      <div class="share-modal-actions">
+        <button class="cta-secondary" id="previewGiftBoxBtn" type="button" style="width:100%;">✨ 免费预览开盒效果</button>
+        <button class="cta-primary" id="createGiftLinkBtn" type="button">🔗 生成永久专属礼物链接</button>
+      </div>
+      <div class="gift-link-result hidden" id="giftLinkResultWrap">
+        <label for="giftShareUrlInput" id="giftShareUrlLabel">专属礼物链接已生成（发给 TA 打开直接领惊喜）：</label>
+        <div class="inline-form">
+          <input type="text" id="giftShareUrlInput" readonly />
+          <button class="mini-primary-btn" id="copyGiftUrlBtn" type="button">复制</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 收到 / 预览 专属礼物全屏浪漫开场 -->
+  <div class="gift-landing-overlay hidden" id="giftLandingOverlay">
+    <div class="gift-preview-bar hidden" id="giftPreviewNotice">
+      <span id="giftPreviewBannerText">👀 免费预览模式</span>
+      <div style="display:flex;gap:6px;">
+        <button class="mini-reset-link" id="unlockFromPreviewBtn" type="button">去生成链接</button>
+        <button class="mini-reset-link" id="exitPreviewBtn" type="button">返回编辑</button>
+      </div>
+    </div>
+    <div class="gift-landing-card">
+      <div class="gift-landing-badge" id="giftLandingBadge">🎆 2027 跨年限定盲盒</div>
+      <h2 class="gift-landing-title" id="giftLandingTitle">For Mia 💗</h2>
+      <p class="gift-landing-note" id="giftLandingNote"></p>
+      <div class="gift-landing-meta" id="giftLandingMeta">From Alex · Day 365</div>
+      <button class="cta-primary cta-shimmer" id="unboxGiftNowBtn" type="button">🎀 拆开专属于你的宠溺盲盒 →</button>
     </div>
   </div>
 
@@ -1755,6 +2025,485 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = { DISHES, EGGS, VETO_ROASTS, TABOO_OPTIONS, BUDGET_LABELS };
 }
 
+// Overseas Bilingual (EN / 中文) + Monetization Theme Packs + Custom Gift Mode
+// Configure your real Lemon Squeezy / Gumroad / Creem / Xiaohongshu checkout URLs below:
+const MONETIZE_CONFIG = {
+  checkoutUrlPackEn: "", // e.g. "https://yourstore.lemonsqueezy.com/buy/..."
+  checkoutUrlVipEn: "",  // e.g. "https://yourstore.lemonsqueezy.com/buy/..."
+  checkoutUrlPackZh: "",
+  checkoutUrlVipZh: "",
+  licenseVerifyEndpoint: "" // Optional: Supabase Edge Function URL for 1-time license redemption
+};
+
+function fnv1a32(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function verifyLicenseCode(rawCode, targetPack = "tipsy") {
+  const code = String(rawCode || "").trim().toUpperCase();
+  if (!code) return null;
+  // Built-in creator/demo keys for recording TikTok & Xiaohongshu videos
+  if (code === "VIP-2027-LOVE") {
+    return ["tipsy", "makeup", "anniv", "gift"];
+  }
+  if (code === "PACK-2027-DATE") {
+    return [targetPack === "gift" ? "tipsy" : (targetPack || "tipsy")];
+  }
+  // Checksum-validated offline keys: BBVIP-XXXX-XXXX or BBPK-XXXX-XXXX
+  const m = code.match(/^(BBVIP|BBPK)-([A-Z0-9]{4})-([A-F0-9]{4})$/);
+  if (!m) return null;
+  const expected = (fnv1a32(`${m[1]}-${m[2]}:BB2027`) & 0xffff).toString(16).toUpperCase().padStart(4, "0");
+  if (m[3] !== expected) return null;
+  if (m[1] === "BBVIP") return ["tipsy", "makeup", "anniv", "gift"];
+  return [targetPack === "gift" ? "tipsy" : (targetPack || "tipsy")];
+}
+
+// 54 Concrete Global / Western Couple Dishes (6 per each of 9 mode × flavor buckets)
+const DISHES_EN = [
+  // delivery × spicy (6)
+  { id: 1001, name: "Birria Tacos + Hot Consommé", desc: "Crispy cheese-crusted beef tacos dipped in rich chili broth", mode: "delivery", flavor: "spicy", budget: "low", taboos: ["beef_mutton"], emoji: "🌮", tag: "TikTok Viral" },
+  { id: 1002, name: "Nashville Hot Chicken Sandwich", desc: "Extra-crispy cayenne-glazed chicken with pickles & slaw", mode: "delivery", flavor: "spicy", budget: "low", taboos: [], emoji: "🍗", tag: "Crispy Heat" },
+  { id: 1003, name: "Spicy Salmon Crispy Rice + Sriracha Mayo", desc: "Golden seared sushi rice topped with fiery tuna & salmon", mode: "delivery", flavor: "spicy", budget: "mid", taboos: ["seafood"], emoji: "🍣", tag: "Sushi Craving" },
+  { id: 1004, name: "Sichuan Chili Oil Dan Dan Noodles", desc: "Savory sesame chili sauce over chewy noodles & crisp greens", mode: "delivery", flavor: "spicy", budget: "low", taboos: [], emoji: "🍜", tag: "Noodle Heaven" },
+  { id: 1005, name: "Thai Red Curry Duck + Jasmine Rice", desc: "Creamy coconut chili curry with pineapple & sweet basil", mode: "delivery", flavor: "spicy", budget: "mid", taboos: [], emoji: "🍛", tag: "Aromatic" },
+  { id: 1006, name: "Diavola Wood-Fired Pepperoni Pizza", desc: "Spicy soppressata, chili honey drizzle & blistered crust", mode: "delivery", flavor: "spicy", budget: "mid", taboos: [], emoji: "🍕", tag: "Spicy Pie" },
+
+  // delivery × light (6)
+  { id: 1007, name: "Ahi Tuna & Avocado Poké Bowl", desc: "Fresh sashimi-grade tuna, edamame, mango & ponzu dressing", mode: "delivery", flavor: "light", budget: "mid", taboos: ["seafood"], emoji: "🥗", tag: "Fresh & Clean" },
+  { id: 1008, name: "Vietnamese Beef Pho + Fresh Lime", desc: "Slow-simmered aromatic broth, rice noodles & Thai basil", mode: "delivery", flavor: "light", budget: "low", taboos: ["beef_mutton"], emoji: "🍜", tag: "Cozy Bowl" },
+  { id: 1009, name: "Mediterranean Grilled Chicken Mezze", desc: "Herb-marinated chicken, hummus, pita & crisp Greek salad", mode: "delivery", flavor: "light", budget: "mid", taboos: [], emoji: "🥙", tag: "Balanced" },
+  { id: 1010, name: "Shrimp & Avocado Summer Spring Rolls", desc: "Chilled rice paper rolls with peanut hoisin dipping sauce", mode: "delivery", flavor: "light", budget: "low", taboos: ["seafood"], emoji: "🍤", tag: "Light Bite" },
+  { id: 1011, name: "Miso Ramen with Soft-Boiled Egg", desc: "Umami-rich broth, bamboo shoots, sweet corn & nori", mode: "delivery", flavor: "light", budget: "low", taboos: [], emoji: "🍥", tag: "Comforting" },
+  { id: 1012, name: "Harvest Kale & Roasted Salmon Salad", desc: "Honey-mustard vinaigrette, farro, walnuts & sweet potato", mode: "delivery", flavor: "light", budget: "mid", taboos: ["seafood"], emoji: "🥬", tag: "Glow Bowl" },
+
+  // delivery × indulgent (6)
+  { id: 1013, name: "Double Smash Burgers + Truffle Fries", desc: "Lacy caramelized beef patties, melted American cheese & secret sauce", mode: "delivery", flavor: "indulgent", budget: "low", taboos: ["beef_mutton"], emoji: "🍔", tag: "Cheat Night" },
+  { id: 1014, name: "Korean Honey-Garlic Fried Chicken", desc: "Double-fried crunch glazed in sticky sweet soy & garlic", mode: "delivery", flavor: "indulgent", budget: "mid", taboos: [], emoji: "🍗", tag: "Movie Night" },
+  { id: 1015, name: "Vodka Rigatoni + Garlic Burrata Bread", desc: "Velvety tomato cream pasta paired with melty burrata toast", mode: "delivery", flavor: "indulgent", budget: "mid", taboos: [], emoji: "🍝", tag: "Carb Heaven" },
+  { id: 1016, name: "Loaded Lobster & Bacon Mac 'n' Cheese", desc: "Aged cheddar, gruyere, butter-poached lobster & herb panko", mode: "delivery", flavor: "indulgent", budget: "high", taboos: ["seafood"], emoji: "🧀", tag: "Ultra Rich" },
+  { id: 1017, name: "BBQ Pulled Pork & Brisket Platter", desc: "Smoky 12-hour brisket, cornbread & creamy coleslaw", mode: "delivery", flavor: "indulgent", budget: "mid", taboos: ["beef_mutton"], emoji: "🍖", tag: "Smokehouse" },
+  { id: 1018, name: "Truffle Mushroom Deep-Dish Pizza", desc: "Buttery pan crust overflowing with mozzarella & roasted shrooms", mode: "delivery", flavor: "indulgent", budget: "mid", taboos: [], emoji: "🍕", tag: "Cheese Pull" },
+
+  // dineout × spicy (6)
+  { id: 1019, name: "Korean Spicy Pork Belly & Kimchi Stew", desc: "Sizzling tabletop grill with banchan & iced soju cocktails", mode: "dineout", flavor: "spicy", budget: "mid", taboos: [], emoji: "🥓", tag: "K-BBQ Date" },
+  { id: 1020, name: "Tequila-Lime Fajitas & Tableside Guac", desc: "Charred chipotle chicken & jalapeño margaritas", mode: "dineout", flavor: "spicy", budget: "mid", taboos: [], emoji: "🌶️", tag: "Fiesta Night" },
+  { id: 1021, name: "Cajun Garlic-Butter Seafood Boil", desc: "Gloves on! Snow crab, jumbo shrimp & corn in spicy Cajun butter", mode: "dineout", flavor: "spicy", budget: "high", taboos: ["seafood"], emoji: "🦀", tag: "Messy Fun" },
+  { id: 1022, name: "Sichuan Mala Hot Pot Date Night", desc: "Split-pot spicy & bone broth with thinly sliced beef & noodles", mode: "dineout", flavor: "spicy", budget: "high", taboos: ["beef_mutton", "offal_exotic"], emoji: "🍲", tag: "Interactive" },
+  { id: 1023, name: "Spicy Tuna Hand Rolls & Crispy Gyoza", desc: "Counter-seating sushi bar with warm sake & yuzu chili", mode: "dineout", flavor: "spicy", budget: "high", taboos: ["seafood"], emoji: "🍣", tag: "Bar Seating" },
+  { id: 1024, name: "Peri-Peri Flame-Grilled Chicken + Fries", desc: "Fiery Portuguese chili glaze with garlic rice & grilled corn", mode: "dineout", flavor: "spicy", budget: "low", taboos: [], emoji: "🔥", tag: "Bold Flavor" },
+
+  // dineout × light (6)
+  { id: 1025, name: "Omakase Sushi Bar + Warm Matcha", desc: "Chef's choice nigiri flight, toro & sweet Hokkaido uni", mode: "dineout", flavor: "light", budget: "high", taboos: ["seafood"], emoji: "🍣", tag: "Dream Date" },
+  { id: 1026, name: "Tapas & Sangria Night (Patatas + Gambas)", desc: "Shareable Spanish small plates, olives & garlic shrimp", mode: "dineout", flavor: "light", budget: "high", taboos: ["seafood"], emoji: "🍷", tag: "Wine & Share" },
+  { id: 1027, name: "Dim Sum Carts (Har Gow + Soup Dumplings)", desc: "Steaming bamboo baskets of shrimp dumplings & jasmine tea", mode: "dineout", flavor: "light", budget: "mid", taboos: ["seafood"], emoji: "🥟", tag: "Cozy Classic" },
+  { id: 1028, name: "Seared Scallops + Lemon Herb Risotto", desc: "Golden-crust sea scallops over bright citrus parmesan risotto", mode: "dineout", flavor: "light", budget: "high", taboos: ["seafood"], emoji: "🐚", tag: "Romantic" },
+  { id: 1029, name: "Artisan Neapolitan Margherita + Burrata", desc: "San Marzano tomatoes, fresh basil & creamy Pugliese burrata", mode: "dineout", flavor: "light", budget: "mid", taboos: [], emoji: "🍅", tag: "Italian Vibe" },
+  { id: 1030, name: "Greek Mezze & Grilled Branzino", desc: "Whole herb-roasted Mediterranean sea bass with lemon potatoes", mode: "dineout", flavor: "light", budget: "high", taboos: ["seafood"], emoji: "🐟", tag: "Coastal" },
+
+  // dineout × indulgent (6)
+  { id: 1031, name: "Dry-Aged Ribeye Steak + Truffle Mash", desc: "28-day aged ribeye basted in rosemary butter + red wine jus", mode: "dineout", flavor: "indulgent", budget: "high", taboos: ["beef_mutton"], emoji: "🥩", tag: "Anniversary" },
+  { id: 1032, name: "All-You-Can-Eat Wagyu Yakiniku", desc: "Marbled beef tongue, ribeye & dipping sauces over charcoal", mode: "dineout", flavor: "indulgent", budget: "high", taboos: ["beef_mutton", "offal_exotic"], emoji: "🍖", tag: "Meat Lovers" },
+  { id: 1033, name: "French Bistro Steak Frites + Crème Brûlée", desc: "Peppercorn au poivre sauce, crispy frites & caramelized custard", mode: "dineout", flavor: "indulgent", budget: "high", taboos: ["beef_mutton"], emoji: "🥂", tag: "Parisian" },
+  { id: 1034, name: "Night Market Street Food Crawl", desc: "Share corn dogs, boba tea, bao buns & churros together", mode: "dineout", flavor: "indulgent", budget: "low", taboos: [], emoji: "🧋", tag: "Fun Walk" },
+  { id: 1035, name: "Cacio e Pepe + Tiramisu for Two", desc: "Twirled tableside in a parmesan wheel, ending with espresso tiramisu", mode: "dineout", flavor: "indulgent", budget: "mid", taboos: [], emoji: "🍝", tag: "Pasta Night" },
+  { id: 1036, name: "Oysters on Ice + Champagne Coupe", desc: "Half dozen cold-water oysters with mignonette & crispy brioche", mode: "dineout", flavor: "indulgent", budget: "high", taboos: ["seafood"], emoji: "🦪", tag: "Boujee Date" },
+
+  // cook × spicy (6)
+  { id: 1037, name: "Creamy Gochujang Vodka Rigatoni", desc: "15-minute spicy Korean-Italian fusion pasta with parmesan", mode: "cook", flavor: "spicy", budget: "low", taboos: [], emoji: "🍝", tag: "15-Min Viral" },
+  { id: 1038, name: "Cheesy Buldak Ramen + Soft-Boiled Eggs", desc: "Fire noodles tamed with melted mozzarella & toasted sesame", mode: "cook", flavor: "spicy", budget: "low", taboos: [], emoji: "🍜", tag: "Late Night" },
+  { id: 1039, name: "Sizzling Chili-Garlic Shrimp Scampi", desc: "Calabrian chili flakes, white wine & crusty bread for dipping", mode: "cook", flavor: "spicy", budget: "mid", taboos: ["seafood"], emoji: "🦐", tag: "20-Min Pan" },
+  { id: 1040, name: "Sheet-Pan Spicy Honey Harissa Chicken", desc: "Zero-mess oven roast with sweet potatoes & whipped feta", mode: "cook", flavor: "spicy", budget: "low", taboos: [], emoji: "🍗", tag: "Easy Cleanup" },
+  { id: 1041, name: "Homemade Spicy Beef & Cheese Quesadillas", desc: "Crispy flour tortillas stuffed with jalapeños & pico de gallo", mode: "cook", flavor: "spicy", budget: "low", taboos: ["beef_mutton"], emoji: "🌮", tag: "10-Min Snack" },
+  { id: 1042, name: "Mapo Tofu & Steamed Jasmine Rice", desc: "Silky tofu simmered in savory chili-bean sauce & scallions", mode: "cook", flavor: "spicy", budget: "low", taboos: [], emoji: "🥢", tag: "Home Classic" },
+
+  // cook × light (6)
+  { id: 1043, name: "Lemon Garlic Butter Salmon + Asparagus", desc: "Crispy-skin pan-seared salmon in one skillet under 18 minutes", mode: "cook", flavor: "light", budget: "mid", taboos: ["seafood"], emoji: "🐟", tag: "One-Pan" },
+  { id: 1044, name: "Caprese Pesto Chicken + Roasted Cherry Tomatoes", desc: "Fresh basil pesto, melted mozzarella & balsamic glaze", mode: "cook", flavor: "light", budget: "low", taboos: [], emoji: "🍅", tag: "Fresh & Fast" },
+  { id: 1045, name: "Homemade Salmon Onigiri & Miso Soup", desc: "Shape warm rice triangles together like a Midnight Diner episode", mode: "cook", flavor: "light", budget: "low", taboos: ["seafood"], emoji: "🍙", tag: "Cute Activity" },
+  { id: 1046, name: "Garlic Zucchini Noodles + Lemon Herb Shrimp", desc: "Light, bright & garlicky with zero post-dinner food coma", mode: "cook", flavor: "light", budget: "mid", taboos: ["seafood"], emoji: "🍤", tag: "Healthy" },
+  { id: 1047, name: "Roasted Tomato Basil Soup + Sourdough Toast", desc: "Velvety oven-roasted tomatoes paired with crispy herb croutons", mode: "cook", flavor: "light", budget: "low", taboos: [], emoji: "🥣", tag: "Rainy Day" },
+  { id: 1048, name: "Teriyaki Chicken Rice Bowls + Edamame", desc: "Sweet-savory glazed chicken thighs with steamed broccoli", mode: "cook", flavor: "light", budget: "low", taboos: [], emoji: "🍚", tag: "Meal Prep" },
+
+  // cook × indulgent (6)
+  { id: 1049, name: "Cast-Iron Butter-Basted Steak + Garlic Mash", desc: "Searing ribeye with thyme, garlic cloves & creamy mashed potatoes", mode: "cook", flavor: "indulgent", budget: "high", taboos: ["beef_mutton"], emoji: "🥩", tag: "Chef Mode" },
+  { id: 1050, name: "Creamy Tuscan Sun-Dried Tomato Pasta", desc: "Heavy cream, spinach, crispy bacon & parmesan heaven", mode: "cook", flavor: "indulgent", budget: "low", taboos: [], emoji: "🍝", tag: "Date Night" },
+  { id: 1051, name: "Crispy Pan-Fried Pork Katsu + Curry Rice", desc: "Golden panko cutlet drizzled with rich Japanese curry sauce", mode: "cook", flavor: "indulgent", budget: "low", taboos: [], emoji: "🍛", tag: "Ultra Crispy" },
+  { id: 1052, name: "Loaded Baked Potato Soup + Bacon Bits", desc: "Sharp cheddar, sour cream, chives & warm crusty bread", mode: "cook", flavor: "indulgent", budget: "low", taboos: [], emoji: "🥔", tag: "Cozy AF" },
+  { id: 1053, name: "Homemade Pepperoni & Hot Honey Cast-Iron Pizza", desc: "Make your own dough together and fight over the crispy edge slices", mode: "cook", flavor: "indulgent", budget: "low", taboos: [], emoji: "🍕", tag: "Fun Together" },
+  { id: 1054, name: "Brown-Butter Lobster & Garlic Brioche Rolls", desc: "Warm toasted brioche stuffed with sweet buttered lobster", mode: "cook", flavor: "indulgent", budget: "high", taboos: ["seafood"], emoji: "🦞", tag: "Splurge Night" }
+];
+
+const EGGS_EN = [
+  { id: 201, text: "Partner pays 100% — your job is to hype them up nonstop for 2 full minutes", rarity: "SSR", badge: "✨ SSR Spoil Card" },
+  { id: 202, text: "First person to check their phone for >10 seconds does ALL the dishes tonight", rarity: "CHAOS", badge: "😈 Chaos Rule" },
+  { id: 203, text: "Best 2-of-3 Rock-Paper-Scissors: loser walks down to grab the delivery/order", rarity: "NORMAL", badge: "🎟️ Date Rule" },
+  { id: 204, text: "First bite AND last bite of tonight's meal must be fed directly to your partner", rarity: "SSR", badge: "✨ SSR Sweet Card" },
+  { id: 205, text: "No splitting! Winner of a quick coin flip treats tonight (no complaints allowed)", rarity: "NORMAL", badge: "🎟️ Date Rule" },
+  { id: 206, text: "Name one thing you genuinely adore about your partner today before eating", rarity: "SSR", badge: "✨ SSR Heart Card" },
+  { id: 207, text: "Your partner picks your drink/dessert order tonight — zero judgment!", rarity: "NORMAL", badge: "🎟️ Date Rule" },
+  { id: 208, text: "Whoever used FEWER vetoes decides tonight's post-dinner show or movie", rarity: "CHAOS", badge: "😈 Chaos Rule" },
+  { id: 209, text: "20-minute hand-in-hand evening walk after dinner + ice cream on the way home", rarity: "SSR", badge: "✨ SSR Romance" },
+  { id: 210, text: "First one to say 'I'm stuffed' makes tomorrow morning's coffee or breakfast", rarity: "CHAOS", badge: "😈 Chaos Rule" },
+  { id: 211, text: "Take a cute cheers photo of this meal — your partner writes the caption!", rarity: "NORMAL", badge: "🎟️ Date Rule" },
+  { id: 212, text: "5-second eye contact before the first bite — first one to laugh buys dessert", rarity: "SSR", badge: "✨ SSR Challenge" },
+  { id: 213, text: "Free Dish-Duty Pass goes to whoever initiated the last hug today", rarity: "SSR", badge: "✨ SSR VIP Pass" },
+  { id: 214, text: "No work talk or complaining at the table — penalty is a cheek kiss", rarity: "SSR", badge: "✨ SSR Cozy Rule" },
+  { id: 215, text: "Whoever finishes last wipes down the table and puts leftovers away", rarity: "NORMAL", badge: "🎟️ Date Rule" },
+  { id: 216, text: "Odd total bill = You pay. Even total bill = Partner pays!", rarity: "CHAOS", badge: "😈 Bill Roulette" },
+  { id: 217, text: "5-minute shoulder massage after dinner — every minute skipped = 1 extra hug", rarity: "SSR", badge: "✨ SSR Pamper" },
+  { id: 218, text: "Order that extra side or dessert you normally skip — celebrate surviving today!", rarity: "SSR", badge: "✨ SSR Treat" },
+  { id: 219, text: "Both phones on Airplane Mode for 30 minutes — turn dinner into a real date", rarity: "NORMAL", badge: "🎟️ Date Rule" },
+  { id: 220, text: "30-second staring contest: loser handles every snack & water refill tonight", rarity: "CHAOS", badge: "😈 Chaos Rule" },
+  { id: 221, text: "Long-distance bonus: both order the same dish and clink glasses on FaceTime!", rarity: "SSR", badge: "✨ SSR LDR Card" },
+  { id: 222, text: "Whoever has fewer steps today is officially on drink & napkin duty tonight", rarity: "CHAOS", badge: "😈 Chaos Rule" },
+  { id: 223, text: "Bill round-up rule: partner pays the whole dollars, you cover the tip/cents", rarity: "CHAOS", badge: "😈 Bill Split" },
+  { id: 224, text: "Secretly type a sweet 1-line note in your partner's Notes app before bed", rarity: "SSR", badge: "✨ SSR Love Note" }
+];
+
+const VETO_ROASTS_EN = [
+  "No more vetoes! Pick again and you're eating air for dinner! 💨",
+  "Your veto card is officially ashes — pay double if you keep complaining! 💸",
+  "Stop pretending you're picky, you're gonna devour this in 10 minutes 😏",
+  "Veto DENIED! Fate has locked this meal in. Grab a fork! 🥢",
+  "You used your 1 daily pass already! No refunds on destiny ✨",
+  "Even the delivery driver is tired of waiting — it's decided! 🛵",
+  "ALERT: Severe indecisiveness detected. Meal forcibly locked! 🚨",
+  "Your partner is watching... complain again and you're on dish duty all week 🧽",
+  "Veto balance: $0.00. Only alternative left is plain tap water 🫧",
+  "The Dinner Gods rejected your complaint. Eat up! 🍽️"
+];
+
+// 3 Paid Theme Packs ($3.99 / ¥9.9) + Free Daily Pool
+const THEME_PACKS = {
+  free: {
+    id: "free",
+    priceEn: "Free",
+    priceZh: "免费",
+    nameEn: "🍓 Daily Pool",
+    nameZh: "🍓 日常免费",
+    descEn: "Standard daily couple dinner rules & challenges",
+    descZh: "日常买单、跑腿、洗碗与甜宠互动签"
+  },
+  tipsy: {
+    id: "tipsy",
+    priceEn: "$3.99",
+    priceZh: "¥9.9",
+    nameEn: "🍷 Tipsy Date",
+    nameZh: "🍷 微醺升温",
+    descEn: "10 flirty late-night drinking prompts & truth-or-dare date cards",
+    descZh: "10 张周末微醺暧昧真心话与升温互动签，专治老夫老妻缺火花",
+    previewEn: [
+      { badge: "🍷 Tipsy Truth", text: "Take a sip and confess the exact moment you realized you had a crush on me." },
+      { badge: "🔥 Flirty Dare", text: "Whisper one thing you want to do after dinner, or finish half your glass." }
+    ],
+    previewZh: [
+      { badge: "🍷 微醺真心话", text: "喝一口酒，坦白你当初到底是什么瞬间对我心动的（不许敷衍）" },
+      { badge: "🔥 暧昧挑战", text: "贴在耳边说一句今晚吃完饭后最想做的事，说不出口就罚喝半杯" }
+    ],
+    eggsEn: [
+      { id: 301, badge: "🍷 Tipsy Truth", rarity: "SSR", text: "Take a sip and confess the exact moment you realized you had a crush on me." },
+      { id: 302, badge: "🔥 Flirty Dare", rarity: "CHAOS", text: "Whisper one thing you want to do after dinner, or finish half your glass." },
+      { id: 303, badge: "🍷 Drink Rule", rarity: "NORMAL", text: "Clink glasses and lock eyes for 5 seconds — first one to blink takes two sips." },
+      { id: 304, badge: "🔥 Heat Check", rarity: "SSR", text: "Rate your partner's outfit tonight 1–10 and kiss them once for every point over 8." },
+      { id: 305, badge: "🍷 Confession", rarity: "CHAOS", text: "Share a saved photo of us you secretly look at when we're apart — or take a sip!" },
+      { id: 306, badge: "🔥 Dare Card", rarity: "SSR", text: "Let your partner post a 1-word cryptic story on your IG/Moments, or drink." },
+      { id: 307, badge: "🍷 Wild Card", rarity: "NORMAL", text: "Switch drinks for the rest of dinner — if you refuse, you cover the bar tab." },
+      { id: 308, badge: "🔥 Slow Burn", rarity: "SSR", text: "Hold hands across the table for the next 10 minutes without letting go once." }
+    ],
+    eggsZh: [
+      { id: 301, badge: "🍷 微醺真心话", rarity: "SSR", text: "喝一口酒，坦白你当初到底是什么瞬间对我心动的（不许敷衍）" },
+      { id: 302, badge: "🔥 暧昧挑战", rarity: "CHAOS", text: "贴在耳边说一句今晚吃完饭后最想做的事，说不出口就罚喝半杯" },
+      { id: 303, badge: "🍷 碰杯局", rarity: "NORMAL", text: "碰杯后深情对视 5 秒，先眨眼或先笑场的人自罚两口" },
+      { id: 304, badge: "🔥 心跳打分", rarity: "SSR", text: "给对象今晚的穿搭打分（1–10），超过 8 分每多 1 分就亲一口" },
+      { id: 305, badge: "🍷 相册秘密", rarity: "CHAOS", text: "翻出手机里一张偷偷保存的对方照片，不给看就罚喝一杯" },
+      { id: 306, badge: "🔥 社死免死", rarity: "SSR", text: "让对方在你的朋友圈/IG发一条神秘表情，不然今晚甜品和酒归你买单" },
+      { id: 307, badge: "🍷 交杯酒", rarity: "NORMAL", text: "剩下的饮料/酒交换喝完，拒绝的话直接加点一份下酒菜请客" },
+      { id: 308, badge: "🔥 牵手令", rarity: "SSR", text: "接下来 10 分钟餐桌下必须一直十指紧扣，松开一次亲一下" }
+    ]
+  },
+  makeup: {
+    id: "makeup",
+    priceEn: "$3.99",
+    priceZh: "¥9.9",
+    nameEn: "🥺 Make-Up",
+    nameZh: "🥺 吵架破冰",
+    descEn: "Zero-ego truce & hug-it-out cards to end any cold war over dinner",
+    descZh: "专治冷战嘴硬！不丢面子的给台阶和好签，吃顿饭就把架吵散",
+    previewEn: [
+      { badge: "🏳️ Instant Truce", text: "Whoever pulled this card gets a 10-second silent hug — no arguing allowed during the hug." },
+      { badge: "🍦 Peace Offering", text: "Both name 1 tiny thing we actually agree on right now, then order shared ice cream." }
+    ],
+    previewZh: [
+      { badge: "🏳️ 停战抱抱券", text: "抽到这张立刻无条件抱对方 10 秒，期间不准翻旧账、不准说“但是”" },
+      { badge: "🍦 休战甜品", text: "各自夸对方今天一个没被注意到的细节，然后一起点份甜品彻底翻篇" }
+    ],
+    eggsEn: [
+      { id: 401, badge: "🏳️ Instant Truce", rarity: "SSR", text: "10-second silent hug right now — no arguing or saying 'but' until the timer ends." },
+      { id: 402, badge: "🍦 Peace Offering", rarity: "SSR", text: "Partner orders a comfort dessert for you both; whoever eats faster forgives first!" },
+      { id: 403, badge: "🥺 Ego Shield", rarity: "NORMAL", text: "You don't have to say 'I was wrong' — just say 'I missed you today' and clink forks." },
+      { id: 404, badge: "🫶 Reset Button", rarity: "SSR", text: "Both delete the last grumpy thought. Trade one funny meme before the food arrives." },
+      { id: 405, badge: "🧋 Sweetener", rarity: "NORMAL", text: "Full-sugar boba or milkshake duty tonight goes to whoever frowned first today." },
+      { id: 406, badge: "💗 Safe Word", rarity: "SSR", text: "Say 'Dinner Truce!' — all cold-war rules pause until tomorrow morning." },
+      { id: 407, badge: "🎧 Cooldown", rarity: "NORMAL", text: "Pick one nostalgic song from your early dating days and listen together while eating." },
+      { id: 408, badge: "🧸 Soft Landing", rarity: "SSR", text: "Trade a pinky promise: no going to sleep mad tonight, feed each other the last bite." }
+    ],
+    eggsZh: [
+      { id: 401, badge: "🏳️ 停战抱抱券", rarity: "SSR", text: "抽到这张立刻无条件抱对方 10 秒，期间不准翻旧账、不准说“但是”" },
+      { id: 402, badge: "🍦 休战甜品", rarity: "SSR", text: "各自夸对方今天一个没被注意到的细节，然后一起点份甜品彻底翻篇" },
+      { id: 403, badge: "🥺 嘴硬台阶", rarity: "NORMAL", text: "不用低头说“我错了”，只要对着干杯说一句“好啦，吃饭最重要”就过关" },
+      { id: 404, badge: "🫶 一键清零", rarity: "SSR", text: "上菜前各自给对方发一个搞笑表情包，谁先笑出来谁就先夹菜示好" },
+      { id: 405, badge: "🧋 甜度补给", rarity: "NORMAL", text: "今天谁先冷战/生闷气超过 1 小时，谁负责点两杯全糖奶茶顺顺毛" },
+      { id: 406, badge: "💗 和好暗号", rarity: "SSR", text: "喊出暗号「干饭休战！」——今晚一切不开心全部暂停到明天再说" },
+      { id: 407, badge: "🎧 共同回忆", rarity: "NORMAL", text: "边吃边放一首刚谈恋爱时常听的歌，回想一下当初有多喜欢彼此" },
+      { id: 408, badge: "🧸 睡前约定", rarity: "SSR", text: "拉钩盖章：今晚绝不带着气睡觉，最后一口美食必须喂给对方吃" }
+    ]
+  },
+  anniv: {
+    id: "anniv",
+    priceEn: "$3.99",
+    priceZh: "¥9.9",
+    nameEn: "🥂 Anniversary",
+    nameZh: "🥂 纪念日高甜",
+    descEn: "High-ceremony date rituals, bucket-list prompts & milestone toasts",
+    descZh: "高甜仪式感约会签：年度回顾、许愿清单与电影感纪念日碰杯",
+    previewEn: [
+      { badge: "🥂 Milestone Toast", text: "Name your favorite memory of us from this past year before taking the first sip." },
+      { badge: "✨ Bucket List", text: "Pick one city or restaurant we MUST visit together in the next 12 months." }
+    ],
+    previewZh: [
+      { badge: "🥂 年度碰杯", text: "喝第一口前，各自说出过去一年里和对方最难忘的一个瞬间" },
+      { badge: "✨ 愿望清单", text: "趁着今天纪念日，一起约定未来 12 个月必须去打卡的一座城市或一家店" }
+    ],
+    eggsEn: [
+      { id: 501, badge: "🥂 Milestone Toast", rarity: "SSR", text: "Name your favorite memory of us from this past year before taking your first sip." },
+      { id: 502, badge: "✨ Bucket List", rarity: "SSR", text: "Pick one city or dream restaurant we MUST visit together in the next 12 months." },
+      { id: 503, badge: "📸 Time Capsule", rarity: "NORMAL", text: "Take a Polaroid-style selfie right now and save our 3:4 card as tonight's keepsake." },
+      { id: 504, badge: "💌 Future Letter", rarity: "SSR", text: "Tell each other one thing you're excited to experience together next year." },
+      { id: 505, badge: "💐 Extra Treat", rarity: "SSR", text: "Upgrade tonight with dessert or flowers — zero budget guilt on milestone nights!" },
+      { id: 506, badge: "🌙 Slow Walk", rarity: "NORMAL", text: "No rushing home: take the scenic route and hold hands the entire walk back." },
+      { id: 507, badge: "🎁 Surprise Wish", rarity: "SSR", text: "Grant your partner 1 small wish they can redeem anytime this month." },
+      { id: 508, badge: "🎆 Forever Stamp", rarity: "SSR", text: "Clink glasses for surviving another chapter together — here's to 100 more!" }
+    ],
+    eggsZh: [
+      { id: 501, badge: "🥂 年度碰杯", rarity: "SSR", text: "喝第一口前，各自说出过去一年里和对方最难忘的一个瞬间" },
+      { id: 502, badge: "✨ 愿望清单", rarity: "SSR", text: "趁着今天纪念日，一起约定未来 12 个月必须去打卡的一座城市或一家店" },
+      { id: 503, badge: "📸 时光胶囊", rarity: "NORMAL", text: "立刻自拍一张纪念合照，并把今晚的 3:4 盲盒晒图卡存进相册" },
+      { id: 504, badge: "💌 明年之约", rarity: "SSR", text: "认真对对方说一句：明年最想和你一起完成的一件小事" },
+      { id: 505, badge: "💐 仪式加码", rarity: "SSR", text: "纪念日豁免预算！今晚必须加一份平时舍不得点的甜品或小束鲜花" },
+      { id: 506, badge: "🌙 慢步约会", rarity: "NORMAL", text: "吃完不急着回家打车，绕远路牵手散步 20 分钟聊聊心里话" },
+      { id: 507, badge: "🎁 愿望特权", rarity: "SSR", text: "当场送给对方 1 个「本月无条件兑现的小愿望」特权名额" },
+      { id: 508, badge: "🎆 跨年锁死", rarity: "SSR", text: "为又好好相爱的一年碰杯！下一个纪念日也要坐在一起吃大餐" }
+    ]
+  }
+};
+
+const GIFT_COUPON_PRESETS = [
+  { id: "c1", badgeEn: "💆 15-Min Massage Pass", badgeZh: "💆 15分钟专属按摩券", textEn: "Redeemable anytime for a 15-min shoulder & neck massage with zero complaints!", textZh: "随时可兑换 15 分钟肩颈按摩，全程不许喊累偷懒！" },
+  { id: "c2", badgeEn: "💸 Dinner 100% On Me", badgeZh: "💸 跨年大餐全额买单券", textEn: "Tonight's entire bill (plus dessert!) is 100% on me — order whatever you crave.", textZh: "今晚这顿（含甜品饮料）全额由我买单，想吃啥尽管点！" },
+  { id: "c3", badgeEn: "🏳️ No-Mad Truce Pass", badgeZh: "🏳️ 无条件免生气金牌", textEn: "Instant truce card! Show this anytime and I have to hug you & stop being grumpy.", textZh: "吵架或惹你不开心时亮出此券，我立刻无条件抱抱哄好！" },
+  { id: "c4", badgeEn: "🧋 Midnight Boba Run", badgeZh: "🧋 深夜甜品奶茶跑腿券", textEn: "Craving boba or ice cream at midnight? I'm grabbing it for you, rain or shine!", textZh: "无论多晚只要你想喝奶茶吃夜宵，我立刻出门/下单送到你手边！" },
+  { id: "c5", badgeEn: "🎬 Movie Night Veto", badgeZh: "🎬 电影/追剧绝对霸权券", textEn: "You pick tonight's movie or show and I have to watch it with zero phone scrolling.", textZh: "今晚看什么电影你说了算，我全程陪看不许低头刷手机！" },
+  { id: "c6", badgeEn: "🥞 Breakfast in Bed", badgeZh: "🥞 爱心懒觉早餐券", textEn: "Sleep in! I'm bringing warm coffee and breakfast straight to your bed.", textZh: "周末睡到自然醒，热咖啡和早餐直接端到你床头！" }
+];
+
+const UI_I18N = {
+  zh: {
+    pageTitle: "今晚吃啥呀 🍓 少女心情侣盲盒",
+    langBtn: "🌐 EN",
+    sidebarGiftBtn: "🎁 定制跨年/纪念日盲盒",
+    sidebarLangBtn: "🌐 English / 中文",
+    navDraw: "拆盲盒",
+    navEggs: "买单彩蛋",
+    navDiary: "干饭日记",
+    navProfile: "情侣设置",
+    btDraw: "拆盒",
+    btEggs: "彩蛋",
+    btDiary: "日记",
+    btProfile: "我们",
+    coverEyebrow: "Tonight's Couple Mystery",
+    coverTitlePre: "今晚吃什么",
+    coverTitleMark: "盲盒",
+    coverSub: "别再问“随便”了 · 3 秒开盒顺便定谁买单",
+    charmDishDesc: "点我看全部菜单 ›",
+    charmEggDesc: "点我看买单规则 ›",
+    charmVetoVal: "每天 1 次反悔",
+    charmVetoDesc: "再挑喝西北风",
+    startQuizBtn: "🎀 开启今晚盲盒 →",
+    coverGiftBtn: "🎁 定制送 TA 的跨年/纪念日专属盲盒 ✨",
+    quickSkipBtn: "不想做选择？直接手气盲抽 →",
+    q1Eyebrow: "STEP 01 · 干饭方式",
+    q1Title: "今晚想怎么吃这顿饭呀？",
+    q1Sub: "选一个最舒服的方式，点卡片就进入下一题~",
+    q2Eyebrow: "STEP 02 · 今日嘴馋",
+    q2Title: "今天嘴巴最馋哪一口？",
+    q2Sub: "选完立刻锁定你的专属盲盒池 🎀",
+    step1Progress: "第 1 / 3 步",
+    step2Progress: "第 2 / 3 步",
+    step3Progress: "第 3 / 3 步",
+    resProgress: "✨ 今日盲盒已开启",
+    backBtn: "← 返回",
+    prevBtn: "← 上一题",
+    editCondBtn: "← 改条件",
+    homeCoverBtn: "🏠 回封面",
+    shakeHint: "点一下盒子或按钮开盒（手机支持摇一摇）",
+    enableShakeBtn: "📳 开启 iPhone 摇一摇感应",
+    drawBtn: "🎀 摇一摇拆盲盒",
+    ticketDiv: "· 趣味彩蛋签 ·",
+    vetoTitle: "🙅 达咩反悔权（每人每天限 1 次）",
+    shareCardBtn: "📸 生成 3:4 晒图卡",
+    redrawBtn: "🔄 再来一局",
+    copyOrderBtn: "🛵 复制菜名点外卖",
+    eggsHeadTitle: "🎟️ 买单 & 整活彩蛋签",
+    eggsHeadSub: "不知道谁洗碗、谁下楼拿外卖？切换卡包直接抽一张！",
+    drawSingleEggBtn: "🎲 单抽一条彩蛋签",
+    addEggTitle: "➕ 添加你们的专属彩蛋",
+    addEggPlaceholder: "例如：输的人给对方捏肩 10 分钟",
+    addEggBtn: "添加",
+    diaryHeadTitle: "📖 我们的干饭日记",
+    diaryHeadSub: "记录每次拆盒与打卡的心动，随时重出 3:4 晒图卡",
+    openAddDiaryBtn: "＋ 记一顿",
+    profileHeadTitle: "💗 情侣空间设置",
+    profileHeadSub: "支持上传真人头像，会直接印在封面与 3:4 戳章上",
+    profileCardTitle: "👩‍❤️‍👨 情侣昵称与头像",
+    labelPlayerA: "玩家 A 昵称与头像",
+    labelPlayerB: "玩家 B 昵称与头像",
+    saveProfileBtn: "保存情侣名片",
+    tabooCardTitle: "🚫 我们的永久忌口档案",
+    tabooCardSub: "勾上后盲盒会自动避雷，再也不会抽到不吃的菜",
+    addDishTitle: "🍲 往盲盒里加菜",
+    addDishPlaceholder: "想吃的菜或店名，如：楼下脆皮烤鸭",
+    addDishBtn: "加入盲盒池",
+    menuSearchPlaceholder: "🔍 搜菜名或口味，如：火锅、芝士、小龙虾...",
+    roastTitle: "反悔权已用完！",
+    closeRoastBtn: "好吧我乖乖吃 😭",
+    roastResetBtn: "🥺 撒娇求对象再给 1 次（重置今日反悔卡）",
+    shareTitle: "✨ 3:4 晒图结果卡已生成",
+    shareTip: "iPhone 可长按图片存相册，或点下方按钮一键分享/下载~",
+    systemShareBtn: "📲 系统分享 / 存手机相册",
+    downloadCardBtn: "⬇️ 下载高清 3:4 卡片",
+    copyCaptionBtn: "📋 复制小红书配文"
+  },
+  en: {
+    pageTitle: "Tonight's Dinner Box 🍓 Couple Mystery",
+    langBtn: "🌐 中文",
+    sidebarGiftBtn: "🎁 Custom Couple Gift Box",
+    sidebarLangBtn: "🌐 中文 / English",
+    navDraw: "Unbox",
+    navEggs: "Rule Cards",
+    navDiary: "Diary",
+    navProfile: "Couple",
+    btDraw: "Unbox",
+    btEggs: "Cards",
+    btDiary: "Diary",
+    btProfile: "Us",
+    coverEyebrow: "Tonight's Couple Mystery",
+    coverTitlePre: "Dinner ",
+    coverTitleMark: "Blind Box",
+    coverSub: "Stop saying 'I don't care' · Decide dinner & who pays in 3s",
+    charmDishDesc: "Browse full menu ›",
+    charmEggDesc: "View dare rules ›",
+    charmVetoVal: "1 Daily Veto",
+    charmVetoDesc: "Pick again = roast!",
+    startQuizBtn: "🎀 Open Tonight's Box →",
+    coverGiftBtn: "🎁 Send a Custom NYE / Anniversary Gift Box ✨",
+    quickSkipBtn: "Feeling lucky? Instant surprise draw →",
+    q1Eyebrow: "STEP 01 · DINING MOOD",
+    q1Title: "How are we eating tonight?",
+    q1Sub: "Pick your vibe to jump straight to the next step~",
+    q2Eyebrow: "STEP 02 · CRAVING CHECK",
+    q2Title: "What flavor sounds amazing right now?",
+    q2Sub: "Lock in your personalized mystery dinner pool 🎀",
+    step1Progress: "Step 1 / 3",
+    step2Progress: "Step 2 / 3",
+    step3Progress: "Step 3 / 3",
+    resProgress: "✨ Mystery Unlocked",
+    backBtn: "← Back",
+    prevBtn: "← Prev",
+    editCondBtn: "← Filters",
+    homeCoverBtn: "🏠 Cover",
+    shakeHint: "Tap box or button to unbox (shake supported on mobile)",
+    enableShakeBtn: "📳 Enable iPhone Shake Sensor",
+    drawBtn: "🎀 Shake & Open Box",
+    ticketDiv: "· Couple Rule Card ·",
+    vetoTitle: "🙅 Daily Veto Power (1 per person / day)",
+    shareCardBtn: "📸 3:4 Share Card",
+    redrawBtn: "🔄 Play Again",
+    copyOrderBtn: "🛵 Copy for Uber Eats",
+    eggsHeadTitle: "🎟️ Who Pays & Date Rules",
+    eggsHeadSub: "Switch theme packs or draw a fun couple challenge anytime!",
+    drawSingleEggBtn: "🎲 Draw a Random Rule",
+    addEggTitle: "➕ Add Your Own Inside Joke",
+    addEggPlaceholder: "e.g. Loser gives a 10-min back rub",
+    addEggBtn: "Add",
+    diaryHeadTitle: "📖 Our Dinner Diary",
+    diaryHeadSub: "Every date-night draw saved — re-export 3:4 cards anytime",
+    openAddDiaryBtn: "＋ Log Meal",
+    profileHeadTitle: "💗 Couple Settings",
+    profileHeadSub: "Upload real photos to stamp them onto your 3:4 keepsake cards",
+    profileCardTitle: "👩‍❤️‍👨 Names & Avatars",
+    labelPlayerA: "Player A Name & Avatar",
+    labelPlayerB: "Player B Name & Avatar",
+    saveProfileBtn: "Save Couple Profile",
+    tabooCardTitle: "🚫 Permanent Food Allergies / No-Gos",
+    tabooCardSub: "Checked items are automatically excluded from every draw",
+    addDishTitle: "🍲 Add Custom Favorite Dish",
+    addDishPlaceholder: "e.g. That Thai spot on 5th St",
+    addDishBtn: "Add to Box Pool",
+    menuSearchPlaceholder: "🔍 Search dishes, e.g. Tacos, Sushi, Steak...",
+    roastTitle: "Out of Vetoes!",
+    closeRoastBtn: "Fine, I'll eat it 😭",
+    roastResetBtn: "🥺 Beg partner for 1 more try (Reset Today's Vetoes)",
+    shareTitle: "✨ 3:4 Share Card Ready",
+    shareTip: "Long-press on iPhone to save, or tap Share / Download below~",
+    systemShareBtn: "📲 Share / Save to Photos",
+    downloadCardBtn: "⬇️ Download HD 3:4 PNG",
+    copyCaptionBtn: "📋 Copy IG / TikTok Caption"
+  }
+};
+
+function encodeGiftPayload(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeGiftPayload(str) {
+  try {
+    let b64 = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    if (!parsed || !parsed.from || !parsed.to || !Array.isArray(parsed.dishes)) return null;
+    return parsed;
+  } catch (_) {
+    return null;
+  }
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    MONETIZE_CONFIG,
+    verifyLicenseCode,
+    DISHES_EN,
+    EGGS_EN,
+    VETO_ROASTS_EN,
+    THEME_PACKS,
+    GIFT_COUPON_PRESETS,
+    UI_I18N,
+    encodeGiftPayload,
+    decodeGiftPayload
+  };
+}
+
 const MODE_LABELS = {
   all: "都可以听你的",
   delivery: "🛵 窝家点外卖",
@@ -1844,17 +2593,37 @@ function saveDailyVeto(left) {
   safeSetItem("bb_veto_daily", JSON.stringify({ date: todayDateKey(), left }));
 }
 
+function detectInitialLang() {
+  try {
+    const qLang = new URLSearchParams(location.search).get("lang");
+    if (qLang === "en" || qLang === "zh") return qLang;
+  } catch (_) {}
+  const saved = safeGetItem("bb_lang", "");
+  if (saved === "en" || saved === "zh") return saved;
+  return (typeof navigator !== "undefined" && navigator.language && !navigator.language.toLowerCase().startsWith("zh")) ? "en" : "zh";
+}
+
+const INITIAL_LANG = detectInitialLang();
+
 const appState = {
+  lang: INITIAL_LANG,
   activeTab: "draw",
   step: "cover", // cover | q1 | q2 | box | result
   mode: "all",
   flavor: "all",
   budget: "all",
+  activePack: "free",
+  unlockedPacks: loadJSON("bb_unlocked_packs", []),
+  activeGift: null,
+  giftPreviewMode: false,
+  pendingUnlockTarget: "tipsy",
+  pendingGiftPayload: null,
+  selectedCouponIds: ["c1", "c2", "c3", "c4"].map(String),
   eggFilter: "ALL",
   musicMode: "sfx", // "bgm" | "sfx" | "mute"
   isAnimating: false,
-  playerA: safeGetItem("bb_name_a", "我"),
-  playerB: safeGetItem("bb_name_b", "对象"),
+  playerA: safeGetItem("bb_name_a", INITIAL_LANG === "en" ? "Me" : "我"),
+  playerB: safeGetItem("bb_name_b", INITIAL_LANG === "en" ? "Babe" : "对象"),
   avatarA: safeGetItem("bb_avatar_a", "🐻"),
   avatarB: safeGetItem("bb_avatar_b", "🐰"),
   avatarImgA: safeGetItem("bb_avatar_img_a", ""),
@@ -1882,8 +2651,61 @@ const appState = {
   motionState: "unknown"
 };
 
-function allDishes() { return [...appState.customDishes, ...DISHES]; }
-function allEggs() { return [...appState.customEggs, ...EGGS]; }
+function t(key) {
+  const dict = UI_I18N[appState.lang] || UI_I18N.zh;
+  return dict[key] !== undefined ? dict[key] : (UI_I18N.zh[key] || "");
+}
+
+function modeLabel(mode) {
+  if (appState.lang === "en") {
+    return { all: "Anything Goes", delivery: "🛵 Delivery", dineout: "🥢 Dine Out", cook: "🍳 Cook Together" }[mode] || mode;
+  }
+  return MODE_LABELS[mode] || mode;
+}
+
+function flavorLabel(flavor) {
+  if (appState.lang === "en") {
+    return { all: "Surprise Me", spicy: "🌶️ Spicy", light: "🥬 Fresh & Light", indulgent: "🍔 Comfort" }[flavor] || flavor;
+  }
+  return FLAVOR_LABELS[flavor] || flavor;
+}
+
+function budgetLabel(budget) {
+  if (appState.lang === "en") {
+    return { all: "Any Budget", low: "💸 Under $20", mid: "🍽️ $20–$50", high: "🥂 Splurge $50+" }[budget] || budget;
+  }
+  return BUDGET_LABELS[budget] || budget;
+}
+
+function tabooLabel(key) {
+  if (appState.lang === "en") {
+    return { seafood: "🦐 No Seafood", beef_mutton: "🥩 No Beef/Lamb", offal_exotic: "🐸 No Offal/Exotic" }[key] || key;
+  }
+  return (TABOO_OPTIONS.find((o) => o.key === key) || {}).label || key;
+}
+
+function allDishes() {
+  if (appState.activeGift && Array.isArray(appState.activeGift.dishes) && appState.activeGift.dishes.length) {
+    return appState.activeGift.dishes;
+  }
+  const base = appState.lang === "en" ? DISHES_EN : DISHES;
+  return [...appState.customDishes.filter((d) => !d.lang || d.lang === appState.lang), ...base];
+}
+
+function allEggs() {
+  if (appState.activeGift && Array.isArray(appState.activeGift.coupons) && appState.activeGift.coupons.length) {
+    return appState.activeGift.coupons;
+  }
+  if (appState.activePack !== "free" && THEME_PACKS[appState.activePack] && appState.unlockedPacks.includes(appState.activePack)) {
+    return THEME_PACKS[appState.activePack][appState.lang === "en" ? "eggsEn" : "eggsZh"];
+  }
+  const base = appState.lang === "en" ? EGGS_EN : EGGS;
+  return [...appState.customEggs, ...base];
+}
+
+function allRoasts() {
+  return appState.lang === "en" ? VETO_ROASTS_EN : VETO_ROASTS;
+}
 
 // Web Audio API 轻量合成音效 + 樱花八音盒轻音乐
 let audioCtx = null;
@@ -2085,8 +2907,10 @@ function renderCoverMeta() {
   const pairHTML = `${avatarHTML("A")} ${escapeHTML(appState.playerA)} ♥ ${avatarHTML("B")} ${escapeHTML(appState.playerB)}`;
   document.getElementById("coverCoupleBadge").innerHTML = pairHTML;
   document.getElementById("sidebarCoupleCard").innerHTML = pairHTML;
-  document.getElementById("coverDishCount").textContent = `${allDishes().length} 道必吃`;
-  document.getElementById("coverEggCount").textContent = `${allEggs().length} 条彩蛋`;
+  const dishCount = allDishes().length;
+  const eggCount = allEggs().length;
+  document.getElementById("coverDishCount").textContent = appState.lang === "en" ? `${dishCount} Dishes` : `${dishCount} 道必吃`;
+  document.getElementById("coverEggCount").textContent = appState.lang === "en" ? `${eggCount} Rules` : `${eggCount} 条彩蛋`;
 }
 
 function rotateCoverTeasers() {
@@ -2094,27 +2918,50 @@ function rotateCoverTeasers() {
   const d1 = dishes[Math.floor(Math.random() * dishes.length)];
   let d2 = dishes[Math.floor(Math.random() * dishes.length)];
   if (d2.id === d1.id) d2 = dishes[(dishes.indexOf(d1) + 1) % dishes.length];
-  const eggSnippets = ["💸 对象买单！", "😈 先看手机洗碗", "🫶 喂对方第一口", "🥤 饮料加料归TA", "🪨 剪刀石头布拿外卖"];
+  const eggSnippets = appState.lang === "en"
+    ? ["💸 Partner Pays!", "😈 Phone Checker Washes Dishes", "🫶 Feed 1st Bite", "🥤 Partner Picks Drink", "🪨 RPS for Delivery"]
+    : ["💸 对象买单！", "😈 先看手机洗碗", "🫶 喂对方第一口", "🥤 饮料加料归TA", "🪨 剪刀石头布拿外卖"];
   const ePick = eggSnippets[Math.floor(Math.random() * eggSnippets.length)];
 
-  const shortName = (d) => `${d.emoji} ${d.name.split(/[+（配]/)[0].trim().slice(0, 8)}？`;
+  const maxLen = appState.lang === "en" ? 16 : 8;
+  const shortName = (d) => `${d.emoji} ${d.name.split(/[+（(配]/)[0].trim().slice(0, maxLen)}?`;
   document.getElementById("teaser1").textContent = shortName(d1);
   document.getElementById("teaser2").textContent = ePick;
   document.getElementById("teaser3").textContent = shortName(d2);
 }
 
+function renderPackBars() {
+  const ids = ["free", "tipsy", "makeup", "anniv"];
+  const html = ids.map((id) => {
+    const p = THEME_PACKS[id];
+    const unlocked = id === "free" || appState.unlockedPacks.includes(id);
+    const active = appState.activePack === id && !appState.activeGift;
+    const name = appState.lang === "en" ? p.nameEn : p.nameZh;
+    const lockIcon = unlocked ? "" : " 🔒";
+    return `<button class="pack-pill ${active ? "active" : ""} ${!unlocked ? "locked" : ""}" data-pack="${id}" type="button">${escapeHTML(name + lockIcon)}</button>`;
+  }).join("");
+  document.getElementById("boxPackBar").innerHTML = html;
+  document.getElementById("eggsPackBar").innerHTML = html;
+}
+
 function getMealPeriodLabel() {
   const h = new Date().getHours();
+  if (appState.lang === "en") {
+    if (h >= 21 || h < 4) return "🌙 Late Night";
+    if (h >= 10 && h < 15) return "☀️ Lunch";
+    return "🌆 Dinner";
+  }
   if (h >= 21 || h < 4) return "🌙 深夜宵夜";
   if (h >= 10 && h < 15) return "☀️ 午间干饭";
   return "🌆 晚间约会";
 }
 
 function getFilteredPool(ignoreBudget = false) {
+  if (appState.activeGift) return allDishes();
   return allDishes().filter((d) => {
     if (appState.blackIds.includes(d.id)) return false;
     const dishTaboos = d.taboos || [];
-    if (appState.taboos.some((t) => dishTaboos.includes(t))) return false;
+    if (appState.taboos.some((tKey) => dishTaboos.includes(tKey))) return false;
     const modeOk = appState.mode === "all" || d.mode === appState.mode;
     const flavorOk = appState.flavor === "all" || d.flavor === appState.flavor;
     const budgetOk = ignoreBudget || appState.budget === "all" || (d.budget || "mid") === appState.budget;
@@ -2123,24 +2970,43 @@ function getFilteredPool(ignoreBudget = false) {
 }
 
 function renderBoxSummary() {
-  const pool = getFilteredPool(false);
-  const period = getMealPeriodLabel();
-  const countText = pool.length ? `${pool.length} 道可抽` : "0 道（开盒将自动放宽预算）";
-  document.getElementById("selectedSummary").textContent =
-    `${period} · ${MODE_LABELS[appState.mode]} · ${FLAVOR_LABELS[appState.flavor]} · ${countText}`;
+  renderPackBars();
+  const isGift = Boolean(appState.activeGift);
+  document.getElementById("activeGiftBanner").classList.toggle("hidden", !isGift);
+  document.getElementById("boxConstraintBar").classList.toggle("hidden", isGift);
 
-  document.querySelectorAll("#boxBudgetRow .chip").forEach((c) => {
-    c.classList.toggle("active", c.dataset.budget === appState.budget);
-  });
-
-  const hintEl = document.getElementById("boxTabooHint");
-  if (appState.taboos.length) {
-    const names = appState.taboos
-      .map((k) => (TABOO_OPTIONS.find((o) => o.key === k) || {}).label || k)
-      .join("、");
-    hintEl.innerHTML = `🚫 已避雷：${escapeHTML(names)} · <span>去修改</span>`;
+  if (isGift) {
+    document.getElementById("activeGiftBannerText").textContent = appState.lang === "en"
+      ? `🎁 Custom Gift Box for ${appState.activeGift.to}`
+      : `🎁 正在拆 ${appState.activeGift.from} 送给 ${appState.activeGift.to} 的专属礼盒`;
+    document.getElementById("exitGiftModeBtn").textContent = appState.lang === "en" ? "Exit Gift" : "退出定制";
+    document.getElementById("selectedSummary").textContent = appState.lang === "en"
+      ? `${appState.activeGift.dishes.length} Custom Dishes · ${appState.activeGift.coupons.length} Love Coupons`
+      : `专属定制 ${appState.activeGift.dishes.length} 道最爱菜 · ${appState.activeGift.coupons.length} 张宠溺券`;
   } else {
-    hintEl.innerHTML = `✨ 未设忌口 · <span>点此设置永久避雷</span>`;
+    const pool = getFilteredPool(false);
+    const period = getMealPeriodLabel();
+    const countText = pool.length
+      ? (appState.lang === "en" ? `${pool.length} Options` : `${pool.length} 道可抽`)
+      : (appState.lang === "en" ? "0 (Auto-relax budget)" : "0 道（开盒将自动放宽预算）");
+    document.getElementById("selectedSummary").textContent =
+      `${period} · ${modeLabel(appState.mode)} · ${flavorLabel(appState.flavor)} · ${countText}`;
+
+    document.querySelectorAll("#boxBudgetRow .chip").forEach((c) => {
+      c.classList.toggle("active", c.dataset.budget === appState.budget);
+    });
+
+    const hintEl = document.getElementById("boxTabooHint");
+    if (appState.taboos.length) {
+      const names = appState.taboos.map((k) => tabooLabel(k)).join(", ");
+      hintEl.innerHTML = appState.lang === "en"
+        ? `🚫 Avoiding: ${escapeHTML(names)} · <span>Edit</span>`
+        : `🚫 已避雷：${escapeHTML(names)} · <span>去修改</span>`;
+    } else {
+      hintEl.innerHTML = appState.lang === "en"
+        ? `✨ No dietary restrictions · <span>Set allergies</span>`
+        : `✨ 未设忌口 · <span>点此设置永久避雷</span>`;
+    }
   }
 
   const needsPerm = typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
@@ -2188,6 +3054,30 @@ function buildCoupleVerdict(dish, vetoes) {
   const a = appState.playerA;
   const b = appState.playerB;
   const hour = new Date().getHours();
+  const shortDish = dish.name.split(/[+（(配]/)[0].trim();
+  if (appState.lang === "en") {
+    if (vetoes.length >= 2) {
+      return `📜 Verdict: Both ${a} & ${b} burned their vetoes—destiny insists on "${dish.name}". No more complaining!`;
+    }
+    if (vetoes.length === 1) {
+      return `📜 Verdict: ${vetoes[0].who} vetoed "${vetoes[0].dish}" and landed on "${dish.name}". Better feed your partner the first bite!`;
+    }
+    if (appState.favIds.includes(dish.id)) {
+      return `📜 Verdict: Direct hit on your Favorites! "${shortDish}" = 100% couple synergy tonight ✨`;
+    }
+    if (hour >= 21 || hour < 4) {
+      return `📜 Verdict: Midnight calories split 50/50 between ${a} & ${b} = officially zero calories tonight!`;
+    }
+    if (dish.mode === "cook") {
+      return `📜 Verdict: Kitchen date night! One cooks "${shortDish}", the other hypes them up nonstop.`;
+    }
+    const linesEn = [
+      `📜 Verdict: ${a} & ${b} locked in "${shortDish}" on the first try — peak soulmate energy!`,
+      `📜 Verdict: Certified date-night winner. Whoever takes the last bite owes a forehead kiss 💗`,
+      `📜 Verdict: Dinner Gods spoke: grab "${shortDish}" and turn phones face-down tonight!`
+    ];
+    return linesEn[(Number(dish.id) || 0) % linesEn.length];
+  }
   if (vetoes.length >= 2) {
     return `📜 今日判词：${a}和${b}双双把反悔卡捏碎，兜兜转转还是命中注定吃「${dish.name}」，不许再挑！`;
   }
@@ -2205,9 +3095,9 @@ function buildCoupleVerdict(dish, vetoes) {
   }
   const lines = [
     `📜 今日判词：${a}和${b}一次开盒就锁定，属于「不用纠结、直接开炫」的绝配夜！`,
-    `📜 今日判词：今晚这顿「${dish.name.split(/[+（(配]/)[0].trim()}」氛围拉满，吃饱记得给对象一个抱抱~`,
+    `📜 今日判词：今晚这顿「${shortDish}」氛围拉满，吃饱记得给对象一个抱抱~`,
     `📜 今日判词：盲盒认证！今天谁胃口最好，谁就多吃两口最精华的肉！`,
-    `📜 今日判词：世界上最甜的事，就是和${b}一起把「${dish.name.split(/[+（(配]/)[0].trim()}」吃光光 💗`
+    `📜 今日判词：世界上最甜的事，就是和${b}一起把「${shortDish}」吃光光 💗`
   ];
   return lines[(Number(dish.id) || 0) % lines.length];
 }
@@ -2266,32 +3156,37 @@ function drawBlindBox(isVetoRedraw = false) {
 }
 
 function renderVetoCards() {
-  document.getElementById("vetoNameA").innerHTML = `${avatarHTML("A")} ${escapeHTML(appState.playerA)} 的反悔卡`;
-  document.getElementById("vetoNameB").innerHTML = `${avatarHTML("B")} ${escapeHTML(appState.playerB)} 的反悔卡`;
+  const suffix = appState.lang === "en" ? "'s Veto" : " 的反悔卡";
+  document.getElementById("vetoNameA").innerHTML = `${avatarHTML("A")} ${escapeHTML(appState.playerA)}${suffix}`;
+  document.getElementById("vetoNameB").innerHTML = `${avatarHTML("B")} ${escapeHTML(appState.playerB)}${suffix}`;
 
   ["A", "B"].forEach((key) => {
     const left = appState.vetoLeft[key];
     const btn = document.getElementById(`vetoBtn${key}`);
     const status = document.getElementById(`vetoStatus${key}`);
     const stamp = document.getElementById(`vetoStamp${key}`);
+    stamp.textContent = appState.lang === "en" ? "USED" : "已作废";
     if (left > 0) {
       btn.classList.remove("used");
-      status.textContent = "今日剩 1 次 · 点我换菜";
+      status.textContent = appState.lang === "en" ? "1 left today · Tap to swap" : "今日剩 1 次 · 点我换菜";
       stamp.classList.add("hidden");
     } else {
       btn.classList.add("used");
-      status.textContent = "今日额度已用完（明早恢复）";
+      status.textContent = appState.lang === "en" ? "Used today (resets tomorrow)" : "今日额度已用完（明早恢复）";
       stamp.classList.remove("hidden");
     }
   });
 
   const anyUsed = appState.vetoLeft.A === 0 || appState.vetoLeft.B === 0;
-  document.getElementById("inlineResetVetoBtn").classList.toggle("hidden", !anyUsed);
+  const resetBtn = document.getElementById("inlineResetVetoBtn");
+  resetBtn.classList.toggle("hidden", !anyUsed);
+  resetBtn.textContent = appState.lang === "en" ? "↺ Reset" : "↺ 重置";
   document.getElementById("vetoHistoryText").textContent = appState.rejectedDishes.length
-    ? `已达咩 ${appState.rejectedDishes.length} 道`
-    : "一次锁定";
-  document.getElementById("sidebarVetoPill").textContent =
-    `今日反悔：${appState.playerA} ${appState.vetoLeft.A} / ${appState.playerB} ${appState.vetoLeft.B}`;
+    ? (appState.lang === "en" ? `Vetoed ${appState.rejectedDishes.length}` : `已达咩 ${appState.rejectedDishes.length} 道`)
+    : (appState.lang === "en" ? "1st Try Lock" : "一次锁定");
+  document.getElementById("sidebarVetoPill").textContent = appState.lang === "en"
+    ? `Vetoes: ${appState.playerA} ${appState.vetoLeft.A} / ${appState.playerB} ${appState.vetoLeft.B}`
+    : `今日反悔：${appState.playerA} ${appState.vetoLeft.A} / ${appState.playerB} ${appState.vetoLeft.B}`;
 }
 
 function renderResultTasteActions() {
@@ -2302,13 +3197,30 @@ function renderResultTasteActions() {
   const favBtn = document.getElementById("favDishBtn");
   const blackBtn = document.getElementById("blackDishBtn");
   favBtn.classList.toggle("active-fav", isFav);
-  favBtn.textContent = isFav ? "💗 已在红榜常吃" : "💗 列入红榜常吃";
   blackBtn.classList.toggle("active-black", isBlack);
-  blackBtn.textContent = isBlack ? "💣 已拉黑（下次不抽）" : "💣 踩雷拉黑";
+
+  if (appState.lang === "en") {
+    favBtn.textContent = isFav ? "💗 In Favorites (2×)" : "💗 Add to Favorites";
+    blackBtn.textContent = isBlack ? "💣 Blacklisted" : "💣 Never Again";
+  } else {
+    favBtn.textContent = isFav ? "💗 已在红榜常吃" : "💗 列入红榜常吃";
+    blackBtn.textContent = isBlack ? "💣 已拉黑（下次不抽）" : "💣 踩雷拉黑";
+  }
 
   const coreKw = d.name.split(/[+（(配]/)[0].trim();
   const link = document.getElementById("externalSearchLink");
-  if (d.mode === "cook") {
+  if (appState.lang === "en") {
+    if (d.mode === "cook") {
+      link.textContent = "🎵 TikTok Recipe";
+      link.href = `https://www.tiktok.com/search?q=${encodeURIComponent(coreKw + " recipe")}`;
+    } else if (d.mode === "delivery") {
+      link.textContent = "🍔 Search Uber Eats";
+      link.href = `https://www.ubereats.com/search?q=${encodeURIComponent(coreKw)}`;
+    } else {
+      link.textContent = "📍 Google Maps Nearby";
+      link.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coreKw + " near me")}`;
+    }
+  } else if (d.mode === "cook") {
     link.textContent = "📕 看小红书神仙做法";
     link.href = `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(coreKw + " 做法")}`;
   } else {
@@ -2322,10 +3234,10 @@ function renderResultView() {
   const e = appState.currentEgg;
   if (!d || !e) return;
 
-  document.getElementById("resModeTag").textContent = MODE_LABELS[d.mode];
-  document.getElementById("resFlavorTag").textContent = FLAVOR_LABELS[d.flavor];
-  document.getElementById("resBudgetTag").textContent = BUDGET_LABELS[d.budget || "mid"];
-  document.getElementById("resDishTag").textContent = d.tag || "自定义菜品";
+  document.getElementById("resModeTag").textContent = modeLabel(d.mode);
+  document.getElementById("resFlavorTag").textContent = flavorLabel(d.flavor);
+  document.getElementById("resBudgetTag").textContent = budgetLabel(d.budget || "mid");
+  document.getElementById("resDishTag").textContent = d.tag || (appState.lang === "en" ? "Custom Pick" : "自定义菜品");
   document.getElementById("resEmoji").textContent = d.emoji;
   document.getElementById("resName").textContent = d.name;
   document.getElementById("resDesc").textContent = d.desc;
@@ -2344,7 +3256,9 @@ function handleVeto(playerKey) {
     saveDailyVeto(appState.vetoLeft);
     const who = playerKey === "A" ? appState.playerA : appState.playerB;
     appState.rejectedDishes.push({ who, dish: appState.currentDish.name });
-    showToast(`🙅 ${who} 用掉了今天的达咩反悔卡！正在重抽...`);
+    showToast(appState.lang === "en"
+      ? `🙅 ${who} used today's veto pass! Re-drawing...`
+      : `🙅 ${who} 用掉了今天的达咩反悔卡！正在重抽...`);
     drawBlindBox(true);
   } else {
     playTone("roast");
@@ -2352,7 +3266,8 @@ function handleVeto(playerKey) {
     shell.classList.remove("screen-shake");
     void shell.offsetWidth;
     shell.classList.add("screen-shake");
-    const roast = VETO_ROASTS[Math.floor(Math.random() * VETO_ROASTS.length)];
+    const roasts = allRoasts();
+    const roast = roasts[Math.floor(Math.random() * roasts.length)];
     document.getElementById("roastText").textContent = roast;
     document.getElementById("roastModal").classList.remove("hidden");
   }
@@ -2370,13 +3285,14 @@ function resetDailyVeto() {
 // 彩蛋库 / 日记 / 我们 分支页面渲染
 // ==========================================
 function renderEggsTab() {
+  renderPackBars();
   const customIdSet = new Set(appState.customEggs.map((x) => x.id));
   const list = allEggs().filter((e) => appState.eggFilter === "ALL" || e.rarity === appState.eggFilter);
   document.getElementById("eggListContainer").innerHTML = list.map((e) => `
     <div class="egg-item">
       <div class="egg-item-head">
         <div class="egg-item-badge">${escapeHTML(e.badge)}</div>
-        ${customIdSet.has(e.id) ? `<button class="item-del-btn" data-del-egg="${e.id}" type="button" aria-label="删除专属彩蛋">✕</button>` : ""}
+        ${customIdSet.has(e.id) ? `<button class="item-del-btn" data-del-egg="${e.id}" type="button" aria-label="Delete rule">✕</button>` : ""}
       </div>
       <div class="egg-item-text">${escapeHTML(e.text)}</div>
     </div>
@@ -2386,27 +3302,32 @@ function renderEggsTab() {
 function renderDiaryTab() {
   const el = document.getElementById("diaryListContainer");
   if (!appState.diary.length) {
-    el.innerHTML = `
-      <div class="diary-empty">
-        <div>🍓 还没有干饭记录，快去拆今晚第一盒，或点右上角「＋ 记一顿」手动打卡吧！</div>
-        <button class="cta-secondary" style="padding:9px 18px;border-radius:99px;" onclick="switchTab('draw')">🎀 去拆今晚第一盒</button>
-      </div>`;
+    el.innerHTML = appState.lang === "en"
+      ? `<div class="diary-empty">
+          <div>🍓 No dinner memories yet — unbox tonight's meal or tap "+ Log Meal" above!</div>
+          <button class="cta-secondary" style="padding:9px 18px;border-radius:99px;" onclick="switchTab('draw')">🎀 Unbox Tonight's Dinner</button>
+        </div>`
+      : `<div class="diary-empty">
+          <div>🍓 还没有干饭记录，快去拆今晚第一盒，或点右上角「＋ 记一顿」手动打卡吧！</div>
+          <button class="cta-secondary" style="padding:9px 18px;border-radius:99px;" onclick="switchTab('draw')">🎀 去拆今晚第一盒</button>
+        </div>`;
     return;
   }
+  const shareLabel = appState.lang === "en" ? "📸 Re-export 3:4 Card" : "📸 重出 3:4 晒图卡";
   el.innerHTML = appState.diary.map((item, idx) => `
     <div class="diary-item">
       <div class="diary-top">
         <span>${escapeHTML(item.dateStr)}</span>
         <div class="diary-top-right">
           <span>${escapeHTML(item.egg.badge)}</span>
-          <button class="item-del-btn" data-del-diary="${item.id}" type="button" aria-label="删除干饭记录">🗑️</button>
+          <button class="item-del-btn" data-del-diary="${item.id}" type="button" aria-label="Delete diary entry">🗑️</button>
         </div>
       </div>
       <div class="diary-dish">${escapeHTML(item.dish.emoji)} ${escapeHTML(item.dish.name)}</div>
       <div class="diary-egg">${escapeHTML(item.egg.text)}</div>
-      ${item.photo ? `<img src="${item.photo}" class="diary-card-photo" alt="干饭照片" />` : ""}
+      ${item.photo ? `<img src="${item.photo}" class="diary-card-photo" alt="Meal photo" />` : ""}
       <button class="cta-secondary" style="width:100%;padding:8px;font-size:12px;margin-top:8px;" data-share-diary="${idx}" type="button">
-        📸 重出 3:4 晒图卡
+        ${shareLabel}
       </button>
     </div>
   `).join("");
@@ -2427,6 +3348,8 @@ function renderMenuModal() {
     const searchOk = !q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || (d.tag || "").toLowerCase().includes(q);
     return filterOk && searchOk;
   });
+  const pickTxt = appState.lang === "en" ? "Pick This" : "就吃它";
+  const unblackTxt = appState.lang === "en" ? "Unblock" : "移出黑榜";
   document.getElementById("menuListContainer").innerHTML = filtered.length
     ? filtered.map((d) => {
       const isFav = appState.favIds.includes(d.id);
@@ -2440,13 +3363,13 @@ function renderMenuModal() {
           <div class="menu-item-desc">${escapeHTML(d.desc)}</div>
         </div>
         <div class="menu-item-actions">
-          ${isBlack ? `<button class="item-del-btn" data-unblack-dish="${d.id}" type="button">移出黑榜</button>` : ""}
-          ${customIdSet.has(d.id) ? `<button class="item-del-btn" data-del-dish="${d.id}" type="button" aria-label="删除自定义菜品">✕</button>` : ""}
-          <button class="menu-pick-btn" data-pick-dish="${d.id}" type="button">就吃它</button>
+          ${isBlack ? `<button class="item-del-btn" data-unblack-dish="${d.id}" type="button">${unblackTxt}</button>` : ""}
+          ${customIdSet.has(d.id) ? `<button class="item-del-btn" data-del-dish="${d.id}" type="button" aria-label="Delete custom dish">✕</button>` : ""}
+          <button class="menu-pick-btn" data-pick-dish="${d.id}" type="button">${pickTxt}</button>
         </div>
       </div>`;
     }).join("")
-    : `<div class="diary-empty">没有找到匹配的菜，试试别的关键词~</div>`;
+    : `<div class="diary-empty">${appState.lang === "en" ? "No matching dishes found — try another keyword~" : "没有找到匹配的菜，试试别的关键词~"}</div>`;
 }
 
 function pickSpecificDish(dishId) {
@@ -2515,22 +3438,23 @@ function renderProfileAvatars() {
 }
 
 function renderProfileTaboos() {
-  document.getElementById("profileTabooRow").innerHTML = TABOO_OPTIONS.map((t) => {
-    const active = appState.taboos.includes(t.key);
-    return `<button class="taboo-chip ${active ? "active" : ""}" data-taboo="${t.key}" type="button">${escapeHTML(t.label)}</button>`;
+  document.getElementById("profileTabooRow").innerHTML = TABOO_OPTIONS.map((tOpt) => {
+    const active = appState.taboos.includes(tOpt.key);
+    return `<button class="taboo-chip ${active ? "active" : ""}" data-taboo="${tOpt.key}" type="button">${escapeHTML(tabooLabel(tOpt.key))}</button>`;
   }).join("");
 }
 
 function renderCustomDishManageList() {
   const el = document.getElementById("customDishManageList");
-  if (!appState.customDishes.length) {
+  const visibleDishes = appState.customDishes.filter((d) => !d.lang || d.lang === appState.lang);
+  if (!visibleDishes.length) {
     el.innerHTML = "";
     return;
   }
-  el.innerHTML = appState.customDishes.map((d) => `
+  el.innerHTML = visibleDishes.map((d) => `
     <div class="custom-dish-pill">
-      <span>${escapeHTML(d.emoji)} ${escapeHTML(d.name)} · ${escapeHTML(BUDGET_LABELS[d.budget || "mid"])}</span>
-      <button class="item-del-btn" data-del-custom-dish="${d.id}" type="button" aria-label="删除自定义菜品">✕</button>
+      <span>${escapeHTML(d.emoji)} ${escapeHTML(d.name)} · ${escapeHTML(budgetLabel(d.budget || "mid"))}</span>
+      <button class="item-del-btn" data-del-custom-dish="${d.id}" type="button" aria-label="Delete custom dish">✕</button>
     </div>
   `).join("");
 }
@@ -2681,16 +3605,17 @@ async function generateShareCard(dishOverride = null, eggOverride = null, vetoes
   ctx.fill();
   ctx.restore();
 
+  const isEn = appState.lang === "en";
   const now = new Date();
   const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
   ctx.fillStyle = "#946D7C";
   ctx.font = "700 26px -apple-system, 'PingFang SC', sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`🍓 今晚吃啥呀 · ${dateStr}`, W / 2, 168);
+  ctx.fillText(isEn ? `🍓 Tonight's Mystery · ${dateStr}` : `🍓 今晚吃啥呀 · ${dateStr}`, W / 2, 168);
 
   ctx.fillStyle = "#E85D88";
   ctx.font = "800 42px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("今晚就吃这个！", W / 2, 228);
+  ctx.fillText(isEn ? "Tonight We're Eating!" : "今晚就吃这个！", W / 2, 228);
 
   let titleStartY = 472;
   if (mealImg) {
@@ -2731,7 +3656,7 @@ async function generateShareCard(dishOverride = null, eggOverride = null, vetoes
   ctx.font = "600 28px -apple-system, 'PingFang SC', sans-serif";
   nextY = wrapText(ctx, d.desc, W / 2, nextY + 6, W - 240, 40);
 
-  const pillText = `${MODE_LABELS[d.mode]}  ·  ${FLAVOR_LABELS[d.flavor]}  ·  ${BUDGET_LABELS[d.budget || "mid"]}`;
+  const pillText = `${modeLabel(d.mode)}  ·  ${flavorLabel(d.flavor)}  ·  ${budgetLabel(d.budget || "mid")}`;
   ctx.font = "700 22px -apple-system, 'PingFang SC', sans-serif";
   const pillW = Math.min(W - 180, Math.max(460, ctx.measureText(pillText).width + 64));
   const pillY = nextY + 8;
@@ -2793,8 +3718,10 @@ async function generateShareCard(dishOverride = null, eggOverride = null, vetoes
   ctx.fillStyle = "#946D7C";
   ctx.font = "600 23px -apple-system, 'PingFang SC', sans-serif";
   const vetoMsg = vetoes.length
-    ? "达咩战绩：" + vetoes.map((r) => `${r.who}嫌弃了「${r.dish}」`).join(" / ")
-    : "一次开盒就心动 · 天作之合不反悔 ✨";
+    ? (isEn
+      ? "Veto Log: " + vetoes.map((r) => `${r.who} passed on "${r.dish}"`).join(" / ")
+      : "达咩战绩：" + vetoes.map((r) => `${r.who}嫌弃了「${r.dish}」`).join(" / "))
+    : (isEn ? "1st Try Match · Zero Regrets ✨" : "一次开盒就心动 · 天作之合不反悔 ✨");
   wrapText(ctx, vetoMsg, 116, afterVerdictY + 8, W - 460, 34);
 
   const stampY = Math.min(1196, divY + 372);
@@ -2839,13 +3766,17 @@ async function generateShareCard(dishOverride = null, eggOverride = null, vetoes
   }
   ctx.fillText(pairText, 0, imgA || imgB ? 16 : -6);
   ctx.font = "700 19px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("盖章锁死", 0, imgA || imgB ? 48 : 30);
+  ctx.fillText(isEn ? "LOCKED IN" : "盖章锁死", 0, imgA || imgB ? 48 : 30);
   ctx.restore();
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#C9426E";
   ctx.font = "700 25px -apple-system, 'PingFang SC', sans-serif";
-  ctx.fillText("今晚谁买单？截图发小红书 / 评论区交作业 🎲", W / 2, 1324);
+  ctx.fillText(
+    isEn ? "Who's paying tonight? Share to IG / TikTok 🎲" : "今晚谁买单？截图发小红书 / 评论区交作业 🎲",
+    W / 2,
+    1324
+  );
 
   appState.lastShareDish = d;
   appState.lastShareEgg = e;
@@ -3007,7 +3938,9 @@ document.getElementById("copyDishOrderBtn").addEventListener("click", async () =
   if (!d) return;
   const coreKw = d.name.split(/[+（(配]/)[0].trim();
   await copyTextWithFallback(coreKw);
-  showToast(`📋 已复制「${coreKw}」，打开美团/饿了么粘贴就能点啦！`);
+  showToast(appState.lang === "en"
+    ? `📋 Copied "${coreKw}"! Paste it in Uber Eats or DoorDash`
+    : `📋 已复制「${coreKw}」，打开美团/饿了么粘贴就能点啦！`);
 });
 
 document.getElementById("vetoBtnA").addEventListener("click", () => handleVeto("A"));
@@ -3057,9 +3990,11 @@ document.getElementById("copyCaptionBtn").addEventListener("click", async () => 
   const d = appState.lastShareDish || appState.currentDish;
   const e = appState.lastShareEgg || appState.currentEgg;
   if (!d || !e) return;
-  const text = `今晚盲盒开出：【${d.name}】${d.emoji}\n彩蛋规则：${e.text}\n你们今晚抽到吃啥？把结果丢评论区比比谁更惨哈哈哈 #情侣日常 #今晚吃什么 #情侣盲盒`;
+  const text = appState.lang === "en"
+    ? `Tonight's Dinner Blind Box pick: [${d.name}] ${d.emoji}\nDate Rule: ${e.text}\nWhat did your box pick tonight? Drop it below! #DateNight #CoupleGoals #DinnerIdeas`
+    : `今晚盲盒开出：【${d.name}】${d.emoji}\n彩蛋规则：${e.text}\n你们今晚抽到吃啥？把结果丢评论区比比谁更惨哈哈哈 #情侣日常 #今晚吃什么 #情侣盲盒`;
   await copyTextWithFallback(text);
-  showToast("📋 小红书配文已复制！");
+  showToast(appState.lang === "en" ? "📋 Caption copied!" : "📋 小红书配文已复制！");
 });
 
 // 彩蛋 Tab
@@ -3182,14 +4117,17 @@ document.getElementById("addCustomDishBtn").addEventListener("click", () => {
   const budget = document.getElementById("customDishBudget").value;
   appState.customDishes.unshift({
     id: Date.now(),
+    lang: appState.lang,
     name,
-    desc: `${appState.playerA} & ${appState.playerB} 一起加进盲盒的心头好 💗`,
+    desc: appState.lang === "en"
+      ? `${appState.playerA} & ${appState.playerB}'s custom favorite 💗`
+      : `${appState.playerA} & ${appState.playerB} 一起加进盲盒的心头好 💗`,
     mode,
     flavor,
     budget,
     taboos: [],
     emoji: "🍲",
-    tag: "自定义菜品"
+    tag: appState.lang === "en" ? "Custom Pick" : "自定义菜品"
   });
   safeSetItem("bb_custom_dishes", JSON.stringify(appState.customDishes));
   nameInput.value = "";
@@ -3347,11 +4285,437 @@ if (typeof location !== "undefined" && location.protocol.startsWith("http") && "
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }
 
-// 初始化封面
-renderCoverMeta();
-rotateCoverTeasers();
-renderVetoCards();
-renderMusicButtons();
+// ==========================================
+// 双语切换 + 主题卡包解锁 + 跨年/纪念日定制礼逻辑
+// ==========================================
+function applyLanguage() {
+  const isEn = appState.lang === "en";
+  document.documentElement.lang = isEn ? "en" : "zh-CN";
+  document.title = t("pageTitle");
+  document.getElementById("sbTitle").textContent = isEn ? "Dinner Blind Box" : "今晚吃啥盲盒";
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (key) el.textContent = t(key);
+  });
+
+  const q1Map = {
+    delivery: isEn ? ["Delivery", "Cozy at home"] : ["窝家点外卖", "躺着追剧拆美食"],
+    dineout: isEn ? ["Dine Out", "Date-night out"] : ["牵手出去吃", "出门约会逛吃逛吃"],
+    cook: isEn ? ["Cook Together", "Kitchen date vibe"] : ["一起自己做", "厨房烟火气最甜"],
+    all: isEn ? ["Anything Goes", "Full surprise pool"] : ["都可以听你的", "全池子随机惊喜"]
+  };
+  document.getElementById("q1OptDeliveryName").textContent = q1Map.delivery[0];
+  document.getElementById("q1OptDeliveryHint").textContent = q1Map.delivery[1];
+  document.getElementById("q1OptDineoutName").textContent = q1Map.dineout[0];
+  document.getElementById("q1OptDineoutHint").textContent = q1Map.dineout[1];
+  document.getElementById("q1OptCookName").textContent = q1Map.cook[0];
+  document.getElementById("q1OptCookHint").textContent = q1Map.cook[1];
+  document.getElementById("q1OptAllName").textContent = q1Map.all[0];
+  document.getElementById("q1OptAllHint").textContent = q1Map.all[1];
+
+  const q2Map = {
+    spicy: isEn ? ["Spicy & Bold", "Fiery flavor kick"] : ["过瘾香辣", "红油火锅重口暴击"],
+    light: isEn ? ["Fresh & Light", "Clean & cozy"] : ["温柔清淡", "暖胃鲜甜零负担"],
+    indulgent: isEn ? ["Comfort Splurge", "Cheese, steak & carbs"] : ["快乐放纵餐", "芝士烤肉碳水狂欢"],
+    all: isEn ? ["Surprise Me", "Let fate decide"] : ["随便交给命运", "拆到啥就吃啥"]
+  };
+  document.getElementById("q2OptSpicyName").textContent = q2Map.spicy[0];
+  document.getElementById("q2OptSpicyHint").textContent = q2Map.spicy[1];
+  document.getElementById("q2OptLightName").textContent = q2Map.light[0];
+  document.getElementById("q2OptLightHint").textContent = q2Map.light[1];
+  document.getElementById("q2OptIndulgentName").textContent = q2Map.indulgent[0];
+  document.getElementById("q2OptIndulgentHint").textContent = q2Map.indulgent[1];
+  document.getElementById("q2OptAllName").textContent = q2Map.all[0];
+  document.getElementById("q2OptAllHint").textContent = q2Map.all[1];
+
+  const bBtns = document.querySelectorAll("#boxBudgetRow .chip");
+  const bKeys = ["all", "low", "mid", "high"];
+  bBtns.forEach((b, i) => { b.textContent = budgetLabel(bKeys[i]); });
+
+  document.getElementById("customEggInput").placeholder = t("addEggPlaceholder");
+  document.getElementById("customDishName").placeholder = t("addDishPlaceholder");
+  document.getElementById("menuSearchInput").placeholder = t("menuSearchPlaceholder");
+
+  const modeOpts = document.getElementById("customDishMode").options;
+  modeOpts[0].textContent = modeLabel("delivery");
+  modeOpts[1].textContent = modeLabel("dineout");
+  modeOpts[2].textContent = modeLabel("cook");
+
+  const flavorOpts = document.getElementById("customDishFlavor").options;
+  flavorOpts[0].textContent = flavorLabel("spicy");
+  flavorOpts[1].textContent = flavorLabel("light");
+  flavorOpts[2].textContent = flavorLabel("indulgent");
+
+  const budgetOpts = document.getElementById("customDishBudget").options;
+  budgetOpts[0].textContent = budgetLabel("low");
+  budgetOpts[1].textContent = budgetLabel("mid");
+  budgetOpts[2].textContent = budgetLabel("high");
+
+  const eggChips = document.querySelectorAll("#eggFilterRow .chip");
+  const eggChipLabels = isEn
+    ? ["All", "✨ SSR Spoil", "😈 Chaos", "🎟️ Date"]
+    : ["全部", "✨ SSR 霸总", "😈 整活", "🎟️ 互动"];
+  eggChips.forEach((c, i) => { if (eggChipLabels[i]) c.textContent = eggChipLabels[i]; });
+
+  const menuChips = document.querySelectorAll("#menuFilterRow .chip");
+  const menuChipLabels = isEn
+    ? ["All", "🛵 Delivery", "🥢 Dine Out", "🍳 Cook", "🌶️ Spicy", "🥬 Light", "🍔 Comfort", "💗 Favs", "💣 Blocked"]
+    : ["全部", "🛵 外卖", "🥢 出去吃", "🍳 自己做", "🌶️ 辣", "🥬 清淡", "🍔 放纵", "💗 红榜", "💣 黑榜"];
+  menuChips.forEach((c, i) => { if (menuChipLabels[i]) c.textContent = menuChipLabels[i]; });
+
+  document.getElementById("uploadAvatarLabelA").childNodes[0].textContent = isEn ? "📷 Photo " : "📷 传头像 ";
+  document.getElementById("uploadAvatarLabelB").childNodes[0].textContent = isEn ? "📷 Photo " : "📷 传头像 ";
+  document.getElementById("quickEggText").textContent = isEn
+    ? "Tap below to draw a random couple rule card~"
+    : "点下面按钮，单抽一条今晚的情侣彩蛋规则~";
+
+  renderCoverMeta();
+  rotateCoverTeasers();
+  renderPackBars();
+  renderVetoCards();
+  renderMusicButtons();
+  if (appState.step === "box") renderBoxSummary();
+  if (appState.step === "result" && appState.currentDish) renderResultView();
+  if (appState.activeTab === "eggs") renderEggsTab();
+  if (appState.activeTab === "diary") renderDiaryTab();
+  if (appState.activeTab === "profile") renderProfileTab();
+}
+
+function toggleLanguage() {
+  const prev = appState.lang;
+  appState.lang = prev === "en" ? "zh" : "en";
+  safeSetItem("bb_lang", appState.lang);
+  if (appState.lang === "en") {
+    if (appState.playerA === "我") appState.playerA = "Me";
+    if (appState.playerB === "对象") appState.playerB = "Babe";
+  } else {
+    if (appState.playerA === "Me") appState.playerA = "我";
+    if (appState.playerB === "Babe") appState.playerB = "对象";
+  }
+  appState.seenDishIds.clear();
+  applyLanguage();
+  showToast(appState.lang === "en" ? "🌐 Switched to English (Global Mode)" : "🌐 已切换为简体中文");
+}
+
+function openUnlockModal(targetPack) {
+  appState.pendingUnlockTarget = targetPack || "tipsy";
+  const isEn = appState.lang === "en";
+  const isGift = targetPack === "gift";
+  const pack = THEME_PACKS[isGift ? "anniv" : (targetPack || "tipsy")];
+
+  document.getElementById("unlockTitle").textContent = isGift
+    ? (isEn ? "🎁 Unlock Custom Gift Link + VIP" : "🎁 解锁跨年/纪念日定制礼通票")
+    : (isEn ? `Unlock ${pack.nameEn}` : `解锁 ${pack.nameZh} 卡包`);
+  document.getElementById("unlockDesc").textContent = isGift
+    ? (isEn ? "Generate unlimited shareable NYE / Anniversary gift links + unlock all 3 theme packs!" : "解锁生成永久专属定制礼链接 + 全部 3 套情绪互动卡包！")
+    : (isEn ? pack.descEn : pack.descZh);
+
+  const previews = isEn ? pack.previewEn : pack.previewZh;
+  document.getElementById("unlockPreviewList").innerHTML = previews.map((c) => `
+    <div class="teaser-preview-card">
+      <strong>${escapeHTML(c.badge)} (${isEn ? "Free Preview" : "免费试看"})</strong>
+      <span>${escapeHTML(c.text)}</span>
+    </div>
+  `).join("");
+
+  const singleBtn = document.getElementById("buySinglePackBtn");
+  singleBtn.classList.toggle("hidden", isGift);
+  singleBtn.textContent = isEn
+    ? `🔓 Unlock ${pack.nameEn} — ${pack.priceEn}`
+    : `🔓 解锁当前卡包 — ${pack.priceZh}`;
+
+  document.getElementById("buyVipBundleBtn").textContent = isEn
+    ? "👑 VIP All-Access (All 3 Packs + Custom Gift Links) — $7.99"
+    : "👑 VIP 全套通票（3 套卡包 + 定制跨年礼链接）— ¥19.9";
+
+  document.getElementById("licenseKeyLabel").textContent = isEn
+    ? "Have a License Key? (Demo: VIP-2027-LOVE)"
+    : "已有兑换码 / License Key？（体验演示码：VIP-2027-LOVE）";
+  document.getElementById("redeemKeyBtn").textContent = isEn ? "Activate" : "激活";
+  document.getElementById("licenseKeyInput").value = "";
+  document.getElementById("unlockModal").classList.remove("hidden");
+}
+
+function handlePackClick(ev) {
+  const btn = ev.target.closest(".pack-pill");
+  if (!btn) return;
+  const packId = btn.dataset.pack;
+  if (packId === "free" || appState.unlockedPacks.includes(packId)) {
+    appState.activeGift = null;
+    appState.activePack = packId;
+    renderPackBars();
+    if (appState.step === "box") renderBoxSummary();
+    if (appState.activeTab === "eggs") renderEggsTab();
+    renderCoverMeta();
+    const p = THEME_PACKS[packId];
+    showToast(appState.lang === "en" ? `✨ Switched to ${p.nameEn}` : `✨ 已切换为「${p.nameZh}」`);
+  } else {
+    openUnlockModal(packId);
+  }
+}
+
+function renderGiftCouponsGrid() {
+  const isEn = appState.lang === "en";
+  document.getElementById("giftCouponsGrid").innerHTML = GIFT_COUPON_PRESETS.map((c) => {
+    const idStr = String(c.id);
+    const selected = appState.selectedCouponIds.includes(idStr);
+    return `<button class="coupon-check-item ${selected ? "selected" : ""}" data-coupon-id="${escapeHTML(idStr)}" type="button">${escapeHTML(isEn ? c.badgeEn : c.badgeZh)}</button>`;
+  }).join("");
+}
+
+function openGiftBuilderModal() {
+  const isEn = appState.lang === "en";
+  document.getElementById("giftBuilderTitle").textContent = isEn ? "🎁 Custom Couple Gift Box" : "🎁 定制送 TA 的专属盲盒礼";
+  document.getElementById("giftBuilderSub").textContent = isEn
+    ? "Pick their favorite dishes & love coupons, preview free with fireworks!"
+    : "写下情话、挑好 TA 爱吃的菜和宠溺特权券，可先免费预览开盒效果！";
+  document.getElementById("giftOccasionLabel").textContent = isEn ? "Occasion" : "礼物主题";
+  document.getElementById("giftFromLabel").textContent = isEn ? "From (Your Name)" : "你的名字";
+  document.getElementById("giftToLabel").textContent = isEn ? "To (Partner's Name)" : "TA 的名字";
+  document.getElementById("giftDaysLabel").textContent = isEn ? "Milestone Tag" : "纪念标签";
+  document.getElementById("giftNoteLabel").textContent = isEn ? "Love Note" : "开盒情话寄语";
+  document.getElementById("giftDishesLabel").textContent = isEn ? "Partner's Favorite Dishes (comma-separated)" : "TA 最爱吃的菜（逗号分隔）";
+  document.getElementById("giftCouponsLabel").textContent = isEn ? "Pick Love Coupons Inside" : "勾选送给 TA 的宠溺特权券";
+  document.getElementById("previewGiftBoxBtn").textContent = isEn ? "✨ Free Live Preview" : "✨ 免费预览开盒效果";
+  document.getElementById("createGiftLinkBtn").textContent = appState.unlockedPacks.includes("gift")
+    ? (isEn ? "🔗 Generate Shareable Gift Link" : "🔗 立即生成专属礼物链接")
+    : (isEn ? "🔗 Generate Gift Link ($7.99 VIP)" : "🔗 生成永久礼物链接（¥19.9）");
+  document.getElementById("giftShareUrlLabel").textContent = isEn
+    ? "Shareable Gift Link Ready (No paywall for your partner!):"
+    : "专属礼物链接已生成（发给 TA 打开直接领惊喜）：";
+  document.getElementById("copyGiftUrlBtn").textContent = isEn ? "Copy" : "复制";
+
+  if (!document.getElementById("giftFromInput").value) {
+    document.getElementById("giftFromInput").value = appState.playerA;
+  }
+  if (!document.getElementById("giftToInput").value) {
+    document.getElementById("giftToInput").value = appState.playerB;
+  }
+  if (!document.getElementById("giftDaysInput").value) {
+    document.getElementById("giftDaysInput").value = isEn ? "NYE 2027 · Day 365" : "2027 跨年限定 · 第 365 天";
+  }
+  if (!document.getElementById("giftNoteInput").value) {
+    document.getElementById("giftNoteInput").value = isEn
+      ? "Every meal with you is my favorite date. Happy New Year, let's unbox tonight's dinner!"
+      : "新的一年也要和你一起好好吃饭、慢慢变老，先拆开你的跨年专属盲盒吧 💗";
+  }
+  if (!document.getElementById("giftDishesInput").value) {
+    document.getElementById("giftDishesInput").value = isEn
+      ? "Dry-Aged Ribeye Steak, Omakase Sushi, Truffle Pasta, Birria Tacos"
+      : "M9和牛寿喜锅, 重庆九宫格老火锅, 焦糖布丁, 小龙虾配冰可乐";
+  }
+  renderGiftCouponsGrid();
+  document.getElementById("giftLinkResultWrap").classList.add("hidden");
+  document.getElementById("giftBuilderModal").classList.remove("hidden");
+}
+
+function collectGiftPayloadFromForm() {
+  const isEn = appState.lang === "en";
+  const occ = document.getElementById("giftOccasionSelect").value;
+  const from = document.getElementById("giftFromInput").value.trim() || appState.playerA;
+  const to = document.getElementById("giftToInput").value.trim() || appState.playerB;
+  const days = document.getElementById("giftDaysInput").value.trim() || (isEn ? "2027 Special" : "2027 跨年限定");
+  const note = document.getElementById("giftNoteInput").value.trim() || (isEn ? "Made just for you 💗" : "专属于你的新年惊喜 💗");
+  const rawDishes = document.getElementById("giftDishesInput").value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+  const dishNames = rawDishes.length ? rawDishes : (isEn ? ["Steak Night", "Sushi Date"] : ["和牛寿喜锅", "重庆老火锅"]);
+  const dishes = dishNames.map((name, idx) => ({
+    id: 9000 + idx,
+    name,
+    desc: isEn ? `Hand-picked for ${to} by ${from} 💗` : `${from} 亲手放进盲盒里送给 ${to} 的专属最爱 💗`,
+    mode: "dineout",
+    flavor: "indulgent",
+    budget: "high",
+    taboos: [],
+    emoji: ["🍲", "🥩", "🍣", "🍰"][idx % 4],
+    tag: isEn ? "Gift Pick" : "专属定制"
+  }));
+  const chosenPresets = GIFT_COUPON_PRESETS.filter((c) => appState.selectedCouponIds.includes(String(c.id)));
+  const finalPresets = chosenPresets.length ? chosenPresets : [GIFT_COUPON_PRESETS[0], GIFT_COUPON_PRESETS[1]];
+  const coupons = finalPresets.map((c, idx) => ({
+    id: 9500 + idx,
+    badge: isEn ? c.badgeEn : c.badgeZh,
+    text: isEn ? c.textEn : c.textZh,
+    rarity: "SSR"
+  }));
+  return { v: 1, lang: appState.lang, occ, from, to, days, note, dishes, coupons };
+}
+
+function openGiftLandingOverlay(giftObj, isPreview) {
+  appState.pendingGiftPayload = giftObj;
+  appState.giftPreviewMode = isPreview;
+  const isEn = (giftObj.lang || appState.lang) === "en";
+  const occBadge = {
+    nye: isEn ? "🎆 2027 New Year's Eve Gift Box" : "🎆 2027 跨年限定礼盒",
+    anniv: isEn ? "💖 Anniversary Surprise Box" : "💖 纪念日高甜盲盒",
+    bday: isEn ? "🎂 Birthday Spoil Box" : "🎂 生日专属宠溺盒"
+  }[giftObj.occ] || (isEn ? "🎁 Custom Couple Box" : "🎁 情侣专属定制礼");
+
+  document.getElementById("giftPreviewNotice").classList.toggle("hidden", !isPreview);
+  document.getElementById("giftPreviewBannerText").textContent = isEn ? "👀 Free Live Preview" : "👀 免费预览模式";
+  document.getElementById("unlockFromPreviewBtn").textContent = isEn ? "Get Gift Link" : "去生成链接";
+  document.getElementById("exitPreviewBtn").textContent = isEn ? "Back to Edit" : "返回编辑";
+  document.getElementById("giftLandingBadge").textContent = occBadge;
+  document.getElementById("giftLandingTitle").textContent = isEn ? `For ${giftObj.to} 💗` : `致亲爱的 ${giftObj.to} 💗`;
+  document.getElementById("giftLandingNote").textContent = giftObj.note;
+  document.getElementById("giftLandingMeta").textContent = `From ${giftObj.from} · ${giftObj.days}`;
+  document.getElementById("unboxGiftNowBtn").textContent = isEn
+    ? "🎀 Unbox Your Custom Surprise →"
+    : "🎀 拆开专属于你的宠溺盲盒 →";
+  document.getElementById("giftLandingOverlay").classList.remove("hidden");
+  fireConfetti();
+}
+
+function generateAndShowGiftUrl(payload) {
+  const encoded = encodeGiftPayload(payload);
+  const url = `${location.origin}${location.pathname}?lang=${payload.lang}&gift=${encoded}`;
+  document.getElementById("giftShareUrlInput").value = url;
+  document.getElementById("giftLinkResultWrap").classList.remove("hidden");
+  copyTextWithFallback(url);
+  fireConfetti();
+  showToast(appState.lang === "en" ? "🔗 Gift link generated & copied!" : "🔗 专属礼物链接已生成并复制！");
+}
+
+document.getElementById("langToggleBtn").addEventListener("click", toggleLanguage);
+document.getElementById("sidebarLangBtn").addEventListener("click", toggleLanguage);
+document.getElementById("coverGiftBtn").addEventListener("click", openGiftBuilderModal);
+document.getElementById("sidebarGiftBtn").addEventListener("click", openGiftBuilderModal);
+document.getElementById("boxPackBar").addEventListener("click", handlePackClick);
+document.getElementById("eggsPackBar").addEventListener("click", handlePackClick);
+document.getElementById("exitGiftModeBtn").addEventListener("click", () => {
+  appState.activeGift = null;
+  renderBoxSummary();
+  showToast(appState.lang === "en" ? "Returned to standard pool" : "已退出定制礼物模式");
+});
+
+document.getElementById("closeUnlockBtn").addEventListener("click", () => {
+  document.getElementById("unlockModal").classList.add("hidden");
+});
+document.getElementById("buySinglePackBtn").addEventListener("click", () => {
+  const url = appState.lang === "en" ? MONETIZE_CONFIG.checkoutUrlPackEn : MONETIZE_CONFIG.checkoutUrlPackZh;
+  if (url) {
+    window.open(url, "_blank", "noopener");
+  } else {
+    document.getElementById("licenseKeyInput").focus();
+    showToast(appState.lang === "en"
+      ? "Enter your License Key below (Demo: PACK-2027-DATE)"
+      : "请在下方输入兑换码激活（体验码：PACK-2027-DATE）");
+  }
+});
+document.getElementById("buyVipBundleBtn").addEventListener("click", () => {
+  const url = appState.lang === "en" ? MONETIZE_CONFIG.checkoutUrlVipEn : MONETIZE_CONFIG.checkoutUrlVipZh;
+  if (url) {
+    window.open(url, "_blank", "noopener");
+  } else {
+    document.getElementById("licenseKeyInput").focus();
+    showToast(appState.lang === "en"
+      ? "Enter your VIP Key below (Demo: VIP-2027-LOVE)"
+      : "请在下方输入 VIP 兑换码激活（体验码：VIP-2027-LOVE）");
+  }
+});
+document.getElementById("redeemKeyBtn").addEventListener("click", () => {
+  const raw = document.getElementById("licenseKeyInput").value;
+  const unlocked = verifyLicenseCode(raw, appState.pendingUnlockTarget);
+  if (!unlocked) {
+    showToast(appState.lang === "en" ? "❌ Invalid License Key" : "❌ 兑换码无效，请核对后重试");
+    return;
+  }
+  const merged = Array.from(new Set([...appState.unlockedPacks, ...unlocked]));
+  appState.unlockedPacks = merged;
+  safeSetItem("bb_unlocked_packs", JSON.stringify(merged));
+  document.getElementById("unlockModal").classList.add("hidden");
+  playTone("pop");
+  fireConfetti();
+
+  if (appState.pendingUnlockTarget === "gift" && merged.includes("gift")) {
+    openGiftBuilderModal();
+    generateAndShowGiftUrl(collectGiftPayloadFromForm());
+  } else {
+    appState.activePack = unlocked[0];
+    renderPackBars();
+    if (appState.step === "box") renderBoxSummary();
+    if (appState.activeTab === "eggs") renderEggsTab();
+    renderCoverMeta();
+    showToast(appState.lang === "en" ? "🎉 Unlocked! Enjoy your new pack!" : "🎉 激活成功！已为你解锁主题卡包");
+  }
+});
+
+document.getElementById("closeGiftBuilderBtn").addEventListener("click", () => {
+  document.getElementById("giftBuilderModal").classList.add("hidden");
+});
+document.getElementById("giftCouponsGrid").addEventListener("click", (ev) => {
+  const btn = ev.target.closest("[data-coupon-id]");
+  if (!btn) return;
+  const id = btn.dataset.couponId;
+  if (appState.selectedCouponIds.includes(id)) {
+    appState.selectedCouponIds = appState.selectedCouponIds.filter((x) => x !== id);
+  } else {
+    appState.selectedCouponIds.push(id);
+  }
+  renderGiftCouponsGrid();
+});
+document.getElementById("previewGiftBoxBtn").addEventListener("click", () => {
+  const payload = collectGiftPayloadFromForm();
+  document.getElementById("giftBuilderModal").classList.add("hidden");
+  openGiftLandingOverlay(payload, true);
+});
+document.getElementById("createGiftLinkBtn").addEventListener("click", () => {
+  const payload = collectGiftPayloadFromForm();
+  if (appState.unlockedPacks.includes("gift")) {
+    generateAndShowGiftUrl(payload);
+  } else {
+    document.getElementById("giftBuilderModal").classList.add("hidden");
+    openUnlockModal("gift");
+  }
+});
+document.getElementById("copyGiftUrlBtn").addEventListener("click", async () => {
+  const url = document.getElementById("giftShareUrlInput").value;
+  if (!url) return;
+  await copyTextWithFallback(url);
+  showToast(appState.lang === "en" ? "📋 Gift link copied!" : "📋 专属礼物链接已复制！");
+});
+document.getElementById("exitPreviewBtn").addEventListener("click", () => {
+  document.getElementById("giftLandingOverlay").classList.add("hidden");
+  document.getElementById("giftBuilderModal").classList.remove("hidden");
+});
+document.getElementById("unlockFromPreviewBtn").addEventListener("click", () => {
+  document.getElementById("giftLandingOverlay").classList.add("hidden");
+  if (appState.unlockedPacks.includes("gift")) {
+    openGiftBuilderModal();
+    generateAndShowGiftUrl(appState.pendingGiftPayload || collectGiftPayloadFromForm());
+  } else {
+    openUnlockModal("gift");
+  }
+});
+document.getElementById("unboxGiftNowBtn").addEventListener("click", () => {
+  const gift = appState.pendingGiftPayload;
+  if (!gift) return;
+  appState.activeGift = gift;
+  appState.playerA = gift.from;
+  appState.playerB = gift.to;
+  appState.seenDishIds.clear();
+  document.getElementById("giftLandingOverlay").classList.add("hidden");
+  switchTab("draw");
+  setStep("box");
+  renderCoverMeta();
+  renderVetoCards();
+});
+
+// 初始化语言、封面与礼物链接检测
+applyLanguage();
+try {
+  const giftParam = new URLSearchParams(location.search).get("gift");
+  if (giftParam) {
+    const decoded = decodeGiftPayload(giftParam);
+    if (decoded) {
+      if (decoded.lang === "en" || decoded.lang === "zh") {
+        appState.lang = decoded.lang;
+        applyLanguage();
+      }
+      openGiftLandingOverlay(decoded, false);
+    }
+  }
+} catch (_) {}
 
 document.getElementById("coverCoupleBadge").addEventListener("click", () => switchTab("profile"));
 document.getElementById("sidebarCoupleCard").addEventListener("click", () => switchTab("profile"));
