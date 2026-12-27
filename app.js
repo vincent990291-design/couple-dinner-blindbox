@@ -2256,6 +2256,51 @@ document.getElementById("unboxGiftNowBtn").addEventListener("click", () => {
   renderVetoCards();
 });
 
+function openPackPickerModal() {
+  const isEn = appState.lang === "en";
+  document.getElementById("packPickerTitle").textContent = isEn
+    ? "🍷 Pick 1 Date-Night Deck to Unlock"
+    : "🍷 选择你要解锁的 1 套主题卡包";
+  document.getElementById("packPickerSub").textContent = isEn
+    ? "Your license key is verified! Tap the deck you want to activate right now:"
+    : "你的兑换码已验证通过！请选择要立即解锁的 1 套卡包：";
+  document.getElementById("pickPackTipsyBtn").textContent = isEn
+    ? "🍷 Tipsy Date Deck — Flirty dares & confessions"
+    : "🍷 微醺升温包 — 暧昧真心话与互动签";
+  document.getElementById("pickPackMakeupBtn").textContent = isEn
+    ? "🕊️ Peace & Make-Up Deck — Zero-ego truce prompts"
+    : "🕊️ 吵架和好包 — 零尴尬破冰与抱抱签";
+  document.getElementById("pickPackAnnivBtn").textContent = isEn
+    ? "💍 Anniversary Deck — Milestone toasts & wishes"
+    : "💍 纪念日高甜包 — 仪式感许愿与浪漫签";
+  document.getElementById("packPickerModal").classList.remove("hidden");
+}
+
+function finalizeSinglePackChoice(packId) {
+  if (!["tipsy", "makeup", "anniv"].includes(packId)) return;
+  const merged = Array.from(new Set([...appState.unlockedPacks, packId]));
+  appState.unlockedPacks = merged;
+  safeSetItem("bb_unlocked_packs", JSON.stringify(merged));
+  appState.activePack = packId;
+  document.getElementById("packPickerModal").classList.add("hidden");
+  renderPackBars();
+  renderCoverMeta();
+  playTone("pop");
+  fireConfetti();
+  const p = THEME_PACKS[packId];
+  showToast(appState.lang === "en"
+    ? `🎉 Unlocked ${p ? p.nameEn : packId}!`
+    : `🎉 已成功解锁「${p ? p.nameZh : packId}」！`);
+}
+
+document.getElementById("closePackPickerBtn").addEventListener("click", () => {
+  document.getElementById("packPickerModal").classList.add("hidden");
+});
+document.getElementById("packPickerModal").addEventListener("click", (ev) => {
+  const btn = ev.target.closest("[data-pick-pack]");
+  if (btn) finalizeSinglePackChoice(btn.dataset.pickPack);
+});
+
 // 初始化语言、Gumroad 回跳一键激活与礼物链接检测
 applyLanguage();
 (async () => {
@@ -2263,8 +2308,12 @@ applyLanguage();
     const params = new URLSearchParams(location.search);
     const autoKey = params.get("key");
     if (autoKey && autoKey !== "__license_key__") {
-      const res = await verifyGumroadLicense(autoKey, "tipsy");
-      if (res.ok) {
+      const reqPack = params.get("pack");
+      const targetPack = ["tipsy", "makeup", "anniv"].includes(reqPack) ? reqPack : "__choose__";
+      const res = await verifyGumroadLicense(autoKey, targetPack);
+      if (res.ok && res.choosePack) {
+        openPackPickerModal();
+      } else if (res.ok) {
         const merged = Array.from(new Set([...appState.unlockedPacks, ...res.packs]));
         appState.unlockedPacks = merged;
         safeSetItem("bb_unlocked_packs", JSON.stringify(merged));
@@ -2278,6 +2327,7 @@ applyLanguage();
         showToast(appState.lang === "en" ? "❌ License key verification failed" : "❌ 激活码核销失败，请检查链接");
       }
       params.delete("key");
+      params.delete("pack");
       const cleanUrl = `${location.pathname}${params.toString() ? "?" + params.toString() : ""}`;
       history.replaceState(null, "", cleanUrl);
     }

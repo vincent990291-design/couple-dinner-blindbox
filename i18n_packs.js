@@ -27,8 +27,9 @@ function verifyLicenseCode(rawCode, targetPack = "tipsy") {
   if (!m) return null;
   const expected = (fnv1a32(`${m[1]}-${m[2]}:BB2027`) & 0xffff).toString(16).toUpperCase().padStart(4, "0");
   if (m[3] !== expected) return null;
-  if (m[1] === "BBVIP") return ["tipsy", "makeup", "anniv", "gift"];
-  return [targetPack === "gift" ? "tipsy" : (targetPack || "tipsy")];
+  if (m[1] === "BBVIP") return { isVip: true, packs: ["tipsy", "makeup", "anniv", "gift"] };
+  if (targetPack === "__choose__") return { isVip: false, choosePack: true, packs: [] };
+  return { isVip: false, packs: [targetPack === "gift" ? "tipsy" : (targetPack || "tipsy")] };
 }
 
 async function queryGumroadLicense(productId, licenseKey) {
@@ -50,12 +51,12 @@ async function verifyGumroadLicense(rawCode, targetPack = "tipsy") {
   const code = String(rawCode || "").trim();
   if (!code || code === "__license_key__") return { ok: false, reason: "invalid" };
 
-  const offlinePacks = verifyLicenseCode(code, targetPack);
-  if (offlinePacks) return { ok: true, packs: offlinePacks };
+  const offlineRes = verifyLicenseCode(code, targetPack);
+  if (offlineRes) return { ok: true, ...offlineRes };
 
   const checks = [
-    { id: MONETIZE_CONFIG.gumroadVipProductId, packs: ["tipsy", "makeup", "anniv", "gift"] },
-    { id: MONETIZE_CONFIG.gumroadPackProductId, packs: [targetPack === "gift" ? "tipsy" : (targetPack || "tipsy")] }
+    { id: MONETIZE_CONFIG.gumroadVipProductId, isVip: true, packs: ["tipsy", "makeup", "anniv", "gift"] },
+    { id: MONETIZE_CONFIG.gumroadPackProductId, isVip: false, packs: targetPack === "__choose__" ? [] : [targetPack === "gift" ? "tipsy" : (targetPack || "tipsy")] }
   ];
 
   for (const item of checks) {
@@ -69,7 +70,12 @@ async function verifyGumroadLicense(rawCode, targetPack = "tipsy") {
         if ((data.uses || 1) > MONETIZE_CONFIG.maxLicenseActivations) {
           return { ok: false, reason: "limit" };
         }
-        return { ok: true, packs: item.packs };
+        return {
+          ok: true,
+          isVip: item.isVip,
+          choosePack: !item.isVip && targetPack === "__choose__",
+          packs: item.packs
+        };
       }
     } catch (_) {
       return { ok: false, reason: "network" };
