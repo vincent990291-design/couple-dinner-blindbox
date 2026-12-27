@@ -37,11 +37,15 @@ function safeSetItem(key, val) {
           localStorage.setItem("bb_diary", JSON.stringify(appState.diary));
         }
         if (key !== "bb_diary") localStorage.setItem(key, val);
-        showToast("💡 本地存储接近上限，已自动清理较早的日记配图");
+        showToast(typeof appState !== "undefined" && appState.lang === "en"
+          ? "💡 Storage almost full — older meal photos were trimmed automatically"
+          : "💡 本地存储接近上限，已自动清理较早的日记配图");
         return true;
       } catch (_) {}
     }
-    showToast("💡 浏览器存储已满或处于无痕模式，本次修改仅在当前页生效");
+    showToast(typeof appState !== "undefined" && appState.lang === "en"
+      ? "💡 Browser storage is full or in Private Mode — changes apply to this tab only"
+      : "💡 浏览器存储已满或处于无痕模式，本次修改仅在当前页生效");
     return false;
   }
 }
@@ -266,18 +270,19 @@ function renderMusicButtons() {
 }
 
 function cycleMusicMode() {
+  const isEn = appState.lang === "en";
   if (appState.musicMode === "sfx") {
     appState.musicMode = "bgm";
     startBgm();
-    showToast("🎵 已开启樱花八音盒轻音乐 + 音效");
+    showToast(isEn ? "🎵 Cozy music-box BGM + sound effects ON" : "🎵 已开启樱花八音盒轻音乐 + 音效");
   } else if (appState.musicMode === "bgm") {
     appState.musicMode = "mute";
     stopBgm();
-    showToast("🔇 已静音");
+    showToast(isEn ? "🔇 Muted" : "🔇 已静音");
   } else {
     appState.musicMode = "sfx";
     stopBgm();
-    showToast("🔊 已开启拆盒音效");
+    showToast(isEn ? "🔊 Sound effects ON" : "🔊 已开启拆盒音效");
   }
   renderMusicButtons();
 }
@@ -509,7 +514,9 @@ function pickRandomDish() {
   let pool = getFilteredPool(false);
   if (!pool.length) {
     pool = getFilteredPool(true);
-    if (pool.length) showToast("💡 当前预算下无匹配菜品，已自动放宽预算~");
+    if (pool.length) showToast(appState.lang === "en"
+      ? "💡 No dishes in that exact budget — expanded budget automatically~"
+      : "💡 当前预算下无匹配菜品，已自动放宽预算~");
   }
   if (!pool.length) {
     pool = allDishes().filter((d) => !appState.taboos.some((t) => (d.taboos || []).includes(t)));
@@ -770,7 +777,7 @@ function resetDailyVeto() {
   saveDailyVeto(appState.vetoLeft);
   appState.rejectedDishes = [];
   renderVetoCards();
-  showToast("🔄 已手动重置今日两人的反悔卡！");
+  showToast(appState.lang === "en" ? "🔄 Both daily veto passes have been reset!" : "🔄 已手动重置今日两人的反悔卡！");
 }
 
 // ==========================================
@@ -828,7 +835,12 @@ function renderDiaryTab() {
 function renderMenuModal() {
   const dishes = allDishes();
   const customIdSet = new Set(appState.customDishes.map((x) => x.id));
-  document.getElementById("menuTotalCount").textContent = dishes.length;
+  const titleEl = document.getElementById("menuModalTitle");
+  if (titleEl) {
+    titleEl.innerHTML = appState.lang === "en"
+      ? `🍲 Full Dinner Menu (<span id="menuTotalCount">${dishes.length}</span>)`
+      : `🍲 全部必吃菜单（<span id="menuTotalCount">${dishes.length}</span> 道）`;
+  }
   const q = appState.menuSearch.trim().toLowerCase();
   const f = appState.menuFilter;
   const filtered = dishes.filter((d) => {
@@ -1357,13 +1369,14 @@ document.getElementById("redrawQuietBtn").addEventListener("click", () => {
 document.getElementById("favDishBtn").addEventListener("click", () => {
   const d = appState.currentDish;
   if (!d) return;
+  const isEn = appState.lang === "en";
   if (appState.favIds.includes(d.id)) {
     appState.favIds = appState.favIds.filter((id) => id !== d.id);
-    showToast("已移出红榜");
+    showToast(isEn ? "Removed from Favorites" : "已移出红榜");
   } else {
     appState.favIds.push(d.id);
     appState.blackIds = appState.blackIds.filter((id) => id !== d.id);
-    showToast("💗 已加入红榜，以后抽中概率翻倍！");
+    showToast(isEn ? "💗 Added to Favorites — 2× more likely to appear!" : "💗 已加入红榜，以后抽中概率翻倍！");
   }
   safeSetItem("bb_fav_ids", JSON.stringify(appState.favIds));
   safeSetItem("bb_black_ids", JSON.stringify(appState.blackIds));
@@ -1373,13 +1386,14 @@ document.getElementById("favDishBtn").addEventListener("click", () => {
 document.getElementById("blackDishBtn").addEventListener("click", () => {
   const d = appState.currentDish;
   if (!d) return;
+  const isEn = appState.lang === "en";
   if (appState.blackIds.includes(d.id)) {
     appState.blackIds = appState.blackIds.filter((id) => id !== d.id);
-    showToast("已移出黑榜");
+    showToast(isEn ? "Unblocked dish" : "已移出黑榜");
   } else {
     appState.blackIds.push(d.id);
     appState.favIds = appState.favIds.filter((id) => id !== d.id);
-    showToast("💣 已拉黑！以后盲盒会自动跳过这道菜");
+    showToast(isEn ? "💣 Blocked! We'll skip this dish from now on" : "💣 已拉黑！以后盲盒会自动跳过这道菜");
   }
   safeSetItem("bb_fav_ids", JSON.stringify(appState.favIds));
   safeSetItem("bb_black_ids", JSON.stringify(appState.blackIds));
@@ -1428,13 +1442,15 @@ document.getElementById("systemShareCardBtn").addEventListener("click", async ()
   try {
     const res = await fetch(appState.lastCardDataUrl);
     const blob = await res.blob();
-    const filename = `今晚吃啥盲盒-${(appState.lastShareDish || appState.currentDish)?.name || "结果卡"}.png`;
+    const isEn = appState.lang === "en";
+    const dishTitle = (appState.lastShareDish || appState.currentDish)?.name || (isEn ? "receipt" : "结果卡");
+    const filename = `${isEn ? "Dinner-Roulette" : "今晚吃啥盲盒"}-${dishTitle}.png`;
     const file = new File([blob], filename, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
         files: [file],
-        title: "今晚吃啥盲盒 · 3:4 晒图卡",
-        text: `今晚就吃「${(appState.lastShareDish || appState.currentDish)?.name || ""}」！`
+        title: isEn ? "Tonight's Dinner Roulette · Date Receipt" : "今晚吃啥盲盒 · 3:4 晒图卡",
+        text: isEn ? `Tonight's dinner pick: ${dishTitle}!` : `今晚就吃「${dishTitle}」！`
       });
     } else {
       document.getElementById("downloadCardBtn").click();
@@ -1479,12 +1495,13 @@ document.getElementById("addCustomEggBtn").addEventListener("click", () => {
   const input = document.getElementById("customEggInput");
   const text = input.value.trim();
   if (!text) return;
-  appState.customEggs.unshift({ id: Date.now(), text, rarity: "SSR", badge: "💗 专属彩蛋" });
+  const isEn = appState.lang === "en";
+  appState.customEggs.unshift({ id: Date.now(), text, rarity: "SSR", badge: isEn ? "💗 Custom Rule" : "💗 专属彩蛋" });
   safeSetItem("bb_custom_eggs", JSON.stringify(appState.customEggs));
   input.value = "";
   renderEggsTab();
   renderCoverMeta();
-  showToast("💗 已加入你们的专属彩蛋池！");
+  showToast(isEn ? "💗 Added to your custom table rules!" : "💗 已加入你们的专属彩蛋池！");
 });
 
 document.getElementById("eggListContainer").addEventListener("click", (ev) => {
@@ -1495,7 +1512,7 @@ document.getElementById("eggListContainer").addEventListener("click", (ev) => {
   safeSetItem("bb_custom_eggs", JSON.stringify(appState.customEggs));
   renderEggsTab();
   renderCoverMeta();
-  showToast("🗑️ 已移除该条专属彩蛋");
+  showToast(appState.lang === "en" ? "🗑️ Custom rule removed" : "🗑️ 已移除该条专属彩蛋");
 });
 
 document.getElementById("diaryListContainer").addEventListener("click", (ev) => {
@@ -1505,7 +1522,7 @@ document.getElementById("diaryListContainer").addEventListener("click", (ev) => 
     appState.diary = appState.diary.filter((x) => x.id !== id);
     safeSetItem("bb_diary", JSON.stringify(appState.diary));
     renderDiaryTab();
-    showToast("🗑️ 已删除该条干饭记录");
+    showToast(appState.lang === "en" ? "🗑️ History entry deleted" : "🗑️ 已删除该条干饭记录");
     return;
   }
   const shareBtn = ev.target.closest("[data-share-diary]");
@@ -1526,7 +1543,7 @@ document.getElementById("menuListContainer").addEventListener("click", (ev) => {
     appState.blackIds = appState.blackIds.filter((x) => x !== id);
     safeSetItem("bb_black_ids", JSON.stringify(appState.blackIds));
     renderMenuModal();
-    showToast("已移出黑榜");
+    showToast(appState.lang === "en" ? "Unblocked dish" : "已移出黑榜");
     return;
   }
   const delBtn = ev.target.closest("[data-del-dish]");
@@ -1537,7 +1554,7 @@ document.getElementById("menuListContainer").addEventListener("click", (ev) => {
     renderMenuModal();
     renderCustomDishManageList();
     renderCoverMeta();
-    showToast("🗑️ 已从盲盒池移除该菜品");
+    showToast(appState.lang === "en" ? "🗑️ Custom dish removed" : "🗑️ 已从盲盒池移除该菜品");
   }
 });
 
@@ -1552,15 +1569,16 @@ document.getElementById("eggFilterRow").addEventListener("click", (ev) => {
 
 // 我们 Tab
 document.getElementById("saveProfileBtn").addEventListener("click", () => {
-  const a = document.getElementById("inputNameA").value.trim() || "我";
-  const b = document.getElementById("inputNameB").value.trim() || "对象";
+  const isEn = appState.lang === "en";
+  const a = document.getElementById("inputNameA").value.trim() || (isEn ? "Me" : "我");
+  const b = document.getElementById("inputNameB").value.trim() || (isEn ? "Babe" : "对象");
   appState.playerA = a;
   appState.playerB = b;
   safeSetItem("bb_name_a", a);
   safeSetItem("bb_name_b", b);
   renderCoverMeta();
   renderVetoCards();
-  showToast(`💗 已更新情侣名片：${a} ♥ ${b}`);
+  showToast(isEn ? `💗 Saved couple profile: ${a} ♥ ${b}` : `💗 已更新情侣名片：${a} ♥ ${b}`);
 });
 
 document.getElementById("profileTabooRow").addEventListener("click", (ev) => {
@@ -1575,7 +1593,10 @@ document.getElementById("profileTabooRow").addEventListener("click", (ev) => {
   safeSetItem("bb_taboos", JSON.stringify(appState.taboos));
   renderProfileTaboos();
   if (appState.step === "box") renderBoxSummary();
-  showToast(appState.taboos.length ? "🚫 已更新忌口避雷档案" : "✨ 已清空忌口限制");
+  const isEn = appState.lang === "en";
+  showToast(appState.taboos.length
+    ? (isEn ? "🚫 Updated permanent food no-gos" : "🚫 已更新忌口避雷档案")
+    : (isEn ? "✨ Cleared all food no-gos" : "✨ 已清空忌口限制"));
 });
 
 document.getElementById("addCustomDishBtn").addEventListener("click", () => {
@@ -1603,7 +1624,7 @@ document.getElementById("addCustomDishBtn").addEventListener("click", () => {
   nameInput.value = "";
   renderCustomDishManageList();
   renderCoverMeta();
-  showToast(`🍲 「${name}」已加入盲盒池！`);
+  showToast(appState.lang === "en" ? `🍲 "${name}" added to your dinner pool!` : `🍲 「${name}」已加入盲盒池！`);
 });
 
 document.getElementById("customDishManageList").addEventListener("click", (ev) => {
@@ -1614,7 +1635,7 @@ document.getElementById("customDishManageList").addEventListener("click", (ev) =
   safeSetItem("bb_custom_dishes", JSON.stringify(appState.customDishes));
   renderCustomDishManageList();
   renderCoverMeta();
-  showToast("🗑️ 已移除该自定义菜品");
+  showToast(appState.lang === "en" ? "🗑️ Custom dish removed" : "🗑️ 已移除该自定义菜品");
 });
 
 document.getElementById("musicToggleBtn").addEventListener("click", cycleMusicMode);
@@ -1642,7 +1663,9 @@ document.getElementById("menuFilterRow").addEventListener("click", (ev) => {
 
 document.getElementById("openEggsFromCoverBtn").addEventListener("click", () => switchTab("eggs"));
 document.getElementById("vetoRuleInfoBtn").addEventListener("click", () => {
-  showToast("🙅 抽到不喜欢的菜，每人每天有 1 次达咩反悔换菜机会！");
+  showToast(appState.lang === "en"
+    ? "🙅 Each of you gets 1 Daily Veto Pass to swap a dish — try twice and get roasted!"
+    : "🙅 抽到不喜欢的菜，每人每天有 1 次达咩反悔换菜机会！");
 });
 
 document.getElementById("inlineResetVetoBtn").addEventListener("click", resetDailyVeto);
@@ -1666,19 +1689,20 @@ document.getElementById("diaryPhotoInput").addEventListener("change", (ev) => {
   });
 });
 document.getElementById("saveDiaryEntryBtn").addEventListener("click", () => {
+  const isEn = appState.lang === "en";
   const dishName = document.getElementById("diaryDishInput").value.trim();
   if (!dishName) {
-    showToast("先写一下今天吃了啥呀~");
+    showToast(isEn ? "Type what you ate tonight first~" : "先写一下今天吃了啥呀~");
     return;
   }
-  const note = document.getElementById("diaryNoteInput").value.trim() || "一起干饭最开心 💗";
+  const note = document.getElementById("diaryNoteInput").value.trim() || (isEn ? "Best dinner date together 💗" : "一起干饭最开心 💗");
   const now = new Date();
   const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   appState.diary.unshift({
     id: Date.now(),
     dateStr,
-    dish: { id: Date.now(), name: dishName, desc: note, mode: "dineout", flavor: "all", emoji: "🍽️", tag: "干饭打卡" },
-    egg: { id: 0, text: note, rarity: "SSR", badge: "📖 手动打卡" },
+    dish: { id: Date.now(), name: dishName, desc: note, mode: "dineout", flavor: "all", emoji: "🍽️", tag: isEn ? "Date Log" : "干饭打卡" },
+    egg: { id: 0, text: note, rarity: "SSR", badge: isEn ? "📖 Logged Meal" : "📖 手动打卡" },
     photo: appState.pendingDiaryPhoto,
     vetoes: []
   });
@@ -1686,7 +1710,7 @@ document.getElementById("saveDiaryEntryBtn").addEventListener("click", () => {
   safeSetItem("bb_diary", JSON.stringify(appState.diary));
   document.getElementById("addDiaryModal").classList.add("hidden");
   renderDiaryTab();
-  showToast("📖 已记录进干饭日记！");
+  showToast(isEn ? "📖 Saved to Date-Night History!" : "📖 已记录进干饭日记！");
 });
 
 document.getElementById("uploadAvatarA").addEventListener("change", (ev) => {
@@ -1698,7 +1722,7 @@ document.getElementById("uploadAvatarA").addEventListener("change", (ev) => {
     renderProfileAvatars();
     renderCoverMeta();
     renderVetoCards();
-    showToast("📷 已换上玩家 A 的专属头像！");
+    showToast(appState.lang === "en" ? `📷 Updated ${appState.playerA}'s photo!` : "📷 已换上玩家 A 的专属头像！");
   });
 });
 document.getElementById("uploadAvatarB").addEventListener("change", (ev) => {
@@ -1710,7 +1734,7 @@ document.getElementById("uploadAvatarB").addEventListener("change", (ev) => {
     renderProfileAvatars();
     renderCoverMeta();
     renderVetoCards();
-    showToast("📷 已换上玩家 B 的专属头像！");
+    showToast(appState.lang === "en" ? `📷 Updated ${appState.playerB}'s photo!` : "📷 已换上玩家 B 的专属头像！");
   });
 });
 
@@ -1807,6 +1831,38 @@ function applyLanguage() {
   document.getElementById("customEggInput").placeholder = t("addEggPlaceholder");
   document.getElementById("customDishName").placeholder = t("addDishPlaceholder");
   document.getElementById("menuSearchInput").placeholder = t("menuSearchPlaceholder");
+  document.getElementById("inputNameA").placeholder = isEn ? "e.g. Me / Alex" : "例如：我 / 宝宝";
+  document.getElementById("inputNameB").placeholder = isEn ? "e.g. Babe / Mia" : "例如：对象 / 猪猪";
+  document.getElementById("diaryDishInput").placeholder = isEn ? "e.g. Truffle Burger & Milkshake" : "例如：楼下牛油火锅 + 冰粉";
+  document.getElementById("diaryNoteInput").placeholder = isEn ? "e.g. Babe paid, 10/10 date night!" : "例如：对象买单，超级满足的一天！";
+  document.getElementById("giftDaysInput").placeholder = isEn ? "New Year's Eve 2027 · Day 365" : "2027 跨年限定 · 第 365 天";
+  document.getElementById("giftNoteInput").placeholder = isEn ? "Write an inside joke or sweet love note..." : "写一句只有你们懂的话...";
+  document.getElementById("giftDishesInput").placeholder = isEn ? "Truffle Pasta, Korean Fried Chicken, Crème Brûlée" : "M9和牛寿喜锅, 重庆老火锅, 焦糖布丁";
+
+  document.getElementById("sidebarCoupleCard").title = isEn ? "Edit couple names & avatars" : "点击修改昵称和头像";
+  document.getElementById("coverCoupleBadge").title = isEn ? "Edit couple names" : "点击去修改昵称";
+  document.getElementById("coverHeroBox").title = isEn ? "Tap to preview another combo" : "点一下换一组悬念";
+  const heroImg = document.getElementById("coverHeroImg");
+  if (heroImg) heroImg.alt = isEn ? "Tonight's Dinner Roulette cover illustration" : "今晚吃啥呀少女漫封面";
+  const musicBtn = document.getElementById("musicToggleBtn");
+  const musicTip = isEn ? "Toggle music & sound effects" : "轻音乐与音效开关";
+  musicBtn.title = musicTip;
+  musicBtn.setAttribute("aria-label", musicTip);
+  document.getElementById("sharePreviewImg").alt = isEn ? "Tonight's Dinner Roulette Date Receipt" : "今晚吃啥盲盒 3:4 晒图结果卡";
+
+  const menuTitleEl = document.getElementById("menuModalTitle");
+  if (menuTitleEl) {
+    const cnt = allDishes().length;
+    menuTitleEl.innerHTML = isEn
+      ? `🍲 Full Dinner Menu (<span id="menuTotalCount">${cnt}</span>)`
+      : `🍲 全部必吃菜单（<span id="menuTotalCount">${cnt}</span> 道）`;
+  }
+  document.getElementById("addDiaryModalTitle").textContent = isEn ? "📖 Log a Date-Night Meal" : "📖 记一顿我们的干饭日记";
+  document.getElementById("diaryDishLabel").textContent = isEn ? "What did we eat?" : "今天吃了什么？";
+  document.getElementById("diaryNoteLabel").textContent = isEn ? "Quick note / who treated?" : "一句打卡记录 / 谁买的单";
+  document.getElementById("diaryPhotoLabel").textContent = isEn ? "Add a food or selfie photo (optional)" : "上传美食/合照照片（可选）";
+  document.getElementById("diaryPhotoBtnText").textContent = isEn ? "📷 Choose Photo" : "📷 选择照片";
+  document.getElementById("saveDiaryEntryBtn").textContent = isEn ? "Save to History" : "保存进干饭日记";
 
   const modeOpts = document.getElementById("customDishMode").options;
   modeOpts[0].textContent = modeLabel("delivery");

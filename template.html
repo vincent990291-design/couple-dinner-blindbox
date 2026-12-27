@@ -19,10 +19,12 @@
   <meta property="og:image" content="https://vincent990291-design.github.io/couple-dinner-blindbox/assets/og-cover.png" />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="720" />
+  <meta property="og:image:alt" content="Tonight's Dinner Roulette — Playful Date-Night Web Game for Couples" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Tonight's Dinner Roulette 🍓 Date-Night Game" />
   <meta name="twitter:description" content="End 'Idk, you pick' — spin dinner + cheeky date-night rules right in your browser. Free to try, zero app download." />
   <meta name="twitter:image" content="https://vincent990291-design.github.io/couple-dinner-blindbox/assets/og-cover.png" />
+  <meta name="twitter:image:alt" content="Tonight's Dinner Roulette — Playful Date-Night Web Game for Couples" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -40,7 +42,7 @@
         </div>
       </div>
 
-      <button class="sb-couple-card" id="sidebarCoupleCard" title="点击修改昵称和头像">🐻 我 ♥ 🐰 对象</button>
+      <button class="sb-couple-card" id="sidebarCoupleCard" title="Edit couple names & avatars">🐻 Me ♥ 🐰 Babe</button>
 
       <nav class="sb-nav" id="desktopNav">
         <button class="sidebar-tab active" data-tab="draw"><span>🎀</span><span data-i18n="navDraw">拆盲盒</span></button>
@@ -64,17 +66,17 @@
       <section class="tab-view" id="tabDraw">
         <!-- Step 0: 全屏粉色少女动漫封面 -->
         <div class="step-pane anime-cover-pane" id="stepCover">
-          <div class="anime-cover-bg-wrap" id="coverHeroBox" title="点一下换一组悬念">
-            <img src="assets/cover-anime.png" class="anime-cover-bg" alt="今晚吃啥呀少女漫封面" />
+          <div class="anime-cover-bg-wrap" id="coverHeroBox" title="Tap to preview another combo">
+            <img src="assets/cover-anime.png" class="anime-cover-bg" id="coverHeroImg" alt="Tonight's Dinner Roulette cover illustration" />
             <div class="anime-cover-scrim"></div>
           </div>
 
           <div class="anime-cover-content">
             <div class="poster-top-bar">
-              <button class="couple-pill" id="coverCoupleBadge" title="点击去修改昵称">🐻 我 ♥ 🐰 对象</button>
+              <button class="couple-pill" id="coverCoupleBadge" title="Edit couple names">🐻 Me ♥ 🐰 Babe</button>
               <div class="top-bar-right">
                 <button class="lang-pill-btn" id="langToggleBtn" type="button" aria-label="Switch Language" data-i18n="langBtn">🌐 EN</button>
-                <button class="music-fab" id="musicToggleBtn" title="轻音乐与音效开关" aria-label="轻音乐与音效开关"><span class="music-fab-icon" id="musicFabIcon">🔊</span></button>
+                <button class="music-fab" id="musicToggleBtn" title="Toggle music & sound effects" aria-label="Toggle music & sound effects"><span class="music-fab-icon" id="musicFabIcon">🔊</span></button>
               </div>
             </div>
 
@@ -201,7 +203,7 @@
           <div class="pack-bar" id="boxPackBar" role="group" aria-label="Theme Packs"></div>
           <div class="selected-summary" id="selectedSummary">🛵 外卖 · 🌶️ 过瘾香辣 · 8 道候选</div>
           <div class="box-constraint-bar" id="boxConstraintBar">
-            <div class="budget-pills" id="boxBudgetRow" role="group" aria-label="本局预算筛选">
+            <div class="budget-pills" id="boxBudgetRow" role="group" aria-label="Budget filter">
               <button class="chip active" data-budget="all">不限预算</button>
               <button class="chip" data-budget="low">💸 ≤40</button>
               <button class="chip" data-budget="mid">🍽️ 40-100</button>
@@ -335,7 +337,7 @@
         <div class="card">
           <div class="card-title" data-i18n="addEggTitle">➕ 添加你们的专属彩蛋</div>
           <div class="inline-form">
-            <input type="text" id="customEggInput" maxlength="48" placeholder="例如：输的人给对方捏肩 10 分钟" aria-label="添加专属彩蛋" />
+            <input type="text" id="customEggInput" maxlength="48" placeholder="e.g. Loser gives a 10-min shoulder massage" aria-label="Add custom table rule" />
             <button class="mini-primary-btn" id="addCustomEggBtn" data-i18n="addEggBtn">添加</button>
           </div>
         </div>
@@ -375,7 +377,7 @@
             <label for="inputNameA" data-i18n="labelPlayerA">玩家 A 昵称与头像</label>
             <div class="profile-edit-row">
               <div class="avatar-preview" id="avatarPreviewA">🐻</div>
-              <input type="text" id="inputNameA" maxlength="10" placeholder="例如：我 / 宝宝" style="flex:1;" />
+              <input type="text" id="inputNameA" maxlength="10" placeholder="e.g. Me / Alex" style="flex:1;" />
               <label class="upload-avatar-btn" id="uploadAvatarLabelA">
                 📷 传头像
                 <input type="file" id="uploadAvatarA" accept="image/*" style="display:none" />
@@ -387,7 +389,7 @@
             <label for="inputNameB" data-i18n="labelPlayerB">玩家 B 昵称与头像</label>
             <div class="profile-edit-row">
               <div class="avatar-preview" id="avatarPreviewB">🐰</div>
-              <input type="text" id="inputNameB" maxlength="10" placeholder="例如：对象 / 猪猪" style="flex:1;" />
+              <input type="text" id="inputNameB" maxlength="10" placeholder="e.g. Babe / Mia" style="flex:1;" />
               <label class="upload-avatar-btn" id="uploadAvatarLabelB">
                 📷 传头像
                 <input type="file" id="uploadAvatarB" accept="image/*" style="display:none" />
@@ -407,20 +409,20 @@
         <div class="card">
           <div class="card-title" data-i18n="addDishTitle">🍲 往盲盒里加菜</div>
           <div class="input-group">
-            <input type="text" id="customDishName" maxlength="24" placeholder="想吃的菜或店名，如：楼下脆皮烤鸭" aria-label="自定义菜名" />
+            <input type="text" id="customDishName" maxlength="24" placeholder="Favorite spot or dish, e.g. Spicy Ramen" aria-label="Custom dish name" />
           </div>
           <div class="row-3">
-            <select id="customDishMode" aria-label="用餐方式">
-              <option value="delivery">🛵 外卖</option>
-              <option value="dineout">🥢 出去吃</option>
-              <option value="cook">🍳 自己做</option>
+            <select id="customDishMode" aria-label="Dining mode">
+              <option value="delivery">🛵 Delivery</option>
+              <option value="dineout">🥢 Dine Out</option>
+              <option value="cook">🍳 Cook</option>
             </select>
-            <select id="customDishFlavor" aria-label="菜品口味">
-              <option value="spicy">🌶️ 想吃辣</option>
-              <option value="light">🥬 清淡</option>
-              <option value="indulgent">🍔 放纵餐</option>
+            <select id="customDishFlavor" aria-label="Flavor vibe">
+              <option value="spicy">🌶️ Spicy</option>
+              <option value="light">🥬 Light</option>
+              <option value="indulgent">🍔 Comfort</option>
             </select>
-            <select id="customDishBudget" aria-label="人均预算">
+            <select id="customDishBudget" aria-label="Budget">
               <option value="low">💸 ≤40</option>
               <option value="mid" selected>🍽️ 40-100</option>
               <option value="high">🥂 100+</option>
@@ -469,10 +471,10 @@
   <div class="modal-backdrop hidden" id="menuModal">
     <div class="modal-card menu-modal-card">
       <div class="share-modal-head">
-        <h3>🍲 全部必吃菜单（<span id="menuTotalCount">72</span> 道）</h3>
-        <button class="close-x-btn" id="closeMenuBtn">✕</button>
+        <h3 id="menuModalTitle">🍲 Full Dinner Menu (<span id="menuTotalCount">54</span>)</h3>
+        <button class="close-x-btn" id="closeMenuBtn" aria-label="Close">✕</button>
       </div>
-      <input type="text" id="menuSearchInput" class="menu-search" placeholder="🔍 搜菜名或口味，如：火锅、芝士、小龙虾..." aria-label="搜索必吃菜单" />
+      <input type="text" id="menuSearchInput" class="menu-search" placeholder="🔍 Search dish or craving, e.g. pasta, steak, tacos..." aria-label="Search menu" />
       <div class="filter-pills" id="menuFilterRow" style="margin-bottom:10px;">
         <button class="chip active" data-filter="all">全部</button>
         <button class="chip" data-filter="delivery">🛵 外卖</button>
@@ -492,26 +494,26 @@
   <div class="modal-backdrop hidden" id="addDiaryModal">
     <div class="modal-card">
       <div class="share-modal-head" style="margin-bottom:10px;">
-        <h3>📖 记一顿我们的干饭日记</h3>
-        <button class="close-x-btn" id="closeAddDiaryBtn">✕</button>
+        <h3 id="addDiaryModalTitle">📖 Log a Date-Night Meal</h3>
+        <button class="close-x-btn" id="closeAddDiaryBtn" aria-label="Close">✕</button>
       </div>
       <div class="input-group">
-        <label for="diaryDishInput">今天吃了什么？</label>
-        <input type="text" id="diaryDishInput" maxlength="28" placeholder="例如：楼下牛油火锅 + 冰粉" />
+        <label for="diaryDishInput" id="diaryDishLabel">What did we eat?</label>
+        <input type="text" id="diaryDishInput" maxlength="28" placeholder="e.g. Truffle Burger & Milkshake" />
       </div>
       <div class="input-group">
-        <label for="diaryNoteInput">一句打卡记录 / 谁买的单</label>
-        <input type="text" id="diaryNoteInput" maxlength="48" placeholder="例如：对象买单，超级满足的一天！" />
+        <label for="diaryNoteInput" id="diaryNoteLabel">Quick note / who treated?</label>
+        <input type="text" id="diaryNoteInput" maxlength="48" placeholder="e.g. Babe paid, 10/10 date night!" />
       </div>
       <div class="input-group">
-        <div class="input-label">上传美食/合照照片（可选）</div>
-        <label class="upload-diary-photo-btn">
-          📷 选择照片
+        <div class="input-label" id="diaryPhotoLabel">Add a food or selfie photo (optional)</div>
+        <label class="upload-diary-photo-btn" id="diaryPhotoBtnLabel">
+          <span id="diaryPhotoBtnText">📷 Choose Photo</span>
           <input type="file" id="diaryPhotoInput" accept="image/*" style="display:none" />
         </label>
-        <img id="diaryPhotoPreview" class="diary-photo-preview hidden" alt="预览" />
+        <img id="diaryPhotoPreview" class="diary-photo-preview hidden" alt="Preview" />
       </div>
-      <button class="cta-primary" id="saveDiaryEntryBtn">保存进干饭日记</button>
+      <button class="cta-primary" id="saveDiaryEntryBtn">Save to History</button>
     </div>
   </div>
 
@@ -524,7 +526,7 @@
       </div>
       <p class="share-tip" data-i18n="shareTip">iPhone 可长按图片存相册，或点下方按钮下载/复制配文发小红书~</p>
       <div class="share-preview-wrap">
-        <img id="sharePreviewImg" alt="今晚吃啥盲盒 3:4 晒图结果卡" />
+        <img id="sharePreviewImg" alt="Tonight's Dinner Roulette Date Receipt" />
       </div>
       <div class="share-modal-actions">
         <button class="cta-primary hidden" id="systemShareCardBtn" type="button" data-i18n="systemShareBtn">📲 系统分享 / 存手机相册</button>
@@ -585,15 +587,15 @@
       </div>
       <div class="input-group">
         <label for="giftDaysInput" id="giftDaysLabel">纪念标签（如：在一起 365 天 / 2027 跨年）</label>
-        <input type="text" id="giftDaysInput" maxlength="24" placeholder="2027 跨年限定 · 第 365 天" />
+        <input type="text" id="giftDaysInput" maxlength="24" placeholder="New Year's Eve 2027 · Day 365" />
       </div>
       <div class="input-group">
         <label for="giftNoteInput" id="giftNoteLabel">开盒情话寄语</label>
-        <textarea id="giftNoteInput" rows="2" maxlength="110" placeholder="写一句只有你们懂的话..."></textarea>
+        <textarea id="giftNoteInput" rows="2" maxlength="110" placeholder="Write an inside joke or sweet love note..."></textarea>
       </div>
       <div class="input-group">
         <label for="giftDishesInput" id="giftDishesLabel">TA 最爱吃的菜（逗号分隔）</label>
-        <input type="text" id="giftDishesInput" maxlength="120" placeholder="M9和牛寿喜锅, 重庆老火锅, 焦糖布丁" />
+        <input type="text" id="giftDishesInput" maxlength="120" placeholder="Truffle Pasta, Korean Fried Chicken, Crème Brûlée" />
       </div>
       <div class="input-group">
         <div class="input-label" id="giftCouponsLabel">勾选送给 TA 的宠溺特权券</div>
