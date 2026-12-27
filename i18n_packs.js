@@ -232,9 +232,11 @@ const THEME_PACKS = {
       { id: 303, badge: "🍷 Drink Rule", rarity: "NORMAL", text: "Clink glasses and lock eyes for 5 seconds — first one to blink takes two sips." },
       { id: 304, badge: "🔥 Heat Check", rarity: "SSR", text: "Rate your partner's outfit tonight 1–10 and kiss them once for every point over 8." },
       { id: 305, badge: "🍷 Confession", rarity: "CHAOS", text: "Share a saved photo of us you secretly look at when we're apart — or take a sip!" },
-      { id: 306, badge: "🔥 Dare Card", rarity: "SSR", text: "Let your partner post a 1-word cryptic story on your IG/Moments, or drink." },
+      { id: 306, badge: "🔥 Dare Card", rarity: "SSR", text: "Let your partner post a 1-word cryptic story on your IG Story, or finish half your drink." },
       { id: 307, badge: "🍷 Wild Card", rarity: "NORMAL", text: "Switch drinks for the rest of dinner — if you refuse, you cover the bar tab." },
-      { id: 308, badge: "🔥 Slow Burn", rarity: "SSR", text: "Hold hands across the table for the next 10 minutes without letting go once." }
+      { id: 308, badge: "🔥 Slow Burn", rarity: "SSR", text: "Hold hands across the table for the next 10 minutes without letting go once." },
+      { id: 309, badge: "🔥 Lip Read", rarity: "SSR", text: "Phones down: mouth a secret 3-word compliment with no sound — wrong guess takes a sip!" },
+      { id: 310, badge: "🍷 Dessert Bet", rarity: "CHAOS", text: "Guess what your partner wants for dessert — nail it and they feed you, miss it and you're buying." }
     ],
     eggsZh: [
       { id: 301, badge: "🍷 微醺真心话", rarity: "SSR", text: "喝一口酒，坦白你当初到底是什么瞬间对我心动的（不许敷衍）" },
@@ -244,17 +246,19 @@ const THEME_PACKS = {
       { id: 305, badge: "🍷 相册秘密", rarity: "CHAOS", text: "翻出手机里一张偷偷保存的对方照片，不给看就罚喝一杯" },
       { id: 306, badge: "🔥 社死免死", rarity: "SSR", text: "让对方在你的朋友圈/IG发一条神秘表情，不然今晚甜品和酒归你买单" },
       { id: 307, badge: "🍷 交杯酒", rarity: "NORMAL", text: "剩下的饮料/酒交换喝完，拒绝的话直接加点一份下酒菜请客" },
-      { id: 308, badge: "🔥 牵手令", rarity: "SSR", text: "接下来 10 分钟餐桌下必须一直十指紧扣，松开一次亲一下" }
+      { id: 308, badge: "🔥 牵手令", rarity: "SSR", text: "接下来 10 分钟餐桌下必须一直十指紧扣，松开一次亲一下" },
+      { id: 309, badge: "🔥 无声唇语", rarity: "SSR", text: "放下手机无声对口型说一句情话，对方没猜中就一起抿一口酒" },
+      { id: 310, badge: "🍷 甜品赌局", rarity: "CHAOS", text: "盲猜对方今晚最想点哪道甜品，猜中让 TA 喂你第一口，猜错归你买单" }
     ]
   },
   makeup: {
     id: "makeup",
     priceEn: "$3.99",
     priceZh: "¥9.9",
-    nameEn: "🥺 Make-Up",
+    nameEn: "🥺 Peace & Make-Up",
     nameZh: "🥺 吵架破冰",
-    descEn: "Zero-ego truce & hug-it-out cards to end any cold war over dinner",
-    descZh: "专治冷战嘴硬！不丢面子的给台阶和好签，吃顿饭就把架吵散",
+    descEn: "10 zero-ego truce & hug-it-out cards to melt away any tiff over dinner",
+    descZh: "10 张不丢面子的给台阶和好签，吃顿饭就把冷战哄好",
     previewEn: [
       { badge: "🏳️ Instant Truce", text: "Whoever pulled this card gets a 10-second silent hug — no arguing allowed during the hug." },
       { badge: "🍦 Peace Offering", text: "Both name 1 tiny thing we actually agree on right now, then order shared ice cream." }
@@ -271,7 +275,9 @@ const THEME_PACKS = {
       { id: 405, badge: "🧋 Sweetener", rarity: "NORMAL", text: "Full-sugar boba or milkshake duty tonight goes to whoever frowned first today." },
       { id: 406, badge: "💗 Safe Word", rarity: "SSR", text: "Say 'Dinner Truce!' — all cold-war rules pause until tomorrow morning." },
       { id: 407, badge: "🎧 Cooldown", rarity: "NORMAL", text: "Pick one nostalgic song from your early dating days and listen together while eating." },
-      { id: 408, badge: "🧸 Soft Landing", rarity: "SSR", text: "Trade a pinky promise: no going to sleep mad tonight, feed each other the last bite." }
+      { id: 408, badge: "🧸 Soft Landing", rarity: "SSR", text: "Trade a pinky promise: no going to sleep mad tonight, feed each other the last bite." },
+      { id: 409, badge: "🏳️ Blame Hangry", rarity: "SSR", text: "Officially blame earlier tension on 'being hangry' — clink forks and start the evening fresh." },
+      { id: 410, badge: "🫶 Tiny Appreciation", rarity: "NORMAL", text: "Each share 1 small thing your partner did this week that you appreciated." }
     ],
     eggsZh: [
       { id: 401, badge: "🏳️ 停战抱抱券", rarity: "SSR", text: "抽到这张立刻无条件抱对方 10 秒，期间不准翻旧账、不准说“但是”" },
@@ -281,7 +287,9 @@ const THEME_PACKS = {
       { id: 405, badge: "🧋 甜度补给", rarity: "NORMAL", text: "今天谁先冷战/生闷气超过 1 小时，谁负责点两杯全糖奶茶顺顺毛" },
       { id: 406, badge: "💗 和好暗号", rarity: "SSR", text: "喊出暗号「干饭休战！」——今晚一切不开心全部暂停到明天再说" },
       { id: 407, badge: "🎧 共同回忆", rarity: "NORMAL", text: "边吃边放一首刚谈恋爱时常听的歌，回想一下当初有多喜欢彼此" },
-      { id: 408, badge: "🧸 睡前约定", rarity: "SSR", text: "拉钩盖章：今晚绝不带着气睡觉，最后一口美食必须喂给对方吃" }
+      { id: 408, badge: "🧸 睡前约定", rarity: "SSR", text: "拉钩盖章：今晚绝不带着气睡觉，最后一口美食必须喂给对方吃" },
+      { id: 409, badge: "🏳️ 全怪肚子饿", rarity: "SSR", text: "正式宣布刚才的不开心全怪“饿迷糊了”——碰个杯今晚重新开局" },
+      { id: 410, badge: "🫶 小事夸夸", rarity: "NORMAL", text: "轮流说出这周对方做过的一件让你心里暖了一下但没说出口的小事" }
     ]
   },
   anniv: {
@@ -290,8 +298,8 @@ const THEME_PACKS = {
     priceZh: "¥9.9",
     nameEn: "🥂 Anniversary",
     nameZh: "🥂 纪念日高甜",
-    descEn: "High-ceremony date rituals, bucket-list prompts & milestone toasts",
-    descZh: "高甜仪式感约会签：年度回顾、许愿清单与电影感纪念日碰杯",
+    descEn: "10 romantic milestone toasts, bucket-list wishes & date-night rituals",
+    descZh: "10 张高甜仪式感约会签：年度回顾、许愿清单与纪念日碰杯",
     previewEn: [
       { badge: "🥂 Milestone Toast", text: "Name your favorite memory of us from this past year before taking the first sip." },
       { badge: "✨ Bucket List", text: "Pick one city or restaurant we MUST visit together in the next 12 months." }
@@ -303,22 +311,26 @@ const THEME_PACKS = {
     eggsEn: [
       { id: 501, badge: "🥂 Milestone Toast", rarity: "SSR", text: "Name your favorite memory of us from this past year before taking your first sip." },
       { id: 502, badge: "✨ Bucket List", rarity: "SSR", text: "Pick one city or dream restaurant we MUST visit together in the next 12 months." },
-      { id: 503, badge: "📸 Time Capsule", rarity: "NORMAL", text: "Take a Polaroid-style selfie right now and save our 3:4 card as tonight's keepsake." },
+      { id: 503, badge: "📸 Time Capsule", rarity: "NORMAL", text: "Snap a cute date-night selfie right now and tap 'Save Date Receipt' as tonight's keepsake." },
       { id: 504, badge: "💌 Future Letter", rarity: "SSR", text: "Tell each other one thing you're excited to experience together next year." },
       { id: 505, badge: "💐 Extra Treat", rarity: "SSR", text: "Upgrade tonight with dessert or flowers — zero budget guilt on milestone nights!" },
       { id: 506, badge: "🌙 Slow Walk", rarity: "NORMAL", text: "No rushing home: take the scenic route and hold hands the entire walk back." },
       { id: 507, badge: "🎁 Surprise Wish", rarity: "SSR", text: "Grant your partner 1 small wish they can redeem anytime this month." },
-      { id: 508, badge: "🎆 Forever Stamp", rarity: "SSR", text: "Clink glasses for surviving another chapter together — here's to 100 more!" }
+      { id: 508, badge: "🎆 Forever Stamp", rarity: "SSR", text: "Clink glasses for surviving another chapter together — here's to 100 more!" },
+      { id: 509, badge: "🥂 First-Date Rewind", rarity: "SSR", text: "Confess what you secretly thought during our very first date — no editing allowed!" },
+      { id: 510, badge: "💫 5-Year Snapshot", rarity: "SSR", text: "Describe our dream Sunday dinner 5 years from now — down to the city and what's cooking." }
     ],
     eggsZh: [
       { id: 501, badge: "🥂 年度碰杯", rarity: "SSR", text: "喝第一口前，各自说出过去一年里和对方最难忘的一个瞬间" },
       { id: 502, badge: "✨ 愿望清单", rarity: "SSR", text: "趁着今天纪念日，一起约定未来 12 个月必须去打卡的一座城市或一家店" },
-      { id: 503, badge: "📸 时光胶囊", rarity: "NORMAL", text: "立刻自拍一张纪念合照，并把今晚的 3:4 盲盒晒图卡存进相册" },
+      { id: 503, badge: "📸 时光胶囊", rarity: "NORMAL", text: "立刻自拍一张纪念合照，并把今晚的盲盒晒图卡存进相册" },
       { id: 504, badge: "💌 明年之约", rarity: "SSR", text: "认真对对方说一句：明年最想和你一起完成的一件小事" },
       { id: 505, badge: "💐 仪式加码", rarity: "SSR", text: "纪念日豁免预算！今晚必须加一份平时舍不得点的甜品或小束鲜花" },
       { id: 506, badge: "🌙 慢步约会", rarity: "NORMAL", text: "吃完不急着回家打车，绕远路牵手散步 20 分钟聊聊心里话" },
       { id: 507, badge: "🎁 愿望特权", rarity: "SSR", text: "当场送给对方 1 个「本月无条件兑现的小愿望」特权名额" },
-      { id: 508, badge: "🎆 跨年锁死", rarity: "SSR", text: "为又好好相爱的一年碰杯！下一个纪念日也要坐在一起吃大餐" }
+      { id: 508, badge: "🎆 跨年锁死", rarity: "SSR", text: "为又好好相爱的一年碰杯！下一个纪念日也要坐在一起吃大餐" },
+      { id: 509, badge: "🥂 初见回忆杀", rarity: "SSR", text: "老实交代我们第一次约会那天，你心里是怎么偷偷评价我的？" },
+      { id: 510, badge: "💫 五年之后", rarity: "SSR", text: "一起描绘 5 年后的某个周日傍晚：我们在哪座城市、吃着什么晚餐？" }
     ]
   }
 };
@@ -328,7 +340,7 @@ const GIFT_COUPON_PRESETS = [
   { id: "c2", badgeEn: "💸 Dinner 100% On Me", badgeZh: "💸 跨年大餐全额买单券", textEn: "Tonight's entire bill (plus dessert!) is 100% on me — order whatever you crave.", textZh: "今晚这顿（含甜品饮料）全额由我买单，想吃啥尽管点！" },
   { id: "c3", badgeEn: "🏳️ No-Mad Truce Pass", badgeZh: "🏳️ 无条件免生气金牌", textEn: "Instant truce card! Show this anytime and I have to hug you & stop being grumpy.", textZh: "吵架或惹你不开心时亮出此券，我立刻无条件抱抱哄好！" },
   { id: "c4", badgeEn: "🧋 Midnight Boba Run", badgeZh: "🧋 深夜甜品奶茶跑腿券", textEn: "Craving boba or ice cream at midnight? I'm grabbing it for you, rain or shine!", textZh: "无论多晚只要你想喝奶茶吃夜宵，我立刻出门/下单送到你手边！" },
-  { id: "c5", badgeEn: "🎬 Movie Night Veto", badgeZh: "🎬 电影/追剧绝对霸权券", textEn: "You pick tonight's movie or show and I have to watch it with zero phone scrolling.", textZh: "今晚看什么电影你说了算，我全程陪看不许低头刷手机！" },
+  { id: "c5", badgeEn: "🎬 Movie Veto Pass", badgeZh: "🎬 电影/追剧绝对霸权券", textEn: "You pick tonight's movie or show and I have to watch it with zero phone scrolling.", textZh: "今晚看什么电影你说了算，我全程陪看不许低头刷手机！" },
   { id: "c6", badgeEn: "🥞 Breakfast in Bed", badgeZh: "🥞 爱心懒觉早餐券", textEn: "Sleep in! I'm bringing warm coffee and breakfast straight to your bed.", textZh: "周末睡到自然醒，热咖啡和早餐直接端到你床头！" }
 ];
 

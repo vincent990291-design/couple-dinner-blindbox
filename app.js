@@ -332,9 +332,12 @@ function playTone(type) {
   } catch (_) {}
 }
 
+let confettiRafId = 0;
+
 function fireConfetti() {
   const canvas = document.getElementById("confettiCanvas");
   const ctx = canvas.getContext("2d");
+  if (confettiRafId) cancelAnimationFrame(confettiRafId);
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
   const colors = ["#E85D88", "#FF85AB", "#E5B576", "#FFD1E1", "#8E54E9"];
@@ -362,10 +365,94 @@ function fireConfetti() {
       ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
       ctx.restore();
     }
-    if (alive) requestAnimationFrame(tick);
-    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (alive) confettiRafId = requestAnimationFrame(tick);
+    else {
+      confettiRafId = 0;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
   }
-  requestAnimationFrame(tick);
+  confettiRafId = requestAnimationFrame(tick);
+}
+
+function fireFireworks() {
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+  if (confettiRafId) cancelAnimationFrame(confettiRafId);
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const palettes = [
+    ["#FF6B9D", "#FFD166", "#FFF0F5"],
+    ["#FF85AB", "#E5B576", "#FFCADC"],
+    ["#F72585", "#FFB703", "#FFE5EC"]
+  ];
+  const bursts = [
+    { delay: 0, cx: canvas.width * 0.24, cy: canvas.height * 0.22 },
+    { delay: 14, cx: canvas.width * 0.76, cy: canvas.height * 0.20 },
+    { delay: 28, cx: canvas.width * 0.50, cy: canvas.height * 0.16 },
+    { delay: 44, cx: canvas.width * 0.20, cy: canvas.height * 0.36 },
+    { delay: 58, cx: canvas.width * 0.80, cy: canvas.height * 0.34 }
+  ];
+  const sparks = [];
+  bursts.forEach((b, bIdx) => {
+    const pal = palettes[bIdx % palettes.length];
+    const count = 42;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+      const speed = 2.4 + Math.random() * 5.2;
+      sparks.push({
+        delay: b.delay,
+        x: b.cx,
+        y: b.cy,
+        px: b.cx,
+        py: b.cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        r: 2.2 + Math.random() * 2.4,
+        color: pal[i % pal.length],
+        life: 62 + Math.floor(Math.random() * 18),
+        maxLife: 80
+      });
+    }
+  });
+  let frame = 0;
+  function tick() {
+    frame += 1;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    for (const s of sparks) {
+      if (frame < s.delay) { alive = true; continue; }
+      if (s.life <= 0) continue;
+      alive = true;
+      s.px = s.x;
+      s.py = s.y;
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vx *= 0.965;
+      s.vy = s.vy * 0.965 + 0.075;
+      s.life -= 1;
+      const alpha = Math.max(0, s.life / s.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = s.r * 0.9;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(s.px, s.py);
+      ctx.lineTo(s.x, s.y);
+      ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (alive) confettiRafId = requestAnimationFrame(tick);
+    else {
+      confettiRafId = 0;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+  confettiRafId = requestAnimationFrame(tick);
 }
 
 // ==========================================
@@ -2098,12 +2185,21 @@ function openGiftLandingOverlay(giftObj, isPreview) {
   document.getElementById("giftLandingBadge").textContent = occBadge;
   document.getElementById("giftLandingTitle").textContent = isEn ? `For ${giftObj.to} 💗` : `致亲爱的 ${giftObj.to} 💗`;
   document.getElementById("giftLandingNote").textContent = giftObj.note;
+  const couponsWrap = document.getElementById("giftLandingCoupons");
+  if (couponsWrap) {
+    const coupons = Array.isArray(giftObj.coupons) ? giftObj.coupons : [];
+    couponsWrap.innerHTML = coupons.map((c) =>
+      `<span class="gift-coupon-chip">${escapeHTML(c.badge)}</span>`
+    ).join("");
+    couponsWrap.classList.toggle("hidden", !coupons.length);
+  }
   document.getElementById("giftLandingMeta").textContent = `From ${giftObj.from} · ${giftObj.days}`;
   document.getElementById("unboxGiftNowBtn").textContent = isEn
     ? "🎀 Unbox Your Custom Surprise →"
     : "🎀 拆开专属于你的宠溺盲盒 →";
   document.getElementById("giftLandingOverlay").classList.remove("hidden");
-  fireConfetti();
+  playTone("pop");
+  fireFireworks();
 }
 
 function generateAndShowGiftUrl(payload) {
@@ -2160,7 +2256,8 @@ document.getElementById("redeemKeyBtn").addEventListener("click", async () => {
   const isEn = appState.lang === "en";
   btn.disabled = true;
   btn.textContent = isEn ? "Verifying..." : "核销中...";
-  const res = await verifyGumroadLicense(raw, appState.pendingUnlockTarget);
+  const targetForRedeem = appState.pendingUnlockTarget === "gift" ? "__choose__" : appState.pendingUnlockTarget;
+  const res = await verifyGumroadLicense(raw, targetForRedeem);
   btn.disabled = false;
   btn.textContent = isEn ? "Activate" : "激活";
 
@@ -2174,13 +2271,17 @@ document.getElementById("redeemKeyBtn").addEventListener("click", async () => {
     showToast(errMap[res.reason] || errMap.invalid);
     return;
   }
+  document.getElementById("unlockModal").classList.add("hidden");
+  if (res.choosePack) {
+    openPackPickerModal();
+    return;
+  }
   const unlocked = res.packs;
   const merged = Array.from(new Set([...appState.unlockedPacks, ...unlocked]));
   appState.unlockedPacks = merged;
   safeSetItem("bb_unlocked_packs", JSON.stringify(merged));
-  document.getElementById("unlockModal").classList.add("hidden");
   playTone("pop");
-  fireConfetti();
+  if (res.isVip) fireFireworks(); else fireConfetti();
 
   if (appState.pendingUnlockTarget === "gift" && merged.includes("gift")) {
     openGiftBuilderModal();
@@ -2258,22 +2359,26 @@ document.getElementById("unboxGiftNowBtn").addEventListener("click", () => {
 
 function openPackPickerModal() {
   const isEn = appState.lang === "en";
+  safeSetItem("bb_unclaimed_single_credit", "1");
+  const ownedTag = (id) => appState.unlockedPacks.includes(id) ? (isEn ? " (Unlocked ✓)" : "（已拥有 ✓）") : "";
   document.getElementById("packPickerTitle").textContent = isEn
     ? "🍷 Pick 1 Date-Night Deck to Unlock"
     : "🍷 选择你要解锁的 1 套主题卡包";
   document.getElementById("packPickerSub").textContent = isEn
-    ? "Your license key is verified! Tap the deck you want to activate right now:"
-    : "你的兑换码已验证通过！请选择要立即解锁的 1 套卡包：";
+    ? "Your license key is verified! Tap the 10-card deck you want to activate right now:"
+    : "你的兑换码已验证通过！请选择要立即解锁的 1 套（10 张）主题卡包：";
   document.getElementById("pickPackTipsyBtn").textContent = isEn
-    ? "🍷 Tipsy Date Deck — Flirty dares & confessions"
-    : "🍷 微醺升温包 — 暧昧真心话与互动签";
+    ? `🍷 Tipsy Date Deck — 10 flirty dares & confessions${ownedTag("tipsy")}`
+    : `🍷 微醺升温包 — 10 张暧昧真心话与互动签${ownedTag("tipsy")}`;
   document.getElementById("pickPackMakeupBtn").textContent = isEn
-    ? "🕊️ Peace & Make-Up Deck — Zero-ego truce prompts"
-    : "🕊️ 吵架和好包 — 零尴尬破冰与抱抱签";
+    ? `🥺 Peace & Make-Up Deck — 10 zero-ego truce prompts${ownedTag("makeup")}`
+    : `🥺 吵架破冰包 — 10 张零尴尬台阶与抱抱签${ownedTag("makeup")}`;
   document.getElementById("pickPackAnnivBtn").textContent = isEn
-    ? "💍 Anniversary Deck — Milestone toasts & wishes"
-    : "💍 纪念日高甜包 — 仪式感许愿与浪漫签";
+    ? `🥂 Anniversary Deck — 10 milestone toasts & wishes${ownedTag("anniv")}`
+    : `🥂 纪念日高甜包 — 10 张仪式感许愿与浪漫签${ownedTag("anniv")}`;
   document.getElementById("packPickerModal").classList.remove("hidden");
+  playTone("pop");
+  fireConfetti();
 }
 
 function finalizeSinglePackChoice(packId) {
@@ -2281,9 +2386,12 @@ function finalizeSinglePackChoice(packId) {
   const merged = Array.from(new Set([...appState.unlockedPacks, packId]));
   appState.unlockedPacks = merged;
   safeSetItem("bb_unlocked_packs", JSON.stringify(merged));
+  safeRemoveItem("bb_unclaimed_single_credit");
   appState.activePack = packId;
   document.getElementById("packPickerModal").classList.add("hidden");
   renderPackBars();
+  if (appState.step === "box") renderBoxSummary();
+  if (appState.activeTab === "eggs") renderEggsTab();
   renderCoverMeta();
   playTone("pop");
   fireConfetti();
@@ -2330,6 +2438,8 @@ applyLanguage();
       params.delete("pack");
       const cleanUrl = `${location.pathname}${params.toString() ? "?" + params.toString() : ""}`;
       history.replaceState(null, "", cleanUrl);
+    } else if (safeGetItem("bb_unclaimed_single_credit", "") === "1") {
+      openPackPickerModal();
     }
 
     const giftParam = params.get("gift");
