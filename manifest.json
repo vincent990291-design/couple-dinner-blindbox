@@ -1,11 +1,11 @@
 {
-  "name": "今晚吃啥盲盒 · 情侣干饭拆盒",
-  "short_name": "今晚吃啥",
+  "name": "Tonight's Dinner Roulette",
+  "short_name": "Dinner Roulette",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FFF5F8",
   "theme_color": "#FFF5F8",
-  "description": "情侣拆盲盒 + 每日1次达咩反悔权 + 买单彩蛋 + 3:4晒图卡",
+  "description": "End 'Idk, you pick' — spin dinner + cheeky date-night rules right in your browser.",
   "icons": [
     {
       "src": "assets/icon-192.png",
